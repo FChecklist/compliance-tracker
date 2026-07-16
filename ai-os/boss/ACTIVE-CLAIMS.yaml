@@ -160,15 +160,6 @@ active:
       src/app/api/erp/fixed-assets/**, new
       src/app/(app)/erp/fixed-assets/** pages. Schema/migration NOT touched
       (already exists).
-  - session_label: "claude-code (Super Boss, interactive) -- VERIDIAN Review Framework implementation Wave B: Payment Entries approval flow (no gateway)"
-    claimed_at: "2026-07-16T (this session)"
-    claim: |
-      Owner decision (2026-07-16): wire erpPaymentEntries + a real payment
-      approval workflow, explicitly WITHOUT a live payment gateway
-      connection (Razorpay creds stay held back). File scope: new
-      src/lib/services/erp-payment-entries-service.ts, new
-      src/app/api/erp/payment-entries/**, new
-      src/app/(app)/erp/payment-entries/** pages. No gateway/webhook code.
   - session_label: "claude-code (Super Boss, interactive) -- VERIDIAN Review Framework implementation Wave B: BYOB white-label branding"
     claimed_at: "2026-07-16T (this session)"
     claim: |
@@ -1194,6 +1185,44 @@ active:
 # Rolling log, last ~15 entries. Drop older ones -- MASTER-TRACKER.yaml's
 # closed_priorities is the permanent record, this is just recency context.
 recently_completed:
+  - session_label: "claude-code (background sub-agent) -- VERIDIAN Review Framework implementation Wave B: Payment Entries approval flow (no gateway)"
+    completed_at: "2026-07-16T (this session)"
+    merged_as: "compliance-tracker#PENDING (PR opened, not yet merged -- update this line once merge status is known)"
+    claim: |
+      Owner decision (2026-07-16): wire the schema-only-since-Wave-49
+      erp_payment_entries table up with a real internal maker-checker
+      approval workflow, explicitly WITHOUT a live payment gateway
+      connection (Razorpay creds stay held back, no webhook/callback code,
+      nothing implying real money movement). Reused the Wave 51 shared
+      Approval Workflow Engine (approval-workflow-service.ts) the same way
+      erp_journal_entry and erp_purchase_requisition already do. Added a
+      dedicated erpPaymentEntryStatusEnum (draft/submitted/approved/
+      rejected/cancelled, modeled on erpRequisitionStatusEnum's own
+      precedent) since Payment Entries needed a first-class 'rejected'
+      status AND a resubmit path that the two existing consumers never
+      needed -- Owner explicitly asked for "rejected entries can be
+      resubmitted" as a real, tested business rule. Built: new
+      src/lib/services/erp-payment-entries-service.ts (create/submit/
+      resubmit/cancel/list/get with full approval trail) +
+      erp-payment-entries-service.test.ts (state-machine guards); new
+      src/app/api/erp/payment-entries/** (list/create/get/submit/resubmit/
+      cancel -- approve/reject routes through the existing shared
+      /api/approval-workflows/steps/[id]/decide endpoint, which already
+      enforces role-rank + self-approval checks, so no separate
+      payment-entries-specific authorization layer was invented); new
+      src/app/(app)/erp/payment-entries/page.tsx (create form, entries list
+      with status filter, approval queue tab); wired
+      onWorkflowApproved/onWorkflowRejected dispatch into the shared decide
+      route (erp_payment_entry explicitly excluded from the generic ERP
+      webhook dispatch there, per the no-gateway directive); sidebar nav +
+      en/hi translation entries; new migration
+      drizzle/0215_erp_payment_entries_approval_workflow.sql (NOT applied
+      live). tsc --noEmit / lint / bun test all run clean (0 type errors;
+      lint 0 errors/3 pre-existing unrelated warnings; 1197 pass/3 skip/0
+      fail across 1200 tests, 93 files, including the new state-machine
+      test file). PR opened against main, not self-merged per standing
+      Rule 6 -- supervising session to audit and merge.
+
   - session_label: "Super Boss (Claude Desktop) -- Priority 22, Ling-2.6-1T model trial (roster.ts)"
     completed_at: "2026-07-16T (this session)"
     merged_as: "compliance-tracker#373 (merged)"

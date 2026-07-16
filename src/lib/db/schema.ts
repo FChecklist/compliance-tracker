@@ -4950,6 +4950,27 @@ export const erpJournalEntryStatusEnum = complianceSchemaDB.enum('erp_journal_en
 export const erpInvoiceStatusEnum = complianceSchemaDB.enum('erp_invoice_status', ['draft', 'submitted', 'partially_paid', 'paid', 'overdue', 'cancelled'])
 export const erpPaymentTypeEnum = complianceSchemaDB.enum('erp_payment_type', ['receive', 'pay'])
 export const erpPartyTypeEnum = complianceSchemaDB.enum('erp_party_type', ['customer', 'supplier'])
+// Review Framework Wave B (2026-07-16): erp_payment_entries below had been
+// schema-only since Wave 49 (zero service/API/UI consumer) and reused
+// erpJournalEntryStatusEnum ('draft'|'submitted'|'cancelled') for its status
+// column -- fine for a document with no human gate, but Owner's explicit
+// directive for this wave is a real maker-checker approval flow (someone
+// records a payment entry, a DIFFERENT person with approval authority
+// approves or rejects it before it's "confirmed"), reusing the Wave 51
+// shared Approval Workflow Engine (approval-workflow-service.ts) the same
+// way erp_journal_entry and erp_purchase_requisition already do. Neither of
+// those two existing consumers needed a 'rejected' status on the entity
+// itself (a workflow rejection today just leaves the underlying document
+// stuck in 'draft' forever with no resubmit path -- an existing gap this
+// wave does not touch for those two entities). Payment Entries need the
+// fuller shape because Owner explicitly asked for "rejected entries can be
+// resubmitted" as a real, tested business rule -- modeled on
+// erpRequisitionStatusEnum's own precedent (draft/submitted/approved/
+// rejected/converted), the one other enum in this schema that already
+// carries a first-class 'rejected' value. Explicitly out of scope (Owner
+// directive): no payment-gateway/webhook/real-money-movement code -- this
+// is purely recording + internal approval routing.
+export const erpPaymentEntryStatusEnum = complianceSchemaDB.enum('erp_payment_entry_status', ['draft', 'submitted', 'approved', 'rejected', 'cancelled'])
 export const erpAssetStatusEnum = complianceSchemaDB.enum('erp_asset_status', ['draft', 'submitted', 'in_use', 'disposed', 'scrapped'])
 export const erpDepreciationMethodEnum = complianceSchemaDB.enum('erp_depreciation_method', ['straight_line', 'written_down_value'])
 
@@ -5099,10 +5120,23 @@ export const erpPaymentEntries = complianceSchemaDB.table('erp_payment_entries',
   referenceNo: text('reference_no'),
   referenceDate: date('reference_date', { mode: 'string' }),
   postingDate: date('posting_date', { mode: 'string' }).notNull(),
-  status: erpJournalEntryStatusEnum('status').notNull().default('draft'),
-  journalEntryId: text('journal_entry_id'), // set once posted to the GL
+  // Review Framework Wave B: was erpJournalEntryStatusEnum (draft/submitted/
+  // cancelled), swapped for the dedicated erpPaymentEntryStatusEnum above --
+  // see that enum's own comment for why this entity needs 'pending
+  // approval'-equivalent ('submitted') AND a first-class 'rejected' state.
+  status: erpPaymentEntryStatusEnum('status').notNull().default('draft'),
+  createdById: text('created_by_id'), // the maker -- who recorded this entry (isSelfApproval's separation-of-duties check compares this against the approver)
+  submittedAt: timestamp('submitted_at'), // set each time submitForApproval runs (re-set on resubmission after a rejection)
+  decidedAt: timestamp('decided_at'), // set when the entry reaches 'approved' or 'rejected'
+  rejectionReason: text('rejection_reason'), // the approver's comment on the decideApprovalStep call that rejected this entry; cleared on resubmission
+  journalEntryId: text('journal_entry_id'), // reserved for a future GL-posting wire-up -- explicitly NOT set by this wave (no payment-gateway/money-movement code), matching Owner's directive; kept nullable so this wave's writes are additive to the pre-existing column
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+export const erpPaymentEntriesRelations = relations(erpPaymentEntries, ({ one }) => ({
+  createdBy: one(users, { fields: [erpPaymentEntries.createdById], references: [users.id] }),
+  bankAccount: one(erpBankAccounts, { fields: [erpPaymentEntries.bankAccountId], references: [erpBankAccounts.id] }),
+}))
 
 export const erpSalesInvoices = complianceSchemaDB.table('erp_sales_invoices', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
@@ -6086,6 +6120,12 @@ export const approvalWorkflowStepInstancesRelations = relations(approvalWorkflow
 
 export const approvalWorkflowStepApprovalsRelations = relations(approvalWorkflowStepApprovals, ({ one }) => ({
   step: one(approvalWorkflowStepInstances, { fields: [approvalWorkflowStepApprovals.stepInstanceId], references: [approvalWorkflowStepInstances.id] }),
+  // Review Framework Wave B: additive -- approvedById has always existed on
+  // this table but had no relation helper yet (every existing consumer only
+  // ever read stepInstanceId/decision). Payment Entries' approval-trail
+  // display needs the approver's name, matching approvalRequestsRelations'
+  // own approvedBy precedent.
+  approvedBy: one(users, { fields: [approvalWorkflowStepApprovals.approvedById], references: [users.id] }),
 }))
 
 // ─── VERI ERP Wave 52: Cost Centers, Cash Management, Credit Notes ────────
