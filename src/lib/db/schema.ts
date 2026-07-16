@@ -4385,6 +4385,14 @@ export const crmLeads = complianceSchemaDB.table('crm_leads', {
   // sortable by what's actually due next, not just creation date.
   nextActionDate: date('next_action_date', { mode: 'string' }),
   nextActionNote: text('next_action_note'),
+  // Review Framework Wave B (2026-07-16): nullable bridge into the new
+  // crm_accounts/crm_contacts tables below -- a lead can be attributed to a
+  // known company/person from the start, rather than only gaining a company
+  // profile once convertLeadToClient() runs. Additive/nullable, every lead
+  // created before this wave is unaffected. No DB-level FK, same convention
+  // as convertedClientId above.
+  accountId: text('account_id'),
+  contactId: text('contact_id'),
   // Wave 75 (CRM Intelligence, AI_OS_CERTIFICATION.md §3.3 NOT_BUILT):
   // additive AI enrichment over this lead's own structured fields (source/
   // status/contact completeness/age) -- all nullable, a lead never scored
@@ -4430,6 +4438,13 @@ export const crmOpportunities = complianceSchemaDB.table('crm_opportunities', {
   // every opportunity created before this wave, and every compliance-CRM
   // opportunity that only ever used clientId, is unaffected.
   erpCustomerId: text('erp_customer_id'),
+  // Review Framework Wave B (2026-07-16): same nullable bridge into
+  // crm_accounts/crm_contacts as crmLeads.accountId/contactId above -- an
+  // opportunity can be attributed to the account/contact it was actually
+  // sold to, independent of whether it originated from a lead or an
+  // existing `clients` row.
+  accountId: text('account_id'),
+  contactId: text('contact_id'),
   createdById: text('created_by_id').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
@@ -4446,7 +4461,7 @@ export const crmOpportunities = complianceSchemaDB.table('crm_opportunities', {
 export const crmStageHistory = complianceSchemaDB.table('crm_stage_history', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   orgId: text('org_id').notNull(),
-  entityType: text('entity_type').notNull(), // 'lead' | 'opportunity'
+  entityType: text('entity_type').notNull(), // 'lead' | 'opportunity' | 'account' (Review Framework Wave B below)
   entityId: text('entity_id').notNull(),
   fromStage: text('from_stage'),
   toStage: text('to_stage').notNull(),
@@ -4454,6 +4469,97 @@ export const crmStageHistory = complianceSchemaDB.table('crm_stage_history', {
   changedById: text('changed_by_id'),
   changedAt: timestamp('changed_at').notNull().defaultNow(),
 })
+
+// ─── VERIDIAN CRM Accounts & Contacts (VERIDIAN Review Framework Wave B,
+// control/CONTROLLER.yaml REVIEW-FRAMEWORK-01, 2026-07-16) ────────────────
+// Real gap confirmed by reading this file: Wave 41's crm_leads/
+// crm_opportunities never had a persistent company-level record -- a lead
+// was a bare name string, and convertLeadToClient() turned it into a
+// `clients` row with zero CRM-specific fields (industry/size/address/
+// lifecycle stage) and no way to track the multiple people at that company.
+// Standard CRM "Account" (company) + "Contact" (person at that account)
+// concept, sized for this wave's full-depth mandate (100-employee/
+// 500-project firm scale) per the Owner's standing no-MVP directive:
+// search/filter + pagination (same PagedResult<T> shape as
+// listLeadsPaged/listOpportunitiesPaged), owner reassignment, a real
+// merge/dedup workflow (mergeAccounts/findDuplicateAccountCandidates in
+// crm-accounts-service.ts), and reuses crm_stage_history for account status
+// transitions (entityType: 'account') rather than a fourth history table --
+// same ledger, same shape, one more discriminator value. Gated behind the
+// same requireSalesEnabled() branch check as crmLeads/crmOpportunities,
+// since this is the same CRM/Sales product surface, not a new module.
+export const crmAccountStatusEnum = complianceSchemaDB.enum('crm_account_status', ['prospect', 'active', 'inactive', 'churned'])
+
+export const crmAccounts = complianceSchemaDB.table('crm_accounts', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  orgId: text('org_id').notNull(),
+  name: text('name').notNull(),
+  industry: text('industry'),
+  // Free-text bucket ('1-10' | '11-50' | '51-200' | '201-500' | '500+')
+  // rather than a hard numeric column -- matches this schema's existing
+  // "bucket as free text" convention (e.g. crmLeads.source).
+  employeeCountRange: text('employee_count_range'),
+  website: text('website'),
+  phone: text('phone'),
+  addressLine1: text('address_line1'),
+  addressLine2: text('address_line2'),
+  city: text('city'),
+  state: text('state'),
+  postalCode: text('postal_code'),
+  country: text('country'),
+  status: crmAccountStatusEnum('status').notNull().default('prospect'),
+  ownerId: text('owner_id'), // assigned rep -- no DB-level FK, same convention as crmLeads.ownerId
+  // Which erp_companies entity/office this account is attributed to --
+  // nullable, null = org-wide/unattributed, same convention as
+  // crmLeads.companyId (Priority 17 remaining-gap pass, 2026-07-15). No
+  // DB-level FK -- matches every other companyId column in this schema.
+  companyId: text('company_id'),
+  clientId: text('client_id'), // set once this account becomes a paying client -- mirrors crmLeads.convertedClientId. No DB-level FK (see 0206's rationale for why crmLeads' own actor/link columns dropped their FKs).
+  erpCustomerId: text('erp_customer_id'), // nullable bridge into the ERP Selling identity space, same rationale as crmOpportunities.erpCustomerId above
+  parentAccountId: text('parent_account_id'), // nullable self-reference -- a corporate-group subsidiary rolling up to a parent account. App-level only, not a drizzle relation (avoids a self-referencing relations() ambiguity for no real query benefit today).
+  // Set when mergeAccounts() runs -- the "loser" account in a merge is
+  // marked here and set inactive rather than hard-deleted, so every
+  // crm_contacts/crm_leads/crm_opportunities row that referenced it (now
+  // repointed to the survivor) still has an audit trail back to where it
+  // came from.
+  mergedIntoAccountId: text('merged_into_account_id'),
+  nextActionDate: date('next_action_date', { mode: 'string' }), // same follow-up-tracking convention as crmLeads.nextActionDate
+  nextActionNote: text('next_action_note'),
+  notes: text('notes'),
+  createdById: text('created_by_id').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const crmContacts = complianceSchemaDB.table('crm_contacts', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  orgId: text('org_id').notNull(),
+  accountId: text('account_id').notNull(),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name'),
+  title: text('title'), // job title/designation at the account
+  email: text('email'),
+  phone: text('phone'),
+  mobilePhone: text('mobile_phone'),
+  // Free text, e.g. 'champion' | 'economic_buyer' | 'technical_evaluator' |
+  // 'end_user' -- same free-text-bucket convention as crmLeads.source.
+  role: text('role'),
+  isPrimary: boolean('is_primary').notNull().default(false),
+  isDecisionMaker: boolean('is_decision_maker').notNull().default(false),
+  status: text('status').notNull().default('active'), // 'active' | 'inactive' -- a contact who left the company is deactivated, not deleted, so their history on linked leads/opportunities stays intact
+  notes: text('notes'),
+  createdById: text('created_by_id').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const crmAccountsRelations = relations(crmAccounts, ({ many }) => ({
+  contacts: many(crmContacts),
+}))
+
+export const crmContactsRelations = relations(crmContacts, ({ one }) => ({
+  account: one(crmAccounts, { fields: [crmContacts.accountId], references: [crmAccounts.id] }),
+}))
 
 // ─── VERIDIAN HR (Wave 40, PLATFORM_STRATEGY.md §19) ─────────────────────
 // minthcm/erpnext(hrms)/orangehrm were evaluated and rejected as software
