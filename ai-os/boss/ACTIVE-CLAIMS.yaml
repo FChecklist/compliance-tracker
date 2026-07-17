@@ -41,6 +41,65 @@
 #      session with zero other context can act on them correctly.
 # =====================================================================
 active:
+  - session_label: "claude-code (background sub-agent) -- REVIEW-FRAMEWORK-WAVE4: ERP live exchange-rate feed (Multi-Currency & Multi-Country finding)"
+    claimed_at: "2026-07-17T (this session)"
+    claim: |
+      CONTROLLER.yaml REVIEW-FRAMEWORK-WAVE4 (VERIDIAN_Review_Framework,
+      2045 parameters) finding: "Multi-Currency & Multi-Country: Currency
+      conversion accuracy across every ERP module -- No live rate feed and
+      a documented history of hardcoded-currency UI bugs across ERP
+      modules." Independently confirmed real before starting: erp-accounting-
+      service.ts's listExchangeRates/createExchangeRate and
+      src/app/api/erp/exchange-rates/** are manual-CRUD only, nothing
+      fetches a real rate from anywhere; also confirmed no active UI page
+      even lists/manages exchange rates today (invoicing/page.tsx only has
+      a manual "Exchange Rate (to base currency)" text input per invoice,
+      defaulting to "1").
+      Also re-verified the finding's second half (hardcoded-currency UI
+      bugs) is ALREADY substantially closed by the prior, merged
+      priority17-currency-hardcoding-sweep (PR #370) -- fresh grep of this
+      worktree (based on current origin/main) for "₹"/.toLocaleString("en-
+      IN")/"INR" across src/app + src/components found only
+      ChallanSection.tsx (legitimately GST-challan INR, already flagged
+      un-fixable-by-design in #370's own PR description) plus statutory/
+      GST/compliance pages (genuinely India-statutory amounts, same prior
+      documented exclusion) and sales-hq/partner/[token] (VERIDIAN's own
+      platform commission ledger, not a customer org's ERP currency --
+      already flagged out-of-scope by #370). Not re-fixing any of these;
+      no new hardcoded-currency bug found this pass.
+      Scope: adding a live-fetch mechanism ALONGSIDE the existing manual
+      entry (not replacing it) -- new src/lib/exchange-rate-feed-client.ts
+      (DB-free HTTP client for open.er-api.com, free/no-key/reliable daily-
+      updated rates, mockable per this repo's whisper-client.ts
+      convention), extends erp-accounting-service.ts's
+      listExchangeRates/createExchangeRate/getLatestExchangeRate area with
+      a refreshLiveExchangeRates(ctx)/refreshLiveExchangeRatesForAllOrgs()
+      pair, new erp_exchange_rates.source column (additive migration,
+      default 'manual', new value 'live' for fetched rows), new POST
+      /api/erp/exchange-rates/refresh (on-demand, requireAuth-gated) and
+      new /api/internal/exchange-rate-refresh/run cron entry point
+      (CRON_SECRET-gated, following the exact existing vercel.json crons +
+      isAuthorized() pattern already used by every other
+      /api/internal/*/run route -- not inventing a second scheduling
+      mechanism), one new vercel.json cron line (once-daily, per this
+      repo's own documented Vercel Hobby-plan once-daily-per-cron limit,
+      PR #319).
+      Explicitly does NOT touch src/lib/services/permission-service.ts, any
+      RBAC/role-check logic anywhere, or General Ledger/Chart of Accounts/
+      Fiscal Year/Journal Entries/Accounts Payable/Accounts Receivable/
+      Banking/Cash Management/Cost Centers/Budgets/Financial Statements/
+      Sales Invoices/Purchase Orders/Purchase Receipts/RFQs/Supplier
+      Quotations/Sales Credit Notes/Inventory route-level permission logic
+      -- re-verified live against this file's other active entries
+      immediately before starting; the only overlapping mentions of
+      erp-accounting-service.ts belong to the Fixed Assets GL-posting
+      helper call and a stale (2026-07-14) Priority 15 createJournalEntry
+      actor-union change, neither touching the exchange-rate functions this
+      claim owns. Branch: erp-live-exchange-rate-feed, worktree
+      ../compliance-tracker-wt-exchange-rates (sibling directory, plain git
+      worktree since this session's sandboxed cwd cannot reach this repo's
+      own .claude/worktrees/ convention). Will not self-merge -- left for
+      the supervising session's audit.
   - session_label: "claude-code (background sub-agent) -- REVIEW-FRAMEWORK-WAVE4 Track 1: CRM Accounts & Contacts business-rule + RBAC closure"
     claimed_at: "2026-07-17T (this session)"
     claim: |
