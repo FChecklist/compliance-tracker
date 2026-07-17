@@ -1578,10 +1578,33 @@ active:
       projexa/.claude/worktrees/priority17-currency-sweep. NOT merged by
       this session -- left for the supervising session's audit per standing
       dispatch instructions.
+  - session_label: "claude-code (background sub-agent) -- REVIEW-FRAMEWORK-WAVE4 Track 1b, item (3): deterministic financial/compliance impact analysis on the unified VERI Chat approvals feed"
+    claimed_at: "2026-07-17T (this session)"
+    claim: |
+      CONTROLLER.yaml entry REVIEW-FRAMEWORK-WAVE4, track1b_dispatch_2026_07_17,
+      item (3): closing the two related Weight-5-Critical "Decision Support
+      Analysis" gaps -- "Financial Impact Analysis" and "Compliance Impact" --
+      by adding a deterministic (NOT LLM-based) impact-summary computation to
+      the existing unified approvals feed at
+      src/app/api/veri-chat/approvals/route.ts. Explicitly told NOT to touch
+      src/lib/supabase/permission-service.ts or any ERP module's route-level
+      permission logic (General Ledger, Accounts Payable, Fixed Assets, Sales
+      Orders, etc.) -- that is Track 1 (PR #401, merged) and Kimi/z.ai Tracks
+      2/3's territory, read-only for this claim.
+      File scope (expected, confirmed after reading the route in full):
+      src/app/api/veri-chat/approvals/route.ts (add fields, no new parallel
+      system), a new src/lib/services/decision-impact-service.ts (or similar,
+      exact name TBD after reading existing service-naming conventions) for
+      the deterministic computation + its unit tests. Read-only on
+      erp-payment-entries-service.ts, purchase-requisition/change-order
+      approval services, and any existing risk/compliance-register or
+      vendor-risk service under src/lib/services -- to source real amounts
+      and an existing threshold/risk-register concept rather than inventing
+      new ones. Migration only if read-time computation proves insufficient
+      (checking drizzle/*.sql tail immediately before any final commit that
+      needs one, per this task's own instructions on migration-number
+      collisions today).
 
-# Rolling log, last ~15 entries. Drop older ones -- MASTER-TRACKER.yaml's
-# closed_priorities is the permanent record, this is just recency context.
-recently_completed:
   - session_label: "claude-code (sub-agent) -- VERIDIAN Review Framework implementation Wave A: security/bug quick fixes"
     completed_at: "2026-07-17T (this session)"
     merged_as: "compliance-tracker#385 (PR opened, NOT merged -- left for the supervising session's audit, per AGENTS.md Rule 7(c)/Rule 10)"
