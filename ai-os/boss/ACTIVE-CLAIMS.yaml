@@ -41,6 +41,61 @@
 #      session with zero other context can act on them correctly.
 # =====================================================================
 active:
+  - session_label: "claude-code (sub-agent) -- REVIEW-FRAMEWORK-WAVE4 track1b item 2: audited act-on-behalf-of-customer support-session capability"
+    claimed_at: "2026-07-17T (this session)"
+    claim: |
+      Owner directive via CONTROLLER.yaml REVIEW-FRAMEWORK-WAVE4
+      track1b_dispatch_2026_07_17 (item 2): "build a real, audited
+      act-on-behalf-of-customer support-session capability (time-limited,
+      fully logged, visible to the impersonated org) where none exists
+      today." Confirmed via grep before starting: zero "act on behalf",
+      "impersonat", or "support session" concept exists anywhere in this
+      codebase. Investigated the real current admin/tenant model first
+      (src/lib/supabase/auth-guard.ts's veridian_admin role/ROLE_RANK, the
+      existing veridian_admin-gated API-only precedent at
+      /api/ai/team/review-registry, withTenantContext's org-scoped GUC
+      mechanism, and the existing generic per-write audit trail --
+      src/lib/audit.ts's logActivity()/auditLogs table, already consumed by
+      a real org-scoped page at src/app/(app)/audit/page.tsx +
+      GET /api/audit/route.ts).
+      Building: new support_sessions table (initiated_by_user_id,
+      target_org_id, target_user_id, reason, sha256 token_hash, 1-hour
+      expires_at, ended_at/ended_reason, denormalized initiated_by_name/
+      target_user_name so the target org never needs a cross-org join to
+      see who accessed them); 2 new nullable columns on the EXISTING
+      audit_logs table (support_session_id, acting_on_behalf_of_user_id)
+      instead of inventing a second log, since audit_logs/logActivity() is
+      the real generic "every write has actor/time/IP" mechanism this
+      codebase already has (the task brief's own "activity_log" wording
+      refers to that general concept -- the literal `activityLog` table is
+      a different, unrelated "universal task wrapper" for AI Team
+      dispatches, confirmed by reading its schema before choosing which one
+      to extend). New src/lib/services/support-session-service.ts
+      (start/end/token-validate, reusing hashSHA256 from
+      src/lib/api-keys.ts -- same hashing convention as apiKeys.keyHash,
+      not a new algorithm), extends src/lib/audit.ts's logActivity() with
+      an optional supportSession param (backward-compatible, every existing
+      call site untouched). New routes: POST /api/support-sessions/start,
+      POST /api/support-sessions/[id]/end, GET
+      /api/support-sessions/whoami-target (proves the "know we're in an
+      active support session" context threads through to a real read + a
+      real audit-marked log row), GET /api/support-sessions/on-my-org (the
+      actual "visible to the impersonated org" requirement -- a target
+      org's own admin can query support sessions run against their org,
+      RLS-scoped by target_org_id = compliance.current_org_id(), same
+      2-policy app_runtime/service_role_bypass shape every other tenant
+      table in this schema uses).
+      Scope boundary: does NOT touch src/lib/permission-service.ts (a
+      different track's scope) or any ERP module route (General Ledger,
+      Accounts Payable, Fixed Assets, Sales Orders, etc.). New, standalone
+      capability only. Branch: feat/support-session-impersonation, worktree
+      ../compliance-tracker-wt-support-sessions (sibling directory, plain
+      `git worktree add`, since this session's sandboxed cwd can't reach
+      this repo's own .claude/worktrees/ convention). No overlap found with
+      any other active claim in this file at claim time -- none touch
+      audit_logs, support_sessions (new table), auth-guard.ts's role
+      constants, or src/lib/audit.ts. Will not self-merge (Rule 10) -- left
+      for the supervising session's audit.
   - session_label: "claude-code (background sub-agent) -- REVIEW-FRAMEWORK-WAVE4 Track 1: CRM Accounts & Contacts business-rule + RBAC closure"
     claimed_at: "2026-07-17T (this session)"
     claim: |
