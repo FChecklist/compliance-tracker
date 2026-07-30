@@ -1916,22 +1916,29 @@
     {
       "idx": 273,
       "version": "7",
-      "when": 1785402700003,
-      "tag": "0276_co006_statistical_key_figures",
+      "when": 1785403893145,
+      "tag": "0269_ap_purchase_invoice_retention",
       "breakpoints": true
     },
     {
       "idx": 274,
       "version": "7",
-      "when": 1785402700004,
-      "tag": "0277_co006_statistical_key_figure_report_definition",
+      "when": 1785410000000,
+      "tag": "0280_co006_statistical_key_figures",
       "breakpoints": true
     },
     {
       "idx": 275,
       "version": "7",
-      "when": 1785402700005,
-      "tag": "0278_register_erp_statistical_key_figure_types",
+      "when": 1785410000001,
+      "tag": "0281_co006_statistical_key_figure_report_definition",
+      "breakpoints": true
+    },
+    {
+      "idx": 276,
+      "version": "7",
+      "when": 1785410000002,
+      "tag": "0282_register_erp_statistical_key_figure_types",
       "breakpoints": true
     }
   ]

@@ -77,14 +77,19 @@ active:
       before this entry).
 
       STATUS UPDATE: implementation complete -- new erp_statistical_key_
-      figure_types/erp_statistical_key_figure_postings tables (drizzle/0276),
+      figure_types/erp_statistical_key_figure_postings tables (drizzle/0280),
       erp-costing-service.ts (new file), 3 API routes, report-catalog-
-      service.ts entry + drizzle/0277 report_definitions seed, 5 new unit
-      tests all passing. Migration numbers renumbered from an initial
+      service.ts entry + drizzle/0281 report_definitions seed +
+      drizzle/0282 asset-registry registration, 5 new unit tests all
+      passing. Migration numbers renumbered TWICE: first from an initial
       0275/0276 draft to 0276/0277 after a fresh git fetch mid-task found
       origin/main had gained 0275_customer_payment_behavior_dso_report_
-      definition.sql (FI-AR-006, #645) concurrently. PR #653 opened
-      (compliance-tracker), CI running -- awaiting the mandatory independent
+      definition.sql (FI-AR-006, #645) concurrently; then, per the
+      coordinator's direct check of every open PR's own drizzle/ claims,
+      0276-0278 turned out to be a live collision with PR #655/#654/#651/
+      #652 all independently claiming numbers in that same range --
+      renumbered again to 0280/0281/0282, clear of the cluster. PR #653
+      opened (compliance-tracker), CI running -- awaiting the mandatory independent
       audit (AGENTS.md Rule 10) + CI green + merge -- will move this entry
       to recently_completed once merged.
   - session_label: "claude-code (sd-007-sales-order-document-flow-overview) -- SD-007 Sales Order Document-Flow Overview"

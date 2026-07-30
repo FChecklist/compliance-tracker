@@ -8,16 +8,23 @@
 -- for the real implementation, and src/app/api/v1/projexa/statistical-key-
 -- figure-report/route.ts for its real route.
 --
--- Renumbered from an initial 0275/0276 draft to 0276/0277: a fresh
--- `git fetch origin main` immediately before finalizing this PR found
--- origin/main had already gained 0275_customer_payment_behavior_dso_report_
--- definition.sql (a sibling PR merging concurrently) -- collision avoided
--- by renumbering both this PR's migrations up by one rather than fighting
--- over the same number.
+-- Renumbered TWICE before this PR's numbers stopped colliding. First an
+-- initial 0275/0276 draft was bumped to 0276/0277 when a fresh
+-- `git fetch origin main` found origin/main had gained
+-- 0275_customer_payment_behavior_dso_report_definition.sql (a sibling PR
+-- merging concurrently). Then, per the coordinator's direct instruction
+-- after checking all currently-open PRs' own drizzle/ claims (`gh api
+-- .../pulls?state=open` across every open PR), 0276-0278 turned out to be
+-- a live 4-to-2-way collision with PR #655 (CRM-007), #654
+-- (construction_prevailing_wage_rates), #651 (FI-AP-006), and #652
+-- (SD-006) all independently claiming numbers in that exact range at the
+-- same time -- renumbered again, this time to 0280/0281/0282, clear of the
+-- entire cluster, and re-verified against fresh origin/main + all open
+-- PRs' file lists immediately before this final push.
 --
 -- status = 'built': the report genuinely runs today against real
 -- erp_statistical_key_figure_types/erp_statistical_key_figure_postings/
--- erp_cost_centers/erp_accounting_periods data (0276, this same PR).
+-- erp_cost_centers/erp_accounting_periods data (0280, this same PR).
 -- Honest, disclosed limitation: postings must be entered via
 -- postStatisticalKeyFigureValue (this PR's own lightweight create
 -- function) before the report shows anything for a given org -- there is
