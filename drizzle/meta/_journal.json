@@ -1910,14 +1910,21 @@
       "idx": 272,
       "version": "7",
       "when": 1785402700001,
-      "tag": "0275_co006_statistical_key_figures",
+      "tag": "0275_customer_payment_behavior_dso_report_definition",
       "breakpoints": true
     },
     {
       "idx": 273,
       "version": "7",
-      "when": 1785402700002,
-      "tag": "0276_co006_statistical_key_figure_report_definition",
+      "when": 1785402700003,
+      "tag": "0276_co006_statistical_key_figures",
+      "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1785402700004,
+      "tag": "0277_co006_statistical_key_figure_report_definition",
       "breakpoints": true
     }
   ]

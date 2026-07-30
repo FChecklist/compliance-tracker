@@ -8,9 +8,16 @@
 -- for the real implementation, and src/app/api/v1/projexa/statistical-key-
 -- figure-report/route.ts for its real route.
 --
+-- Renumbered from an initial 0275/0276 draft to 0276/0277: a fresh
+-- `git fetch origin main` immediately before finalizing this PR found
+-- origin/main had already gained 0275_customer_payment_behavior_dso_report_
+-- definition.sql (a sibling PR merging concurrently) -- collision avoided
+-- by renumbering both this PR's migrations up by one rather than fighting
+-- over the same number.
+--
 -- status = 'built': the report genuinely runs today against real
 -- erp_statistical_key_figure_types/erp_statistical_key_figure_postings/
--- erp_cost_centers/erp_accounting_periods data (0275, this same PR).
+-- erp_cost_centers/erp_accounting_periods data (0276, this same PR).
 -- Honest, disclosed limitation: postings must be entered via
 -- postStatisticalKeyFigureValue (this PR's own lightweight create
 -- function) before the report shows anything for a given org -- there is
