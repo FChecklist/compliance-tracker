@@ -1912,6 +1912,13 @@
       "when": 1785402700001,
       "tag": "0275_customer_payment_behavior_dso_report_definition",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1785408000000,
+      "tag": "0276_sd006_sales_by_material_service_type_report_definition",
+      "breakpoints": true
     }
   ]
 }
