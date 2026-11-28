@@ -8,7 +8,7 @@ This is the visible text of every public page of https://veridian-aios.com.
 
 DPDP Act 2023 · DPDP Rules 2025
 ### Clients' DPDP data hygiene, confirmed every week, by a firm they trust.
-DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients look to their CA, CS, auditor or lawyer to confirm it.
+DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients can look to their CA, CS, auditor or lawyer to confirm it.
 VERIDIAN gives the firm a simple routine for each client: Discover, Decide, Do, with a dated record at every step.
 Become a partner firm See how it works
 For a Firm (CA, CS, auditor or lawyer) and for an Accountant Partner.
@@ -22,7 +22,7 @@ Built for DPDP Act 2023 & Rules 2025 Simple steps: Discover, Decide, Do A free A
 3. Do Confirm that it is done.
 It is not a one-time job. It is weekly work. Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.
 ### Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.
-DPDP asks clients for regular care of the personal data they hold. Most clients will look for a trusted professional to guide and confirm it.
+DPDP asks clients for regular care of the personal data they hold. Many clients may look for a trusted professional to guide and confirm it.
 ### The duties come round regularly
 Notices, consents, requests and records are not a one-time filing. They need a steady routine.
 ### Confirmation needs an independent eye
@@ -40,7 +40,7 @@ DPDP data hygiene comes round every week. A firm can offer it as a regular servi
 ### A new fee line for each client
 The firm sets its own fee with each client. VERIDIAN's own plans are priced by the number of clients, on the Pricing page. See Pricing
 ### Built on relationships the firm already has
-The client already trusts the firm, so the first talk is easy. Each client gets an e-mail invitation and its own dashboard.
+The client already trusts the firm, so the first talk is easy. Each client is added by name and followed in one place.
 ### Nothing for IT to build
 There is nothing to install and no client system to connect. VERIDIAN records what the firm and the client confirm.
 ### Simple to start
@@ -52,7 +52,7 @@ Become a partner firm
 A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy.
 2.
 ### The firm adds clients
-Each client gets an e-mail invitation, verifies by e-mail, and sees its own dashboard.
+Each client is added by name, and the firm follows each one in one place.
 3.
 ### Every week
 Discover, Decide, Do. Firm and client both see what is done, what is pending, with whom, and how old it is. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step.

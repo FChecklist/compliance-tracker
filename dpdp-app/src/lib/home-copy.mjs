@@ -10,7 +10,7 @@ import { ORG_DIRECT_ENABLED } from "./org-direct.mjs"
 export const HOME_COPY = {
   eyebrow: "DPDP Act 2023 · DPDP Rules 2025",
   h1: "Clients' DPDP data hygiene, confirmed every week, by a firm they trust.",
-  lead: "DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients look to their CA, CS, auditor or lawyer to confirm it.",
+  lead: "DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients can look to their CA, CS, auditor or lawyer to confirm it.",
   lead2: "VERIDIAN gives the firm a simple routine for each client: Discover, Decide, Do, with a dated record at every step.",
   cta: { label: "Become a partner firm", href: "/partner/" },
   cta2: { label: "See how it works", href: "#how" },
@@ -33,7 +33,7 @@ export const HOME_COPY = {
     text: "Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.",
   },
   whyTitle: "Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.",
-  whyLead: "DPDP asks clients for regular care of the personal data they hold. Most clients will look for a trusted professional to guide and confirm it.",
+  whyLead: "DPDP asks clients for regular care of the personal data they hold. Many clients may look for a trusted professional to guide and confirm it.",
   why: [
     { title: "The duties come round regularly", text: "Notices, consents, requests and records are not a one-time filing. They need a steady routine." },
     { title: "Confirmation needs an independent eye", text: "A client reviewing its own work is not the same as a third party reading it and confirming it." },
@@ -46,14 +46,14 @@ export const HOME_COPY = {
   evolve: [
     { title: "A recurring service", text: "DPDP data hygiene comes round every week. A firm can offer it as a regular service, monthly or yearly, like its other ongoing work." },
     { title: "A new fee line for each client", text: "The firm sets its own fee with each client. VERIDIAN's own plans are priced by the number of clients, on the Pricing page.", link: { label: "See Pricing", href: "/pricing/" } },
-    { title: "Built on relationships the firm already has", text: "The client already trusts the firm, so the first talk is easy. Each client gets an e-mail invitation and its own dashboard." },
+    { title: "Built on relationships the firm already has", text: "The client already trusts the firm, so the first talk is easy. Each client is added by name and followed in one place." },
     { title: "Nothing for IT to build", text: "There is nothing to install and no client system to connect. VERIDIAN records what the firm and the client confirm." },
     { title: "Simple to start", text: "A Firm joins with an e-mail, no password, adds clients one by one, and follows each client's work in one place." },
   ],
   stepsTitle: "How it works in 3 steps",
   steps: [
     { title: "The firm joins", text: "A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy." },
-    { title: "The firm adds clients", text: "Each client gets an e-mail invitation, verifies by e-mail, and sees its own dashboard." },
+    { title: "The firm adds clients", text: "Each client is added by name, and the firm follows each one in one place." },
     { title: "Every week", text: "Discover, Decide, Do. Firm and client both see what is done, what is pending, with whom, and how old it is. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step." },
   ],
   partnersTitle: "Two ways to become a Partner",

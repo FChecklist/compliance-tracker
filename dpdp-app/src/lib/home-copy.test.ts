@@ -34,7 +34,7 @@ describe("the committed home page is generated from the copy module", () => {
 describe("the standard sentences", () => {
   test("the firms hero (owner order, 28 Nov 2026): short headline, subline, a firm-first second line", () => {
     expect(HOME_COPY.h1).toBe("Clients' DPDP data hygiene, confirmed every week, by a firm they trust.")
-    expect(HOME_COPY.lead).toBe("DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients look to their CA, CS, auditor or lawyer to confirm it.")
+    expect(HOME_COPY.lead).toBe("DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients can look to their CA, CS, auditor or lawyer to confirm it.")
     expect(HOME_COPY.lead2).toBe("VERIDIAN gives the firm a simple routine for each client: Discover, Decide, Do, with a dated record at every step.")
     for (const s of [HOME_COPY.h1, HOME_COPY.lead, HOME_COPY.lead2]) expect(ownText(main)).toContain(s)
   })
@@ -72,7 +72,7 @@ describe("the standard sentences", () => {
     // the weekly body and the three steps are the owner's own words (order of 25 Nov 2026); pinned so a later edit cannot slip in a promise
     expect(ownText(main)).toContain("Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.")
     expect(ownText(main)).toContain("A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy.")
-    expect(ownText(main)).toContain("Each client gets an e-mail invitation, verifies by e-mail, and sees its own dashboard.")
+    expect(ownText(main)).toContain("Each client is added by name, and the firm follows each one in one place.")
     expect(ownText(main)).toContain("Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step.")
     expect(ownText(main)).toContain("Accountant Partners remind clients and follow up every week. A professional confirms every sign-off and every legal point.")
   })
