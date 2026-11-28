@@ -27,7 +27,7 @@ import { ORG_DIRECT_ENABLED } from "../src/lib/org-direct.mjs"
 // /app/ is private to crawlers but is where the sign-in lives, so it is the
 // last step of the public journey and is audited the same way.
 const PUBLIC_PAGES = [
-  { path: "/", h1: "DPDP is coming. Penalties are high." },
+  { path: "/", h1: "Clients' DPDP data hygiene, confirmed every week, by a firm they trust." },
   { path: "/dpdp-firm/", h1: "DPDP compliance for all your clients, in one place" },
   { path: "/dpdp-institution/", h1: "DPDP compliance for your own organisation, with proof you can show" },
 ] as const
@@ -36,7 +36,7 @@ const SIGN_IN = { path: "/app/", h1: "Sign in or start free" } as const
 
 // The home page since the firm-first redesign (owner, 24 Nov 2026): one Partner button and one sign-in link, word for word (src/lib/home-copy.mjs).
 // The organisation door is hidden while ORG_DIRECT_ENABLED is false (src/lib/org-direct.mjs); the old two-door chooser is only back when it is true.
-const BECOME_PARTNER = "Become a Partner"
+const BECOME_PARTNER = "Become a partner firm"
 const HOME_SIGN_IN = "Already a Partner or a client? Sign in"
 
 const ALL_SURFACES = [...PUBLIC_PAGES, SIGN_IN] as const

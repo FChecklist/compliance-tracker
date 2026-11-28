@@ -9,10 +9,11 @@ import { ORG_DIRECT_ENABLED } from "./org-direct.mjs"
 
 export const HOME_COPY = {
   eyebrow: "DPDP Act 2023 · DPDP Rules 2025",
-  h1: "DPDP is coming. Penalties are high.",
-  lead: "It is not an IT job. It is the job of the CA, CS or auditor to remind the client.",
-  lead2: "The first step is Discover. Then comes a regular follow-up every week. It shows what data is there, where it is, and what has been done with it.",
-  cta: { label: "Become a Partner", href: "/partner/" },
+  h1: "Clients' DPDP data hygiene, confirmed every week, by a firm they trust.",
+  lead: "DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients can look to their CA, CS, auditor or lawyer to confirm it.",
+  lead2: "VERIDIAN gives the firm a simple routine for each client: Discover, Decide, Do, with a dated record at every step.",
+  cta: { label: "Become a partner firm", href: "/partner/" },
+  cta2: { label: "See how it works", href: "#how" },
   ctaNote: "For a Firm (CA, CS, auditor or lawyer) and for an Accountant Partner.",
   signIn: { label: "Already a Partner or a client? Sign in", href: "/app/" },
   under: ["Sign in with an e-mail. No password.", "Simple. Step by step.", "A free AI assistant helps with each step"],
@@ -29,13 +30,31 @@ export const HOME_COPY = {
   ],
   weekly: {
     title: "It is not a one-time job. It is weekly work.",
-    text: "Discover, Decide and Do come round every week. A simple system keeps them going. VERIDIAN is that system.",
+    text: "Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.",
   },
+  whyTitle: "Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.",
+  whyLead: "DPDP asks clients for regular care of the personal data they hold. Many clients may look for a trusted professional to guide and confirm it.",
+  why: [
+    { title: "The duties come round regularly", text: "Notices, consents, requests and records are not a one-time filing. They need a steady routine." },
+    { title: "Confirmation needs an independent eye", text: "A client reviewing its own work is not the same as a third party reading it and confirming it." },
+    { title: "The firm is already the trusted third party", text: "Clients already turn to the CA, CS, auditor or lawyer for books, filings and advice. Data hygiene is a natural next step." },
+    { title: "Clients cannot vouch for themselves", text: "A client needs someone outside the team that holds the data to say what was found, decided and done." },
+    { title: "Evidence and sign-off matter", text: "A dated record shows who did what, and when. The firm gives the professional judgement. VERIDIAN keeps the record." },
+  ],
+  evolveTitle: "How it can evolve a practice and add another service",
+  evolveLead: "The weekly routine fits the way a firm already serves clients. It can sit beside audit, filing and advisory work as one more service.",
+  evolve: [
+    { title: "A recurring service", text: "DPDP data hygiene comes round every week. A firm can offer it as a regular service, monthly or yearly, like its other ongoing work." },
+    { title: "A new fee line for each client", text: "The firm sets its own fee with each client. VERIDIAN's own plans are priced by the number of clients, on the Pricing page.", link: { label: "See Pricing", href: "/pricing/" } },
+    { title: "Built on relationships the firm already has", text: "The client already trusts the firm, so the first talk is easy. Each client is added by name and followed in one place." },
+    { title: "Nothing for IT to build", text: "There is nothing to install and no client system to connect. VERIDIAN records what the firm and the client confirm." },
+    { title: "Simple to start", text: "A Firm joins with an e-mail, no password, adds clients one by one, and follows each client's work in one place." },
+  ],
   stepsTitle: "How it works in 3 steps",
   steps: [
-    { title: "A Partner joins", text: "A Firm or an Accountant Partner signs in with an e-mail. No password." },
-    { title: "The Partner adds clients", text: "Each client gets an e-mail invitation, verifies by e-mail, and sees its own dashboard." },
-    { title: "Every week", text: "Discover, Decide, Do. Partner and client both see what is done, what is pending, with whom, and how old it is." },
+    { title: "The firm joins", text: "A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy." },
+    { title: "The firm adds clients", text: "Each client is added by name, and the firm follows each one in one place." },
+    { title: "Every week", text: "Discover, Decide, Do. Firm and client both see what is done, what is pending, with whom, and how old it is. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step." },
   ],
   partnersTitle: "Two ways to become a Partner",
   partners: [
@@ -59,7 +78,7 @@ export function renderHome(c = HOME_COPY, orgDirect = ORG_DIRECT_ENABLED) {
   L.push(`            <h1 class="chooser-title">${esc(c.h1)}</h1>`)
   L.push(`            <p class="hm-lead">${esc(c.lead)}</p>`)
   L.push(`            <p class="hm-lead">${esc(c.lead2)}</p>`)
-  L.push(`            <p class="hm-cta"><a class="btn hm-cta-btn" href="${c.cta.href}">${esc(c.cta.label)}</a></p>`)
+  L.push(`            <p class="hm-cta hm-cta-row"><a class="btn hm-cta-btn" href="${c.cta.href}">${esc(c.cta.label)}</a> <a class="hm-cta2" href="${c.cta2.href}">${esc(c.cta2.label)}</a></p>`)
   if (orgDirect) L.push(`            <p class="hm-cta"><a class="choice" href="${c.orgDoor.href}"><span>${esc(c.orgDoor.label)}</span> <strong>${esc(c.orgDoor.sub)}</strong> <i>${esc(c.orgDoor.cta)}</i></a></p>`)
   L.push(`            <p class="hm-cta-note">${esc(c.ctaNote)}</p>`)
   L.push(`            <p class="hm-notice">${esc(c.terms.before)}<a href="${c.terms.href}">${esc(c.terms.label)}</a>${esc(c.terms.after)}</p>`)
@@ -83,6 +102,27 @@ export function renderHome(c = HOME_COPY, orgDirect = ORG_DIRECT_ENABLED) {
   c.words.forEach((w, i) => L.push(`              <li class="hm-word hm-word-${i + 1}"><b>${esc(w.word)}</b><span>${esc(w.meaning)}</span></li>`))
   L.push(`            </ol>`)
   L.push(`            <p class="hm-weekly"><b>${esc(c.weekly.title)}</b> ${esc(c.weekly.text)}</p>`)
+  L.push(`          </div>`)
+  L.push(`        </section>`)
+  L.push(``)
+  L.push(`        <section class="hm-sec hm-why" id="why" aria-labelledby="why-title">`)
+  L.push(`          <div class="hm-wrap">`)
+  L.push(`            <h2 id="why-title">${esc(c.whyTitle)}</h2>`)
+  L.push(`            <p class="hm-sec-lead">${esc(c.whyLead)}</p>`)
+  L.push(`            <ul class="hm-cards">`)
+  for (const w of c.why) L.push(`              <li><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></li>`)
+  L.push(`            </ul>`)
+  L.push(`          </div>`)
+  L.push(`        </section>`)
+  L.push(``)
+  L.push(`        <section class="hm-sec hm-evolve" id="evolve" aria-labelledby="evolve-title">`)
+  L.push(`          <div class="hm-wrap">`)
+  L.push(`            <h2 id="evolve-title">${esc(c.evolveTitle)}</h2>`)
+  L.push(`            <p class="hm-sec-lead">${esc(c.evolveLead)}</p>`)
+  L.push(`            <ul class="hm-cards">`)
+  for (const e of c.evolve) L.push(`              <li><h3>${esc(e.title)}</h3><p>${esc(e.text)}${e.link ? ` <a href="${e.link.href}">${esc(e.link.label)}</a>` : ""}</p></li>`)
+  L.push(`            </ul>`)
+  L.push(`            <p class="hm-cta"><a class="btn hm-cta-btn" href="${c.cta.href}">${esc(c.cta.label)}</a></p>`)
   L.push(`          </div>`)
   L.push(`        </section>`)
   L.push(``)

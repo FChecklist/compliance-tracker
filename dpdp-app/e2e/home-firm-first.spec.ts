@@ -5,13 +5,13 @@ import { ORG_DIRECT_ENABLED } from "../src/lib/org-direct.mjs"
 // Needs the built site: VITE_MOCK=1 bun run build && bunx playwright test e2e/home-firm-first.spec.ts
 
 test.describe("home page: firm first", () => {
-  test("the central message, Discover / Decide / Do, and one Become a Partner button", async ({ page }) => {
+  test("the central message, Discover / Decide / Do, and the two hero buttons", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByRole("heading", { level: 1, name: "DPDP is coming. Penalties are high.", exact: true })).toBeVisible()
-    await expect(page.getByText("It is not an IT job. It is the job of the CA, CS or auditor to remind the client.")).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: "Clients' DPDP data hygiene, confirmed every week, by a firm they trust.", exact: true })).toBeVisible()
+    await expect(page.getByText("DPDP is not an IT problem. It is regular data hygiene", { exact: false })).toBeVisible()
     for (const w of ["Discover", "Decide", "Do"]) await expect(page.getByRole("listitem").filter({ hasText: w }).first()).toBeVisible()
     await expect(page.getByText("It is not a one-time job. It is weekly work.")).toBeVisible()
-    const become = page.getByRole("link", { name: "Become a Partner", exact: true }).first()
+    const become = page.getByRole("link", { name: "Become a partner firm", exact: true }).first()
     await expect(become).toHaveAttribute("href", "/partner/")
     await expect(page.getByRole("link", { name: "Terms of Service", exact: true }).first()).toHaveAttribute("href", "/terms/")
     await expect(page.getByRole("checkbox")).toHaveCount(0)
