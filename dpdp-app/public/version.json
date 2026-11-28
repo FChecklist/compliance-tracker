@@ -1,0 +1,7 @@
+{
+  "name": "VERIDIAN DPDP site",
+  "version": "0.1.0",
+  "released": "2026-11-28",
+  "change": "Home page hero and the sections below it now speak to CA, CS, audit and law firms",
+  "changelog": "dpdp-app/CHANGELOG.md"
+}

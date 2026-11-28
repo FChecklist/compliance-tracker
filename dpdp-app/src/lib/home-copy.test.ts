@@ -32,11 +32,28 @@ describe("the committed home page is generated from the copy module", () => {
 })
 
 describe("the standard sentences", () => {
-  test("the owner's central message, word for word", () => {
-    expect(HOME_COPY.h1).toBe("DPDP is not an IT problem. It is a data hygiene issue, and it has to be done every week.")
-    expect(HOME_COPY.lead).toBe("DPDP is not a one-time job. It has to be done regularly. A firm and its clients need a simple system to Discover, Decide and Do. Data hygiene is not an IT or computer issue. It is regular audit and confirmation. The first step is to set up a process that stands apart from the IT team. VERIDIAN DPDP is that separate, third-party process.")
-    expect(HOME_COPY.lead2).toBe("For a CA, CS, auditor or law firm, this is a regular service for clients. The work comes back every week. VERIDIAN is the tool designed for it: Discover, Decide, Do, with a dated record.")
+  test("the firms hero (owner order, 28 Nov 2026): short headline, subline, a firm-first second line", () => {
+    expect(HOME_COPY.h1).toBe("Clients' DPDP data hygiene, confirmed every week, by a firm they trust.")
+    expect(HOME_COPY.lead).toBe("DPDP is not an IT problem. It is regular data hygiene, kept up by a process that stands apart from the IT team. Clients look to their CA, CS, auditor or lawyer to confirm it.")
+    expect(HOME_COPY.lead2).toBe("VERIDIAN gives the firm a simple routine for each client: Discover, Decide, Do, with a dated record at every step.")
     for (const s of [HOME_COPY.h1, HOME_COPY.lead, HOME_COPY.lead2]) expect(ownText(main)).toContain(s)
+  })
+
+  test("the firm-language sections are on the page, in order, between Discover/Decide/Do and the 3 steps", () => {
+    const t = ownText(main)
+    expect(HOME_COPY.whyTitle).toBe("Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.")
+    expect(HOME_COPY.evolveTitle).toBe("How it can evolve a practice and add another service")
+    expect(HOME_COPY.why).toHaveLength(5)
+    expect(HOME_COPY.evolve).toHaveLength(5)
+    const at = [HOME_COPY.wordsTitle, HOME_COPY.whyTitle, HOME_COPY.evolveTitle, HOME_COPY.stepsTitle].map((x) => t.indexOf(x))
+    expect(at.every((n) => n >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    for (const x of [...HOME_COPY.why, ...HOME_COPY.evolve]) expect(t).toContain(x.text)
+  })
+
+  test("only true product claims in the firm sections: no white-label, no fee amount, no commission, no certification promise", () => {
+    const sections = JSON.stringify([HOME_COPY.why, HOME_COPY.evolve, HOME_COPY.whyLead, HOME_COPY.evolveLead])
+    expect(sections).not.toMatch(/white.?label|commission|certif|guarantee|₹|\bRs\b|\d/i)
   })
 
   test("Discover, Decide, Do with their one-line meanings, in this order", () => {
@@ -66,8 +83,9 @@ describe("the standard sentences", () => {
     expect(ownText(main)).toContain("How it works in 3 steps")
   })
 
-  test("one clear button, Become a Partner, to /partner/; and a plain notice line with the Terms link", () => {
-    expect(main).toContain('<a class="btn hm-cta-btn" href="/partner/">Become a Partner</a>')
+  test("two hero buttons: Become a partner firm (/partner/) and See how it works (#how); and a plain notice line with the Terms link", () => {
+    expect(main).toContain('<a class="btn hm-cta-btn" href="/partner/">Become a partner firm</a> <a class="hm-cta2" href="#how">See how it works</a>')
+    expect(main).toContain('id="how"')
     expect(main).toContain('<p class="hm-notice">By continuing you accept the <a href="/terms/">Terms of Service</a>.</p>')
   })
 })
