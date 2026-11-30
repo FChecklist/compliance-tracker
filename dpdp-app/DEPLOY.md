@@ -148,9 +148,18 @@ build if any public surface names either app host.
 
 Brand images (`public/og-image.png` 1200x630, `logo.png`, `favicon-48.png`) are
 rendered from `brand/social-images.html` (the recipe is in its header comment).
+The touch icon, `favicon-32.png` and the four app icons under `public/app/` are rendered from
+`brand/app-icons.html` (recipe in its header comment). All of them show the mark in `public/logo-mark.svg`:
+after a logo change, re-render all nine files (26 Nov 2026: re-rendered for logo option C).
 Cache: `/assets/*` and `/fonts/*` one year `immutable` (fonts are not
 hashed: never replace one in place, ship a new file name); public HTML stays on
 the Pages default (revalidate) on purpose.
+
+Observed 30 Nov 2026 (`curl -I`, read-only): `veridian-aios.com` and `www.veridian-aios.com` answer 301 to
+`dpdp.veridian-aios.com`, path kept. The apex is therefore not serving these pages today, although the paragraphs
+above and the canonical tags (`PUBLIC_ORIGIN`) still name it. Nothing in this repository makes that redirect. Whether to
+remove it in Cloudflare or to move the canonical to `dpdp.` is an open owner decision. The facts file's first sentence
+names `dpdp.veridian-aios.com`, which is what answers.
 
 After the first deploy that carries this: `curl -s https://veridian-aios.com/ | grep -E 'canonical|og:url|og:image'`,
 `curl -s https://veridian-aios.com/sitemap.xml`, grep the live pages for
