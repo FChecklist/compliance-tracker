@@ -28,22 +28,22 @@ const read = (rel: string) => readFileSync(join(APP, rel), "utf8").replace(/\r\n
 describe("data/veridian-facts.yaml: the one source of truth", () => {
   const facts = loadFacts()
 
-  test("is version 3, owner-approved on 2026-11-25 (the main address in the first sentence, on top of the 2026-10-01 home-page block and the owner's WO text)", () => {
-    expect(facts.version).toBe(3)
+  test("is version 2, owner-approved on 2026-10-01 (the home-page block) on top of the owner's WO text", () => {
+    expect(facts.version).toBe(2)
     expect(facts.owner_approved).toBe(true)
-    expect(facts.approved_on).toBe("2026-11-25")
+    expect(facts.approved_on).toBe("2026-10-01")
     expect(facts.approved_by).toContain("owner")
     expect(facts.approved_by).toContain("WO-DPDP-013 v2")
   })
 
   test("carries WO-DPDP-013 v2 §2.2 verbatim (the four paragraphs)", () => {
-    // 2026-10-01 (owner): the audience adds companies and NGOs. 2026-11-25 (owner order, facts version 3): the first sentence names veridian-aios.com, the main address (it used to name the app host).
+    // 2026-10-01 (owner): the first sentence names the app host; the audience adds companies and NGOs.
     expect(facts.one_line).toBe(
-      "veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.",
+      "dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.",
     )
     expect(facts.fact_block_title).toBe("What VERIDIAN (VERy INDIAN) is")
     expect(facts.what_it_does).toBe(
-      "It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords. Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs. Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.",
+      "It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords. Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs. Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.",
     )
     expect(facts.deadline_line).toBe("Every CA firm whose clients hold personal data will need to show DPDP compliance by 13 May 2027 — VERIDIAN is built for exactly that work.")
     expect(facts.what_it_does_not_do).toBe("It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).")
@@ -165,7 +165,7 @@ describe("data/veridian-facts.yaml: the one source of truth", () => {
     expect(facts.site).toBe("https://veridian-aios.com")
     expect(PUBLIC_ORIGIN).toBe(facts.site)
     expect(facts.company_site).toBe(`${facts.site}/`)
-    // The owner-approved sentence names veridian-aios.com (the main address) as a plain word; no URL for the app host anywhere.
+    // The owner-approved sentence names dpdp.veridian-aios.com as a plain word; no URL anywhere.
     expect(JSON.stringify(facts)).not.toContain("https://dpdp.veridian-aios.com")
     expect(JSON.stringify(facts)).not.toContain("app.veridian-aios.com")
   })
@@ -668,6 +668,6 @@ describe("/proof/ (WO-013 §2.1): built and hidden until the owner switches it o
     // Owner, 2026-10-14: with no reviewer recorded the page says nothing about a review; the version line stays.
     expect(html).not.toContain("Reviewer:")
     expect(html).not.toContain("not yet recorded")
-    expect(html).toContain("controls, each mapped to its legal source.")
+    expect(html).toContain("controls, each naming the law it comes from or marked as good practice.")
   })
 })

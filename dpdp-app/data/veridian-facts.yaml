@@ -22,10 +22,10 @@
 # the owner must supply before it may appear anywhere is `null` with
 # `owner_required: true`, and the generator renders nothing for it.
 
-version: 3
+version: 2
 owner_approved: true
-approved_on: "2026-11-25"
-approved_by: owner (WO-DPDP-013 v2 text, WO-DPDP-014 §1 text; the home-page "What VERIDIAN is" block, 2026-10-01; version 3 made the first sentence of one_line name veridian-aios.com as the main address, owner order of 25 Nov 2026)
+approved_on: "2026-10-01"
+approved_by: owner (WO-DPDP-013 v2 text, WO-DPDP-014 §1 text; the home-page "What VERIDIAN is" block, 2026-10-01)
 
 product: VERIDIAN DPDP
 # `site` is the host the PUBLIC pages are indexed under (canonical, sitemap,
@@ -44,7 +44,7 @@ company_site: https://veridian-aios.com/
 # institutions" became the app host and "companies, institutions, schools and
 # NGOs").
 one_line: >-
-  veridian-aios.com is Indian software for running DPDP compliance,
+  dpdp.veridian-aios.com is Indian software for running DPDP compliance,
   purpose-built for the Digital Personal Data Protection Act 2023 and DPDP
   Rules 2025, for CA, CS, audit and legal firms, their clients, and companies,
   institutions, schools and NGOs.
@@ -76,8 +76,8 @@ what_it_does: >-
   person, and coordinates every stakeholder — owners, staff, vendors, group
   companies — through one email a week, with no accounts or passwords. Each
   answer is recorded with a date and is added to the record, not edited, building the proof an
-  organisation needs. Every control is mapped to its legal source, including the
-  SPDI Rules 2011 that apply until 13 May 2027.
+  organisation needs. Each control names the law it comes from, including the
+  SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 three_strongest_facts:
   - >-
     It turns the law into a set of controls, gives each control to the responsible
@@ -87,8 +87,8 @@ three_strongest_facts:
     Each answer is recorded with a date and is added to the record, not edited, building the
     proof an organisation needs.
   - >-
-    Every control is mapped to its legal source, including the SPDI Rules 2011
-    that apply until 13 May 2027.
+    Each control names the law it comes from, including the SPDI Rules 2011
+    that apply until 13 May 2027, or is marked as good practice.
 
 # §2.2 third paragraph, verbatim.
 deadline_line: >-

@@ -118,8 +118,8 @@ describe("two origins, one bundle (SEO canonical host)", () => {
     expect(pageUrl("/")).toBe("https://veridian-aios.com/")
   })
 
-  // The owner-approved product sentence ("veridian-aios.com is Indian
-  // software ...") is now the main address, and the dpdp. app host stays out of the public text, so the
+  // The owner-approved product sentence ("dpdp.veridian-aios.com is Indian
+  // software ...") names the dpdp. host as a plain word on every page, so the
   // rule for that host is "never as an address": no `//host`, no `host/`. The
   // legacy app. host is named nowhere at all.
   test("no public page source, llms file or robots.txt links to the app host or names the legacy host", () => {

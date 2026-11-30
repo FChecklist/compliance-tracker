@@ -41,7 +41,7 @@ describe("the standard sentences", () => {
 
   test("the firm-language sections are on the page, in order, between Discover/Decide/Do and the 3 steps", () => {
     const t = ownText(main)
-    expect(HOME_COPY.whyTitle).toBe("Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.")
+    expect(HOME_COPY.whyTitle).toBe("How CA, CS, audit and law firms can help to Discover. Decide. Do.")
     expect(HOME_COPY.evolveTitle).toBe("How it can evolve a practice and add another service")
     expect(HOME_COPY.why).toHaveLength(5)
     expect(HOME_COPY.evolve).toHaveLength(5)
@@ -54,6 +54,10 @@ describe("the standard sentences", () => {
   test("only true product claims in the firm sections: no white-label, no fee amount, no commission, no certification promise", () => {
     const sections = JSON.stringify([HOME_COPY.why, HOME_COPY.evolve, HOME_COPY.whyLead, HOME_COPY.evolveLead])
     expect(sections).not.toMatch(/white.?label|commission|certif|guarantee|₹|\bRs\b|\d/i)
+  })
+
+  test("gentle wording: no claim that a firm is needed or that a client cannot confirm its own work", () => {
+    expect(JSON.stringify(HOME_COPY)).not.toMatch(/will be needed|cannot vouch|needs someone outside|needs an independent|already the trusted/i)
   })
 
   test("Discover, Decide, Do with their one-line meanings, in this order", () => {
@@ -71,7 +75,7 @@ describe("the standard sentences", () => {
     expect(ownText(main)).toContain("It is not a one-time job. It is weekly work.")
     // the weekly body and the three steps are the owner's own words (order of 25 Nov 2026); pinned so a later edit cannot slip in a promise
     expect(ownText(main)).toContain("Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.")
-    expect(ownText(main)).toContain("A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy.")
+    expect(ownText(main)).toContain("A Firm or an Accountant Partner signs in with an e-mail. No password. Where a client already trusts the firm, the first talk may be easier.")
     expect(ownText(main)).toContain("Each client is added by name, and the firm follows each one in one place.")
     expect(ownText(main)).toContain("Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step.")
     expect(ownText(main)).toContain("Accountant Partners remind clients and follow up every week. A professional confirms every sign-off and every legal point.")

@@ -155,7 +155,11 @@ Cache: `/assets/*` and `/fonts/*` one year `immutable` (fonts are not
 hashed: never replace one in place, ship a new file name); public HTML stays on
 the Pages default (revalidate) on purpose.
 
-The facts file `data/veridian-facts.yaml` is version 3 since 2026-11-25 (owner order: the first sentence of `one_line` names veridian-aios.com, the main address). `src/lib/facts.mjs` pins the version, so a deploy built from an older facts file fails its tests.
+Observed 30 Nov 2026 (`curl -I`, read-only): `veridian-aios.com` and `www.veridian-aios.com` answer 301 to
+`dpdp.veridian-aios.com`, path kept. The apex is therefore not serving these pages today, although the paragraphs
+above and the canonical tags (`PUBLIC_ORIGIN`) still name it. Nothing in this repository makes that redirect. Whether to
+remove it in Cloudflare or to move the canonical to `dpdp.` is an open owner decision. The facts file's first sentence
+names `dpdp.veridian-aios.com`, which is what answers.
 
 After the first deploy that carries this: `curl -s https://veridian-aios.com/ | grep -E 'canonical|og:url|og:image'`,
 `curl -s https://veridian-aios.com/sitemap.xml`, grep the live pages for

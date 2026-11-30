@@ -1,6 +1,6 @@
 # VERIDIAN DPDP — full text
 
-> veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+> dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 
 This is the visible text of every public page of https://veridian-aios.com.
 
@@ -21,17 +21,17 @@ Built for DPDP Act 2023 & Rules 2025 Simple steps: Discover, Decide, Do A free A
 2. Decide What to do, when to do it, and who will do it.
 3. Do Confirm that it is done.
 It is not a one-time job. It is weekly work. Discover, Decide and Do come round every week. Like the books and the accounts, data needs regular hygiene. IT cannot do it alone. A system that stands apart from the IT team keeps it going. VERIDIAN is that system. It is built for the firm, and the firm brings it to the client.
-### Why CA, CS, audit and law firms will be needed to Discover. Decide. Do.
+### How CA, CS, audit and law firms can help to Discover. Decide. Do.
 DPDP asks clients for regular care of the personal data they hold. Many clients may look for a trusted professional to guide and confirm it.
 ### The duties come round regularly
 Notices, consents, requests and records are not a one-time filing. They need a steady routine.
-### Confirmation needs an independent eye
-A client reviewing its own work is not the same as a third party reading it and confirming it.
-### The firm is already the trusted third party
-Clients already turn to the CA, CS, auditor or lawyer for books, filings and advice. Data hygiene is a natural next step.
-### Clients cannot vouch for themselves
-A client needs someone outside the team that holds the data to say what was found, decided and done.
-### Evidence and sign-off matter
+### An independent eye can help
+Some clients may like a third party to read the work and confirm it.
+### The firm is often a trusted third party
+Many clients already turn to the CA, CS, auditor or lawyer for books, filings and advice. Data hygiene is a natural next step.
+### A second view can be welcome
+A person outside the team that holds the data can help note what was found, decided and done.
+### Evidence and sign-off help
 A dated record shows who did what, and when. The firm gives the professional judgement. VERIDIAN keeps the record.
 ### How it can evolve a practice and add another service
 The weekly routine fits the way a firm already serves clients. It can sit beside audit, filing and advisory work as one more service.
@@ -40,7 +40,7 @@ DPDP data hygiene comes round every week. A firm can offer it as a regular servi
 ### A new fee line for each client
 The firm sets its own fee with each client. VERIDIAN's own plans are priced by the number of clients, on the Pricing page. See Pricing
 ### Built on relationships the firm already has
-The client already trusts the firm, so the first talk is easy. Each client is added by name and followed in one place.
+Where a client already trusts the firm, the first talk may be easier. Each client is added by name and followed in one place.
 ### Nothing for IT to build
 There is nothing to install and no client system to connect. VERIDIAN records what the firm and the client confirm.
 ### Simple to start
@@ -49,7 +49,7 @@ Become a partner firm
 ### How it works in 3 steps
 1.
 ### The firm joins
-A Firm or an Accountant Partner signs in with an e-mail. No password. The client already trusts the firm, so the first talk is easy.
+A Firm or an Accountant Partner signs in with an e-mail. No password. Where a client already trusts the firm, the first talk may be easier.
 2.
 ### The firm adds clients
 Each client is added by name, and the firm follows each one in one place.
@@ -85,13 +85,13 @@ Not a certifier. No DPDP certification exists in India and we do not offer one.
 No promised outcome. It helps you do and prove the work. It does not promise a result.
 Not a document store. It does not keep documents. The one exception is a payment proof that a person chooses to upload.
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 VERIDIAN · VERy INDIAN
@@ -111,13 +111,13 @@ Give each client a set of controls. Chase the answers by email. Keep a dated rec
 Start free →
 Start free and build your list. Rs 99 for your first 3 months (up to 10 clients), then Rs 999 a month with 10 clients included and Rs 50 for each further client, or half price by the year (effectively about Rs 499 a month, under Rs 50 per client per month for 10 clients).
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 ### How it works
@@ -130,7 +130,7 @@ About VERIDIAN
 ✍️ Checks and sign-off The owner confirms. Your manager checks. Your partner signs.
 🛡️ A record that is added to, not edited Every answer is dated and kept. A change is a new entry, not an overwrite.
 🤖 Your own AI assistant Give it a private, time-limited link from inside VERIDIAN.
-🗄️ We keep no compliance documents We keep a fingerprint, a name and a date. The file stays with you (a payment proof you upload is the one exception).
+🗄️ We keep no compliance documents When you record a document, we keep its fingerprint (worked out on your own device), the name you give it, where you keep the original and the date. The file stays with you (a payment proof you upload is the one exception). We record what you tell us; we do not check that a document is genuine.
 ### What we do, and where we stop
 ✅ We do Turn the Act into controls · Give each control to a person · Chase the answers · Keep a dated record
 🚫 We do not Touch your systems · Keep your documents · Give legal advice · Certify you as compliant · Promise that nobody will be fined
@@ -138,7 +138,7 @@ About VERIDIAN
 Do you touch our systems?
 No. We do not connect to your software, read your files or install anything. We record what you tell us.
 Do you keep our documents?
-No. We keep a fingerprint, a name and a date. The document stays with you, so keep your own originals.
+No. When you record a document we keep its fingerprint (worked out on your own device), the name you give it, where you keep the original and the date. The document stays with you, so keep your own originals. We record what you tell us; we do not check that a document is genuine.
 Can you certify us as compliant?
 No. There is no government DPDP certification in India. We help you do the work and keep the record.
 What if we stop paying?
@@ -150,7 +150,7 @@ This is an example, not a promise. Say you charge each client Rs 500 a month for
 ### Start with one client
 One email. No card. Fifteen minutes.
 Start free →
-Your DPDP proof — not just your DPDP policy. People move on. The proof stays.
+Your DPDP records, not just your DPDP policy. People move on. Your dated record stays in your account.
 VERIDIAN · VERy INDIAN
 Write to dpdp@veridian-aios.com and put the topic in the subject: Grievance, Data request, Sales or Partner
 Grievance Officer: dpdp@veridian-aios.com (subject: Grievance)
@@ -164,13 +164,13 @@ VERIDIAN, this website and its software are owned and operated by IT SERVICES BY
 
 ### About VERIDIAN
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 ### Key dates
@@ -249,13 +249,13 @@ We do not give tax advice. For a question about a payout or about tax, write to 
 - Grievance Officer: dpdp@veridian-aios.com (subject: Grievance)
 Become a Sales Partner
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 VERIDIAN · VERy INDIAN
@@ -335,13 +335,13 @@ Not registered for GST. GST is not charged.
 - Grievance Officer: dpdp@veridian-aios.com (subject: Grievance)
 Back to Become a Sales Partner · Terms of Service
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 VERIDIAN · VERy INDIAN
@@ -389,13 +389,13 @@ Your own AI account, and what it costs to use, is between you and that provider.
 - Grievance Officer: dpdp@veridian-aios.com (subject: Grievance)
 Get your free AI assistant
 ### What VERIDIAN (VERy INDIAN) is
-veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
+dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
 1. CA, CS, audit and legal firms · their clients
 2. Companies, institutions, schools and NGOs
 - It turns the law into a set of controls, gives each control to the responsible person, and coordinates every stakeholder — owners, staff, vendors, group companies — through one email a week, with no accounts or passwords.
 - Each answer is recorded with a date and is added to the record, not edited, building the proof an organisation needs.
-- Every control is mapped to its legal source, including the SPDI Rules 2011 that apply until 13 May 2027.
+- Each control names the law it comes from, including the SPDI Rules 2011 that apply until 13 May 2027, or is marked as good practice.
 It is not a law firm, does not certify (no DPDP certification exists in India), does not guarantee compliance, and does not keep your compliance documents (it keeps a fingerprint of each; payment proofs you upload are the one exception).
 About VERIDIAN
 VERIDIAN · VERy INDIAN
