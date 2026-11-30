@@ -48,11 +48,14 @@ describe("the sign-up screen under both switch values", () => {
     expect(out).not.toContain('data-testid="partner-door"')
   })
 
-  test("off: an organisation link (?edition=institution) shows the Partner door note and the Firm form, never the organisation form", () => {
+  test("off: an organisation link (?edition=institution) shows the Partner door note and no ready form; a firm has to choose the professional account", () => {
     const out = render({ orgDirect: false, initialEdition: "institution" })
     expect(out).toContain('data-testid="partner-door"')
     expect(out).toContain("Become a Partner")
-    expect(out).toContain("Open my firm account")
+    expect(out).toContain("For professionals")
+    expect(out).not.toContain("Open my firm account")
+    expect(out).not.toContain("For organisations")
+    expect(out).not.toContain("e-mail invitation")
     expect(out).not.toContain("Open my organisation")
   })
 
@@ -96,6 +99,14 @@ describe("nothing is deleted", () => {
   test("/dpdp-institutions goes where the switch says", () => {
     expect(institutionsPluralTarget(false)).toBe("/partner/")
     expect(institutionsPluralTarget(true)).toBe("/dpdp-institution/")
+  })
+
+  test("no public page sells or links the organisation path while the switch is off: pricing, 404, llms files", () => {
+    for (const f of ["public/pricing/index.html", "public/404.html", "public/llms.txt", "public/llms-full.txt"]) {
+      expect(read(f).includes("/dpdp-institution/"), f).toBe(ORG_DIRECT_ENABLED)
+    }
+    expect(read("public/pricing/index.html").includes("<b>Organisation</b>")).toBe(ORG_DIRECT_ENABLED)
+    expect(read("public/llms.txt")).not.toContain("doing it for itself")
   })
 
   test("the sitemap, llms files and crawler list leave the organisation page out exactly while the switch is off", () => {

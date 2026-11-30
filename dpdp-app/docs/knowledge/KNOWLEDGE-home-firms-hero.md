@@ -10,5 +10,6 @@
 - Wording stays gentle: "can help", "may". No claim that a firm is required, and no agree tick box.
 - Logo (0.2.0): shield mark option C, source `public/logo-mark.svg`; re-render the PNG icons with `brand/app-icons.html` and `brand/social-images.html` after a change.
 - Address (0.2.0): the facts file names `dpdp.veridian-aios.com`. The apex answered 301 to it on 30 Nov; canonical tags still name the apex (open owner decision).
-- Facts file: version 2, same as main. Do not claim every control is mapped to law; some are marked as good practice.
+- Organisation path is off: no price row, link or summary for it on public pages (`src/lib/org-direct.test.ts` checks).
+- Facts file: version 2; only the home summary line differs from main. Do not claim every control is mapped to law; some are marked as good practice.
 - In the app the weekly routine is Identify, Classify, Prove (`src/components/IcpWeek.tsx`); the home page words are Discover, Decide, Do.

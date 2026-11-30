@@ -181,6 +181,8 @@ export function CaClients({
   refetch: () => Promise<void>
 }) {
   const [adding, setAdding] = useState(false)
+  // The server sends no "pending since" date for a client yet, so the Age column appears only when a row really has one.
+  const showAge = clients.some((c) => firmRow(c).ageDays !== null)
 
   return (
     <div className="dpdp-onepage">
@@ -206,7 +208,7 @@ export function CaClients({
             <table className="w-full border-collapse" style={{ minWidth: 640 }}>
               <thead>
                 <tr>
-                  {["Client", "As", "Done", "Where it is", "With whom", "Age", ""].map((h, i) => (
+                  {["Client", "As", "Done", "Where it is", "Next step with", ...(showAge ? ["Age"] : []), ""].map((h, i) => (
                     <th key={i} className="text-left whitespace-nowrap" style={{ background: "#F8F9FC", color: "var(--dpdp-ink3)", fontSize: 12, fontWeight: 600, padding: 12, borderBottom: "1px solid var(--dpdp-line)" }}>{h}</th>
                   ))}
                 </tr>
@@ -232,7 +234,7 @@ export function CaClients({
                         </span>
                       </td>
                       <td style={{ padding: 12, borderBottom: "1px solid var(--dpdp-line2)", fontSize: 13, color: "var(--dpdp-ink2)" }}>{dash.withWhom ?? "Nobody. All done."}</td>
-                      <td style={{ padding: 12, borderBottom: "1px solid var(--dpdp-line2)" }}>{dash.firstPending ? <AgeBadge days={dash.ageDays} bucket={dash.bucket} /> : <span style={{ fontSize: 13 }}>—</span>}</td>
+                      {showAge && <td style={{ padding: 12, borderBottom: "1px solid var(--dpdp-line2)" }}>{dash.firstPending ? <AgeBadge days={dash.ageDays} bucket={dash.bucket} /> : <span style={{ fontSize: 13 }}>—</span>}</td>}
                       <td style={{ padding: 12, borderBottom: "1px solid var(--dpdp-line2)", textAlign: "right" }}>
                         <button type="button" onClick={() => onOpen(c.org.id)} aria-label={`Open ${c.org.name}`} className="font-bold text-white rounded-lg" style={{ background: "var(--dpdp-v)", fontSize: 13, padding: "9px 16px" }}>
                           Open

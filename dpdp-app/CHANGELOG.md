@@ -11,12 +11,22 @@ Newest first. One entry per release: version, release date, then what / why / wh
 - **Gentler wording** (audit of PR 2219): firms "can help" in place of "will be needed"; no statement that a client cannot confirm its own work or that the first talk is easy.
 - **Logo:** new shield mark (option C; options A and B kept in `brand/logo-options/`) in `logo.svg`, `logo-mark.svg`, `logo.png`, `og-image.png`, the favicons, the touch icon and the app icons.
 - **Address:** PR 2219 proposed naming `veridian-aios.com` as the main address. That is withdrawn: on 30 Nov that host answered 301 to `dpdp.veridian-aios.com`. Canonical tags still name the apex, as main has them (open owner decision, see `DEPLOY.md` section 6).
-- **Facts file:** `data/veridian-facts.yaml` is main's version 2 again, unchanged: its first sentence names `dpdp.veridian-aios.com`, and main's corrected claims are kept ("Each control names the law it comes from ... or is marked as good practice"). PR 2219's version 3 is not carried over.
+- **Facts file:** `data/veridian-facts.yaml` is main's version 2 with one change (the home page's one-line summary for `llms.txt`): its first sentence names `dpdp.veridian-aios.com`, and main's corrected claims are kept ("Each control names the law it comes from ... or is marked as good practice"). PR 2219's version 3 is not carried over.
 - **Weekly screens:** main's Identify, Classify, Prove screens are the weekly routine in the app. The earlier Discover / Decide / Do app panel and its draft migration 0760 are removed. The home page still uses the words Discover, Decide, Do (open owner decision).
 - **Also carried from the same branch line, not on main before:** firm and client dashboards, the Moneypenny chat mount point, and the optional mail pass-through in `dpdp-inbound-mail` (off unless `MARKETING_FORWARD_TO` is set).
 - **Sign-in and payment code:** as on main.
 
+- **Organisation sign-up is closed while `ORG_DIRECT_ENABLED` is false:** the app refuses to open an organisation account; `/dpdp-institution/` answers 302 and `/dpdp-institutions` 301 to `/partner/`; the page is `noindex` and left out of the sitemap and `llms` files. An organisation link now shows a note and the professional choice, not a ready Firm form.
+- **Organisation offer removed from public text:** the Organisation row on `/pricing/` (existing organisation accounts see their price in the app), the link on the 404 page, and the home summary in `llms.txt`.
+- **Home page sections removed** (with their tests): the sample DPDP file card, the tagline band, "All your questions", the firm contact block and the two-door chooser.
+- **Dashboards:** "Done this week" is now "All three steps done" (it was never limited to a week). The Age column and "Oldest pending" show for a firm only when the data has a date (the server sends none today); the home page no longer says the firm sees how old each item is.
+- **Wording:** no mention of an e-mail invitation (nothing is e-mailed when a client is added).
+- **Live smoke check** follows the switch and the new home headline.
+- **Mail pass-through** (Edge Function, not shipped by the site deploy): only the webhook forwards, never the reconcile job; the copy says it is plain text and names attachments it leaves out.
+
 **Why.** PR 2219 failed audit: it sat on an already-merged base and lacked main's corrections and weekly screens.
+
+Audit of PR 2222 (head `bd1931013`) is the source of the organisation, dashboard, invitation, smoke and mail points above.
 
 **Tests.** The unit and mock end-to-end checks run in CI on the pull request.
 

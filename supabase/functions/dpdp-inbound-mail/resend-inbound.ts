@@ -364,7 +364,7 @@ function strings(v: unknown): string[] {
   return list.slice(0, 200).map((x) => x.slice(0, 4000))
 }
 
-export type MappedEmail = { candidates: string[]; emailId: string; payload: Record<string, unknown>; policy: InboundPolicy; recipient: RecipientChoice }
+export type MappedEmail = { candidates: string[]; emailId: string; payload: Record<string, unknown>; policy: InboundPolicy; recipient: RecipientChoice; attachmentNames: string[]; textCut: boolean }
 
 /**
  * `data` is what the webhook (or a list row) said, `email` what GET /emails/receiving/{id} returned (null when it was too
@@ -471,7 +471,8 @@ export function mapReceivedEmail(input: { emailId: string; data: Record<string, 
     recipientPolicy = { ...recipientPolicy, unlessLegal: false, reason: `${recipientPolicy.reason ?? "unknown-recipient"} (bulk: List-Unsubscribe / List-Id header)` }
   }
   const policy: InboundPolicy = { ...(recipientPolicy ?? {}), noticeLines: notice, trustReceivedAt: true }
-  return { candidates, emailId, payload, policy, recipient }
+  const attachmentNames = attachments.map((a) => oneLine(str(a.filename)).slice(0, 100) || "(unnamed)")
+  return { candidates, emailId, payload, policy, recipient, attachmentNames, textCut: cut || !email }
 }
 
 // ---------------------------------------------------------------------------
@@ -506,7 +507,7 @@ async function resendGet(deps: RouteDeps, path: string): Promise<Fetched> {
   }
 }
 
-type Ingested = { status: number; body: Record<string, unknown>; recorded: boolean; duplicate: boolean }
+type Ingested = { status: number; body: Record<string, unknown>; recorded: boolean; duplicate: boolean; skipped?: boolean }
 
 /**
  * A webhook that could not be turned into a ticket -- Resend refused or failed the fetch (a key that may only send, an outage, a
@@ -584,11 +585,14 @@ async function ingest(deps: RouteDeps, emailId: string, data: Record<string, unk
   // Marketing address (rina@): forward, never classify or ticket. Off unless MARKETING_FORWARD_TO is set. A failed forward is a 502 so Svix retries.
   const target = marketingTarget(deps.marketingForwardTo)
   if (target !== null && isMarketingPassthrough(mapped.candidates)) {
+    // No durable record says what was already forwarded (there is no ticket), and the send idempotency key expires. So only the webhook
+    // (and its retries) forwards: the reconcile job never does, or each later run could send the same mail again. The message stays in Resend.
+    if (source === "reconcile") return { status: 200, body: { ok: true, passthrough: "marketing-skipped", emailId }, recorded: false, duplicate: true, skipped: true }
     const p = mapped.payload
     try {
       const sent = await deps.inbound.send(renderPassthrough({
         emailId, fromHeader: str(p.header_from), fromAddress: str(p.from_address), subject: str(p.subject), text: str(p.text),
-        truncated: p.truncated === true, receivedAt: new Date(str(p.received_at)),
+        truncated: mapped.textCut || p.truncated === true, attachmentNames: mapped.attachmentNames, receivedAt: new Date(str(p.received_at)),
       }, target))
       log(JSON.stringify({ evt: "dpdp-inbound-mail", src: "resend", source, passthrough: "marketing", emailId, sentId: sent.id, at: now.toISOString() }))
       return { status: 200, body: { ok: true, passthrough: "marketing", emailId }, recorded: true, duplicate: false }
@@ -754,7 +758,8 @@ export async function reconcile(deps: RouteDeps, opts: { hours: number; limit: n
       if (seen.has(id)) { r.duplicates++; continue }
       const out = await ingest(deps, id, row, "reconcile")
       if (out.status === 200) {
-        remember(seen, id)
+        // A skipped marketing mail is not remembered: a webhook retry still owed to it must not be answered "duplicate" from the cache.
+        if (!out.skipped) remember(seen, id)
         if (out.duplicate) r.duplicates++
         else r.ingested++
       } else {

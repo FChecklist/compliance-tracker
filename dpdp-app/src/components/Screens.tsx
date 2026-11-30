@@ -263,7 +263,7 @@ export function OpenOrganisation({
   plans?: PlanWirePayload[]
 }) {
   const [name, setName] = useState("")
-  const [product, setProduct] = useState<"firm" | "institution" | null>(orgDirect ? initialEdition : "firm")
+  const [product, setProduct] = useState<"firm" | "institution" | null>(orgDirect ? initialEdition : sendToPartnerDoor(initialEdition, orgDirect) ? null : "firm")
   const [practice, setPractice] = useState<PracticeKind | "">("")
   const [registration, setRegistration] = useState("")
   const [billing, setBilling] = useState("")
@@ -297,11 +297,13 @@ export function OpenOrganisation({
           ? "Tell us about your firm and your clients' DPDP files open from here, with you as the owner."
           : product === "institution"
             ? "Tell us who you are and your file of DPDP controls opens straight away, with you as its owner."
-            : "Two doors, two kinds of account. Choose the one that fits."}
+            : partnerDoor
+              ? "The account below is for a professional firm. An organisation does not need to open one here."
+              : "Two doors, two kinds of account. Choose the one that fits."}
       </p>
       {partnerDoor && (
         <p role="note" data-testid="partner-door" style={{ fontSize: 14, color: "var(--dpdp-ink2)", margin: "0 auto 14px", maxWidth: "44ch" }}>
-          An organisation joins through a Firm or an Accountant Partner. Ask the Firm for an e-mail invitation.
+          An organisation joins through a Firm or an Accountant Partner. Please ask the Firm to add the organisation.
           {onOpenPartner && <>{" "}<button type="button" onClick={onOpenPartner} style={{ ...linkButton, padding: 0, display: "inline" }}>Become a Partner</button></>}
         </p>
       )}
@@ -369,7 +371,7 @@ export function OpenOrganisation({
       </form>
       )}
       <p style={{ fontSize: 13.5, color: "var(--dpdp-ink3)", margin: "18px auto 4px", maxWidth: "44ch" }}>
-        Invited by someone else? Open the link in the e-mail invitation.
+        Invited by someone else? Ask the owner of your organisation to name this email on a control, then open the link they send.
       </p>
       {onOpenPartner && (
         <p style={{ fontSize: 13.5, color: "var(--dpdp-ink3)", margin: "8px auto 4px", maxWidth: "44ch" }}>

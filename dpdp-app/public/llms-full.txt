@@ -55,7 +55,7 @@ A Firm or an Accountant Partner signs in with an e-mail. No password. Where a cl
 Each client is added by name, and the firm follows each one in one place.
 3.
 ### Every week
-Discover, Decide, Do. Firm and client both see what is done, what is pending, with whom, and how old it is. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step.
+Discover, Decide, Do. Firm and client both see what is done and what is pending. Each job in a client's list shows who has it. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step.
 ### Two ways to become a Partner
 Firm A CA, CS, auditor or lawyer. Runs the weekly work for clients, signs off reports and gives advice.
 Accountant Partner An accountant or bookkeeper who is not a CA. Runs the weekly routine with clients as a reminder and follow-up service.

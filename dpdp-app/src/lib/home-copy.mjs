@@ -54,7 +54,7 @@ export const HOME_COPY = {
   steps: [
     { title: "The firm joins", text: "A Firm or an Accountant Partner signs in with an e-mail. No password. Where a client already trusts the firm, the first talk may be easier." },
     { title: "The firm adds clients", text: "Each client is added by name, and the firm follows each one in one place." },
-    { title: "Every week", text: "Discover, Decide, Do. Firm and client both see what is done, what is pending, with whom, and how old it is. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step." },
+    { title: "Every week", text: "Discover, Decide, Do. Firm and client both see what is done and what is pending. Each job in a client's list shows who has it. Each step leaves a dated record. VERIDIAN stands for VERy INDIAN, and it helps the firm step by step." },
   ],
   partnersTitle: "Two ways to become a Partner",
   partners: [
