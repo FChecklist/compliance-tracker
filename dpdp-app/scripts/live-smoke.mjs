@@ -129,7 +129,7 @@ check(sitemap.body.includes("/ai-assistant/"), "the sitemap lists the free AI as
 const aiPage = await get("/ai-assistant/")
 check(!/noindex/i.test(aiPage.headers.get("x-robots-tag") || "") && !/<meta name="robots"/i.test(aiPage.body), "/ai-assistant/ is indexable (no noindex header, no robots meta)")
 check(aiPage.body.includes('class="btn" href="/app/">Get your free AI assistant</a>'), '/ai-assistant/: "Get your free AI assistant" opens /app/')
-check(aiPage.body.includes('<link rel="canonical" href="https://veridian-aios.com/ai-assistant/" />'), "/ai-assistant/ is canonical on the apex")
+check(aiPage.body.includes('<link rel="canonical" href="https://dpdp.veridian-aios.com/ai-assistant/" />'), "/ai-assistant/ is canonical on the apex")
 for (const p of ["/", "/dpdp-firm/", ...ORG_PAGES, "/about/", "/partner/", "/ai-assistant/"]) check((await get(p)).body.includes('class="nav-ai"'), `${p} has the Free AI assistant pill in the header`)
 check(root.body.includes("Your free DPDP AI assistant") && root.body.includes('href="/ai-assistant/"'), "/: the free AI assistant highlight is on the home page and links to /ai-assistant/")
 const partner = await get("/partner/")
@@ -139,7 +139,7 @@ check(partner.body.includes('href="/partner/terms/"') && partner.body.includes("
 const partnerTerms = await get("/partner/terms/")
 check(!/noindex/i.test(partnerTerms.headers.get("x-robots-tag") || "") && !/<meta name="robots"/i.test(partnerTerms.body), "/partner/terms/ is indexable (no noindex header, no robots meta)")
 check(partnerTerms.body.includes("Version 1.0.") && partnerTerms.body.includes("Tax (TDS) is deducted where the law requires it and shown on your statement."), "/partner/terms/ shows its version and the TDS sentence")
-check(partnerTerms.body.includes('<link rel="canonical" href="https://veridian-aios.com/partner/terms/" />'), "/partner/terms/ is canonical on the apex")
+check(partnerTerms.body.includes('<link rel="canonical" href="https://dpdp.veridian-aios.com/partner/terms/" />'), "/partner/terms/ is canonical on the apex")
 check(sitemap.body.includes("/partner/terms/"), "the sitemap lists the Sales Partner terms")
 
 // 3. The external AI work link: an unknown token is refused the same way on every route, and nothing leaks.

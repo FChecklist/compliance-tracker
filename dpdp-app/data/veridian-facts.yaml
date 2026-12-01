@@ -29,11 +29,12 @@ approved_by: owner (WO-DPDP-013 v2 text, WO-DPDP-014 §1 text; the home-page "Wh
 
 product: VERIDIAN DPDP
 # `site` is the host the PUBLIC pages are indexed under (canonical, sitemap,
-# llms.txt). Since 2026-10-01 that is the apex; the signed-in app
-# and the Monday email's links stay on dpdp.veridian-aios.com (see
-# src/lib/site-origin.mjs: SITE_ORIGIN = app host, PUBLIC_ORIGIN = this).
-site: https://veridian-aios.com
-company_site: https://veridian-aios.com/
+# llms.txt). Owner order of 1 Dec 2026: the DPDP product is at
+# dpdp.veridian-aios.com; veridian-aios.com and www. redirect to it (it was the
+# apex from 2026-10-01). brand.share_url below is the share link, not an indexing
+# address, and stays as it is (see src/lib/site-origin.mjs).
+site: https://dpdp.veridian-aios.com
+company_site: https://dpdp.veridian-aios.com/
 
 # ---------------------------------------------------------------------------
 # WO-DPDP-013 v2 §2.2 -- "The facts -- what an evaluating AI should come away

@@ -161,12 +161,13 @@ describe("data/veridian-facts.yaml: the one source of truth", () => {
     }
   })
 
-  test("one public host: facts.site is the apex; the app host is never an address in the facts", () => {
-    expect(facts.site).toBe("https://veridian-aios.com")
+  // Owner order, 1 Dec 2026: the product is at dpdp.veridian-aios.com; the apex and www. redirect there.
+  test("one public host: facts.site is dpdp.; no other address in the facts is on it, and none on the legacy host", () => {
+    expect(facts.site).toBe("https://dpdp.veridian-aios.com")
     expect(PUBLIC_ORIGIN).toBe(facts.site)
     expect(facts.company_site).toBe(`${facts.site}/`)
-    // The owner-approved sentence names dpdp.veridian-aios.com as a plain word; no URL anywhere.
-    expect(JSON.stringify(facts)).not.toContain("https://dpdp.veridian-aios.com")
+    // Apart from site and company_site, the facts carry no URL on that host (the owner-approved sentence names it as a plain word).
+    expect(JSON.stringify({ ...facts, site: "", company_site: "" })).not.toContain("https://dpdp.veridian-aios.com")
     expect(JSON.stringify(facts)).not.toContain("app.veridian-aios.com")
   })
 })
@@ -457,12 +458,12 @@ describe("/partner/ (Sales Partner): the page says what the database does", () =
     expect(html).toContain('<a class="btn" href="/app/">Become a Sales Partner</a>')
   })
 
-  test("it is a public, indexable page: canonical on the apex, a Home > page breadcrumb, no noindex", () => {
-    expect(html).toContain('<link rel="canonical" href="https://veridian-aios.com/partner/" />')
+  test("it is a public, indexable page: canonical on dpdp., a Home > page breadcrumb, no noindex", () => {
+    expect(html).toContain('<link rel="canonical" href="https://dpdp.veridian-aios.com/partner/" />')
     expect(html).not.toMatch(/<meta\s+name="robots"/i)
     const graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])["@graph"] as Array<{ "@type": string; itemListElement?: Array<{ item: string; name: string }> }>
     const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList")!
-    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://veridian-aios.com/", "https://veridian-aios.com/partner/"])
+    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://dpdp.veridian-aios.com/", "https://dpdp.veridian-aios.com/partner/"])
     expect(crumbs.itemListElement![1].name).toBe("Become a Sales Partner")
   })
 })
@@ -524,12 +525,12 @@ describe("/partner/terms/ (the Sales Partner agreement): the agreement says what
     expect(text).toContain("These terms are governed by the laws of India.")
   })
 
-  test("it is a public, indexable page with a canonical on the apex and a Home > page breadcrumb", () => {
-    expect(html).toContain('<link rel="canonical" href="https://veridian-aios.com/partner/terms/" />')
+  test("it is a public, indexable page with a canonical on dpdp. and a Home > page breadcrumb", () => {
+    expect(html).toContain('<link rel="canonical" href="https://dpdp.veridian-aios.com/partner/terms/" />')
     expect(html).not.toMatch(/<meta\s+name="robots"/i)
     const graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])["@graph"] as Array<{ "@type": string; itemListElement?: Array<{ item: string; name: string }> }>
     const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList")!
-    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://veridian-aios.com/", "https://veridian-aios.com/partner/terms/"])
+    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://dpdp.veridian-aios.com/", "https://dpdp.veridian-aios.com/partner/terms/"])
   })
 })
 
@@ -612,12 +613,12 @@ describe("/ai-assistant/ (the free AI assistant): the page says what the AI work
     expect(html.match(/<a class="btn" href="\/app\/">Get your free AI assistant<\/a>/g)).toHaveLength(2)
   })
 
-  test("it is a public, indexable page: canonical on the apex, a Home > page breadcrumb, no noindex", () => {
-    expect(html).toContain('<link rel="canonical" href="https://veridian-aios.com/ai-assistant/" />')
+  test("it is a public, indexable page: canonical on dpdp., a Home > page breadcrumb, no noindex", () => {
+    expect(html).toContain('<link rel="canonical" href="https://dpdp.veridian-aios.com/ai-assistant/" />')
     expect(html).not.toMatch(/<meta\s+name="robots"/i)
     const graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])["@graph"] as Array<{ "@type": string; itemListElement?: Array<{ item: string; name: string }> }>
     const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList")!
-    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://veridian-aios.com/", "https://veridian-aios.com/ai-assistant/"])
+    expect(crumbs.itemListElement!.map((i) => i.item)).toEqual(["https://dpdp.veridian-aios.com/", "https://dpdp.veridian-aios.com/ai-assistant/"])
     expect(crumbs.itemListElement![1].name).toBe("Your DPDP AI Assistant")
     expect(html).toContain("<h1>Your free DPDP AI assistant</h1>")
   })

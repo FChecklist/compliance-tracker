@@ -33,7 +33,9 @@ function mockLink(reportType: string) {
       reportRef: JSON.stringify({ projectId: "proj-1", from: "2026-09-01", to: "2026-09-10" }),
       token: "tok-1",
       createdById: "user-1",
-      expiresAt: new Date("2026-12-01T00:00:00Z"),
+      // Always a day ahead of the run: these tests are about redaction, not expiry. The fixed date that was here
+      // (2026-12-01) passed on that day, and both tests then failed with "invalid or has expired" on every branch.
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       revokedAt: null,
       createdAt: new Date("2026-08-01T00:00:00Z"),
     })),

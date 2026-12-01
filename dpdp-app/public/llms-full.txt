@@ -2,9 +2,9 @@
 
 > dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 
-This is the visible text of every public page of https://veridian-aios.com.
+This is the visible text of every public page of https://dpdp.veridian-aios.com.
 
-## DPDP Compliance Management Software for India — https://veridian-aios.com/
+## DPDP Compliance Management Software for India — https://dpdp.veridian-aios.com/
 
 DPDP Act 2023 · DPDP Rules 2025
 ### Clients' DPDP data hygiene, confirmed every week, by a firm they trust.
@@ -103,7 +103,7 @@ About VERIDIAN
 Terms of Service · Privacy Notice · Disclaimer · Pricing · Cancellation & Refund · Delivery · Contact · Sub-processors
 VERIDIAN, this website and its software are owned and operated by IT SERVICES BY RAJAT AGARWAL . © 2026 IT SERVICES BY RAJAT AGARWAL. All rights reserved.
 
-## DPDP Act Compliance for CA, CS, Audit and Legal Firms — https://veridian-aios.com/dpdp-firm/
+## DPDP Act Compliance for CA, CS, Audit and Legal Firms — https://dpdp.veridian-aios.com/dpdp-firm/
 
 For CA, CS, audit and legal firms
 ### DPDP compliance for all your clients, in one place
@@ -160,7 +160,7 @@ About VERIDIAN
 Terms of Service · Privacy Notice · Disclaimer · Pricing · Cancellation & Refund · Delivery · Contact · Sub-processors
 VERIDIAN, this website and its software are owned and operated by IT SERVICES BY RAJAT AGARWAL . © 2026 IT SERVICES BY RAJAT AGARWAL. All rights reserved.
 
-## About VERIDIAN — https://veridian-aios.com/about/
+## About VERIDIAN — https://dpdp.veridian-aios.com/about/
 
 ### About VERIDIAN
 ### What VERIDIAN (VERy INDIAN) is
@@ -201,7 +201,7 @@ About VERIDIAN
 Terms of Service · Privacy Notice · Disclaimer · Pricing · Cancellation & Refund · Delivery · Contact · Sub-processors
 VERIDIAN, this website and its software are owned and operated by IT SERVICES BY RAJAT AGARWAL . © 2026 IT SERVICES BY RAJAT AGARWAL. All rights reserved.
 
-## Become a Sales Partner — https://veridian-aios.com/partner/
+## Become a Sales Partner — https://dpdp.veridian-aios.com/partner/
 
 ### Become a Sales Partner
 Tell CA, CS, audit and legal firms, companies, institutions, schools and NGOs about VERIDIAN. When an organisation you referred pays, you earn a commission.
@@ -267,7 +267,7 @@ About VERIDIAN
 Terms of Service · Privacy Notice · Disclaimer · Pricing · Cancellation & Refund · Delivery · Contact · Sub-processors
 VERIDIAN, this website and its software are owned and operated by IT SERVICES BY RAJAT AGARWAL . © 2026 IT SERVICES BY RAJAT AGARWAL. All rights reserved.
 
-## Sales Partner terms — https://veridian-aios.com/partner/terms/
+## Sales Partner terms — https://dpdp.veridian-aios.com/partner/terms/
 
 ### Sales Partner terms
 Version 1.0. In force from 1 October 2026. We may change these terms with 30 days' notice.
@@ -353,7 +353,7 @@ About VERIDIAN
 Terms of Service · Privacy Notice · Disclaimer · Pricing · Cancellation & Refund · Delivery · Contact · Sub-processors
 VERIDIAN, this website and its software are owned and operated by IT SERVICES BY RAJAT AGARWAL . © 2026 IT SERVICES BY RAJAT AGARWAL. All rights reserved.
 
-## Your DPDP AI Assistant — https://veridian-aios.com/ai-assistant/
+## Your DPDP AI Assistant — https://dpdp.veridian-aios.com/ai-assistant/
 
 ### Your free DPDP AI assistant
 It does the routine work. You stay in charge.

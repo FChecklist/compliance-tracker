@@ -56,7 +56,7 @@ describe("the seller line", () => {
 })
 
 describe("legal pages: search and sharing basics", () => {
-  test("each has a title <= 70 chars, a 60-200 char description, canonical = the apex URL, Open Graph + Twitter card, an icon", () => {
+  test("each has a title <= 70 chars, a 60-200 char description, canonical = the public-host URL, Open Graph + Twitter card, an icon", () => {
     for (const p of LEGAL_PAGES) {
       const html = read(p.source)
       const title = /<title>([^<]*)<\/title>/.exec(html)![1]!
@@ -64,9 +64,9 @@ describe("legal pages: search and sharing basics", () => {
       expect(title.length, p.source).toBeLessThanOrEqual(70)
       expect(description.length, p.source).toBeGreaterThanOrEqual(60)
       expect(description.length, p.source).toBeLessThanOrEqual(200)
-      expect(html, p.source).toContain(`<link rel="canonical" href="https://veridian-aios.com${p.path}">`)
-      expect(html, p.source).toContain(`<meta property="og:url" content="https://veridian-aios.com${p.path}">`)
-      expect(html, p.source).toContain('<meta property="og:image" content="https://veridian-aios.com/og-image.png">')
+      expect(html, p.source).toContain(`<link rel="canonical" href="https://dpdp.veridian-aios.com${p.path}">`)
+      expect(html, p.source).toContain(`<meta property="og:url" content="https://dpdp.veridian-aios.com${p.path}">`)
+      expect(html, p.source).toContain('<meta property="og:image" content="https://dpdp.veridian-aios.com/og-image.png">')
       expect(html, p.source).toContain('<meta name="twitter:card" content="summary_large_image">')
       expect(html, p.source).toContain('<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">')
       expect(html, p.source).not.toMatch(/<meta\s+name="robots"/i)
