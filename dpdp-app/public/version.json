@@ -1,7 +1,7 @@
 {
   "name": "VERIDIAN DPDP site",
-  "version": "0.2.0",
-  "released": "2026-11-30",
-  "change": "Home message for firms and new shield logo brought onto main, with main's claim corrections and weekly Identify, Classify, Prove screens",
+  "version": "0.2.1",
+  "released": "2026-12-01",
+  "change": "Canonical tags, sitemap, structured data, llms files and the facts file name https://dpdp.veridian-aios.com (owner order of 1 Dec 2026)",
   "changelog": "dpdp-app/CHANGELOG.md"
 }
