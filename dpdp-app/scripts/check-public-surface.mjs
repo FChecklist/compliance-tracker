@@ -35,7 +35,8 @@ import {
   PUBLIC_ORIGIN,
   LISTED_PAGES,
   PUBLIC_PAGES,
-  PAYTEST_URL,
+  VERSION_LINE,
+  MARK_139,
   PUBLIC_SCRIPT_OPENS,
   PWA,
   PWA_SCRIPT,
@@ -180,7 +181,9 @@ function checkFamilyFooter(label, html) {
   }
   const block = /<div class="uf-family">[\s\S]*?<\/ul>\s*<\/div>/.exec(footerHtml)?.[0]
   expect(!!block && trimLines(block) === trimLines(FAMILY_BLOCK), `${label}: footer's family block is missing or differs from the one in public-surface.mjs`)
-  expect(footerHtml.includes(`href="${PAYTEST_URL}"`) && /Test a payment/i.test(footerHtml), `${label}: footer lacks the "Test a payment" link to ${PAYTEST_URL}`)
+  expect(!/Test a payment/i.test(footerHtml) && !/paytest/i.test(footerHtml), `${label}: the footer must not carry a public "Test a payment" link (0.2.2)`)
+  expect(!/corporate-[a-z-]+\.pages\.dev/i.test(footerHtml), `${label}: the footer must not link the retired game sites (0.2.2)`)
+  expect(footerHtml.includes(VERSION_LINE), `${label}: the footer lacks the version line ${VERSION_LINE}`)
   for (const [, href] of FAMILY_LINKS) expect(footerHtml.includes(`href="${href}"`), `${label}: footer lacks the family link ${href}`)
   // The company ownership line is the last line before </footer>, and the family block sits before it.
   const lines = footerHtml.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("<!--") && l !== "</footer>")
@@ -648,6 +651,43 @@ if (has("_headers")) {
   for (const path of ["/sw.js", "/manifest.webmanifest", "/pwa.js", "/offline.html"]) {
     expect(!PRIVATE_PAGES.some((p) => path.startsWith(p.prefix)), `${path} must not sit under a private prefix`)
   }
+}
+
+// ----------------------------------------------- 0.2.2: mark, address words, rupee sign (owner rulings of 2 Dec 2026)
+// Every built page opens with the "139" mark as the first child of <body>; no built text file names the street address, the city, the state or the postal code (owner ruling X8:
+// only "India" may be written) or a personal Gmail; and money is written with the rupee sign, never "Rs".
+const ADDRESS_WORDS = /ghaziabad|shipra|indirapuram|b-1105|201014|uttar pradesh|@gmail\.com/i
+for (const file of walk(dist)) {
+  const rel = relative(dist, file).split("\\").join("/")
+  if (!/\.(html|txt|xml|json|webmanifest|js|css)$/.test(rel) || rel.startsWith("assets/") || rel.startsWith("original/")) continue
+  const body = readFileSync(file, "utf8")
+  if (rel.endsWith(".html")) {
+    const afterBody = /<body\b[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*([\s\S]{0,400})/i.exec(body)?.[1] ?? ""
+    expect(afterBody.startsWith(MARK_139), `${rel}: the "139" mark is not the first child of <body>`)
+  }
+  expect(!ADDRESS_WORDS.test(body), `${rel}: names an address word or a personal Gmail (owner ruling X8: write only "India")`)
+  if (!rel.endsWith(".js") && !rel.endsWith(".css")) expect(!/\bRs\.? ?\d/.test(body), `${rel}: writes money as "Rs" -- use the rupee sign`)
+}
+
+// The same ruling covers the SOURCE, not only the built output: no app source file, Edge Function helper, mail template or the shared legal shell may carry the words either.
+// (This script names the words only to forbid them, so it is the one file left out.)
+{
+  const appRoot = fileURLToPath(new URL("../", import.meta.url))
+  const sourceFiles = []
+  const collect = (dir) => {
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) collect(p)
+      else if (/\.(ts|tsx|mjs|css|yaml)$/.test(name) && !/\.test\.|\.d\.mts$/.test(name) && name !== "check-public-surface.mjs") sourceFiles.push(p)
+    }
+  }
+  for (const d of ["src", "functions", "scripts", "data"]) collect(join(appRoot, d))
+  for (const rel of ["../src/components/LegalShell.tsx", "../src/app/disclaimer/page.tsx", "../src/app/privacy/page.tsx", "../src/app/terms/page.tsx", "../src/app/data-policy/page.tsx", "../supabase/functions/_shared/billing-mail.ts"]) {
+    const p = join(appRoot, rel)
+    if (existsSync(p)) sourceFiles.push(p)
+  }
+  for (const file of sourceFiles) expect(!ADDRESS_WORDS.test(readFileSync(file, "utf8")), `source ${relative(appRoot, file).split("\\").join("/")}: names an address word or a personal Gmail (owner ruling X8: write only "India")`)
 }
 
 // --------------------------------------------------------------------- summary

@@ -16,7 +16,7 @@ const render = (kind: ReminderKind, daysLeft = 10) => renderReminder({ ...base, 
 
 describe("reminders", () => {
   test("rupees and dates are fixed-format", () => {
-    expect(rupees(999900)).toBe("Rs 9,999")
+    expect(rupees(999900)).toBe("₹9,999")
     expect(dateLabel("2026-10-31T00:00:00Z")).toBe("31 Oct 2026")
     expect(dateLabel("not a date")).toBe("not a date")
   })
@@ -26,14 +26,14 @@ describe("reminders", () => {
       expect(r.subject).toBe(`Your free trial ends in ${days} days -- Acme Associates`)
       expect(r.text).toContain(`ends on 31 Oct 2026, ${days} days from now`)
       expect(r.text).toContain("Everything keeps working through the end of the trial and for a few days after it")
-      expect(r.text).toContain("Rs 5,994 a year")
+      expect(r.text).toContain("₹5,994 a year")
     }
   })
-  test("the trial reminders quote the live prices: Rs 99 trial pack for 3 months, Rs 999 a month, the yearly price, and Rs 50 a month or Rs 300 a year per extra client beyond 10", () => {
+  test("the trial reminders quote the live prices: ₹99 trial pack for 3 months, ₹999 a month, the yearly price, and ₹50 a month or ₹300 a year per extra client beyond 10", () => {
     for (const kind of ["trial10", "trial3", "trial0"] as const) {
       const r = render(kind, kind === "trial0" ? 0 : 3)
-      expect(r.text).toContain("the Rs 99 trial pack for 3 months, Rs 999 a month, or the yearly plan at Rs 5,994 a year")
-      expect(r.text).toContain("more than 10 clients adds Rs 50 a month, or Rs 300 a year, for each extra client")
+      expect(r.text).toContain("the ₹99 trial pack for 3 months, ₹999 a month, or the yearly plan at ₹5,994 a year")
+      expect(r.text).toContain("more than 10 clients adds ₹50 a month, or ₹300 a year, for each extra client")
     }
   })
   test("singular day", () => {
@@ -52,9 +52,9 @@ describe("reminders", () => {
       const r = render(kind, days)
       expect(r.subject).toBe("Your yearly plan renews on 31 Oct 2026 -- Acme Associates")
       expect(r.text).toContain(`${days} days from now`)
-      expect(r.text).toContain("Rs 5,994 for the year")
+      expect(r.text).toContain("₹5,994 for the year")
       expect(r.text).toContain("everything still works for a few days first")
-      expect(r.text).toContain("adds Rs 300 a year for each extra client")
+      expect(r.text).toContain("adds ₹300 a year for each extra client")
     }
   })
   test("every reminder describes the one online way to pay: Billing, then Pay online, on Razorpay's own page, and links the app", () => {
@@ -140,9 +140,9 @@ describe("receipt", () => {
   const rec = { orgName: "Acme Associates", plan: "institution" as const, interval: "year" as const, amountPaise: 999900, periodStart: "2026-10-01", confirmedAt: "2026-10-01T05:00:00Z" }
   test("says what was paid and shows the Razorpay reference when there is one", () => {
     const r = renderReceipt({ ...rec, razorpayPaymentId: "pay_Abc123" })
-    expect(r.subject).toBe("Your VERIDIAN receipt -- Acme Associates (Rs 9,999)")
+    expect(r.subject).toBe("Your VERIDIAN receipt -- Acme Associates (₹9,999)")
     expect(r.text).toContain("Plan: Institution edition, Yearly")
-    expect(r.text).toContain("Amount paid: Rs 9,999 (the whole amount; GST is not charged)")
+    expect(r.text).toContain("Amount paid: ₹9,999 (the whole amount; GST is not charged)")
     expect(r.text).toContain("Payment reference: pay_Abc123")
     expect(r.text).toContain("Billing period start: 1 Oct 2026")
   })

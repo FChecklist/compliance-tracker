@@ -2,6 +2,30 @@
 
 Newest first. One entry per release: version, release date, then what / why / where / how / logic / input / output / tests.
 
+## 0.2.2 - 2026-12-02 (PATCH) - Legal-page fixes from the owner's rulings of 2 Dec 2026
+
+`released` is the date of this release record. This entry does not say that it has been deployed.
+
+**Why.** Owner rulings of 2 Dec 2026 (ops-register pending ids VP-2, VP-3, VP-4, VP-6, VP-8, VP-9 and ruling X8, binding): the public pages must not print the seller's street, building, city, state, postal code or a personal Gmail, must write money with the rupee sign, must not carry tick boxes, and every page must carry the version line, the "139" mark and a health address for monitors.
+
+**What.**
+- **Address (X8).** The seller's place is now only "India" in `data/veridian-facts.yaml`, the generated pages (/about/, /partner/terms/, the JSON-LD of every landing, `llms-full.txt`) and the hand-kept pages (terms, privacy, disclaimer, pricing, refund, shipping, contact). The public e-mail on every page is `dpdp@veridian-aios.com`; the personal Gmail is gone. The arbitration seat and the courts in the Terms and the Disclaimer now read "India" (they named Ghaziabad). The Edge Function receipt template `supabase/functions/_shared/billing-mail.ts` (a separate deploy, not shipped by this site deploy) and `src/app/disclaimer/page.tsx` carry the same change so the three stay equal.
+- **Rupee sign (VP-8).** "Rs 999" is now "₹999" on every public page, in the app and in the owner screens; CSV headers of the partner statements use "(INR)" so a spreadsheet never shows wrong characters.
+- **Footers (VP-2, VP-3).** The public "Test a payment (Rs 1)" link is removed, and so are the links to the retired game sites (old pages.dev addresses). The block keeps the Razorpay line and two links (Startup Coach, IT Services by Rajat Agarwal) under "More from the same maker".
+- **Tick boxes (VP-4).** The "I have read the Sales Partner terms ... and I accept them" box is gone (the button now reads "Continue", the terms stay a link); the "This control really does not apply. I understand ..." box is gone (a plain sentence says it is recorded in the History). The sign-up and payment boxes (`TermsBox.tsx`, K2/K3) are NOT changed: the database refuses without them. That needs an owner decision and an Edge Function change.
+- **Home claim (VP-6).** "Prove it - with an uneditable record, held by a third party for 10 years ..." is replaced by "Prove it - with a dated record of each step, kept with the firm, that stays on after the person who set it up has moved on."
+- **Version line, 139 mark, health route (VP-9).** Every footer says "Version 0.2.2". The "139" mark (top centre, 6px, bold) is the first child of `<body>` on every served page (not on the frozen `/original/` copy). `GET /api/status/health` answers 200 `{"ok":true,"version":"0.2.2"}` with no secret and no database call; `scripts/site-health.mjs` now probes it.
+
+**Where.** `data/veridian-facts.yaml`, `src/lib/public-surface.mjs`, `scripts/generate-public-facts.mjs`, `scripts/check-public-surface.mjs`, `functions/api/status/`, the hand-kept pages under `public/`, `src/components/SalesPartner.tsx`, `src/components/onepage/JobActions.tsx`, and the money strings in `src/`.
+
+**Logic.** One facts file and one footer block still write every shared surface; the generator was extended (mark, version line, country-only address) and `--check` pins the generated pages. The build now also fails if any built page lacks the mark, names an address word or a Gmail, or writes "Rs 99".
+
+**Input / output.** No new input. Output: the pages above; one new route.
+
+**Tests.** `src/lib/release-0-2-2.test.ts` (address words, "Rs" money, tick boxes, the 139 mark, the version line, the health route, the removed links and claim). Existing tests were moved to the new text.
+
+**Not changed / not verified.** No Cloudflare, DNS, Vercel or payment-switch change. Edge Functions (`dpdp-pay`, `dpdp-invoice-email`, `dpdp-partner-email`) still format money as "Rs" in e-mails: they are money code and need their own audits. The seller's phone number is still printed (the ruling names the address and the Gmail only). The legal wording is unchanged apart from the place names and still needs the owner's sign-off (gate G8). The Playwright e2e specs were edited but not run (RAM).
+
 ## 0.2.1 - 2026-12-01 (PATCH) - Search engines are told dpdp.veridian-aios.com
 
 `released` is the date of this release record. This entry does not say that it has been deployed.

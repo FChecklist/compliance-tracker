@@ -39,7 +39,7 @@ describe('the shared header and footer', () => {
 describe('every e-mail builder carries it', () => {
   test('billing: the receipt and every reminder', () => {
     withBrand('receipt', renderReceipt({ orgName: 'Acme', plan: 'firm', interval: 'year', amountPaise: 1180000, periodStart: '2026-10-01', confirmedAt: '2026-10-02', razorpayPaymentId: null }))
-    for (const kind of REMINDER_KINDS) withBrand(`reminder ${kind}`, renderReminder({ kind, orgName: 'Acme', daysLeft: 3, dueDate: '2026-10-10', priceLabel: 'Rs 11,800', appUrl: 'https://dpdp.veridian-aios.com/app/' }))
+    for (const kind of REMINDER_KINDS) withBrand(`reminder ${kind}`, renderReminder({ kind, orgName: 'Acme', daysLeft: 3, dueDate: '2026-10-10', priceLabel: '₹11,800', appUrl: 'https://dpdp.veridian-aios.com/app/' }))
   })
   test('partner: every notice kind', () => {
     const kinds: NoticeKind[] = ['welcome', 'referred_signup', 'commission_earned', 'payout_sent', 'statement', 'details_changed']

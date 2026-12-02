@@ -96,14 +96,10 @@ test.describe("guided errors -- every role, real browser", () => {
     await expect(page.getByText(/^✓ Date changed to/)).toBeVisible()
   })
 
-  test("owner: 'doesn't apply' without a reason, then without the tick", async ({ page }) => {
+  test("owner: 'doesn't apply' without a reason", async ({ page }) => {
     await seed(page, "owner-live")
     await openRowWithAllFour(page)
     await page.getByRole("tab", { name: "Doesn't apply", exact: true }).click()
-    await page.getByRole("button", { name: "It doesn't apply", exact: true }).click()
-    await expectGuide(page, "One box needs ticking first")
-    await takeMeThere(page, page.getByRole("checkbox", { name: /This control really doesn.t apply/ }))
-    await page.getByRole("checkbox", { name: /This control really doesn.t apply/ }).check()
     await page.getByRole("button", { name: "It doesn't apply", exact: true }).click()
     await expectGuide(page, "Please say why this does not apply")
     await takeMeThere(page, page.getByLabel(/Why doesn.t this apply/))

@@ -47,12 +47,12 @@ describe("the website text and mail name only IT SERVICES BY RAJAT AGARWAL", () 
       expect(s).not.toMatch(OLD_ENTITY)
       expect(s).not.toMatch(/GSTIN|\bCIN\b|Private Limited/i)
     }
-    // The amount on the receipt is the whole amount: Rs 3,990 is shown as Rs 3,990, with nothing added.
-    expect(r.text).toContain("Amount paid: Rs 3,990 (the whole amount; GST is not charged)")
+    // The amount on the receipt is the whole amount: ₹3,990 is shown as ₹3,990, with nothing added.
+    expect(r.text).toContain("Amount paid: ₹3,990 (the whole amount; GST is not charged)")
   })
 
   test("reminders and billing notes name no old entity and add no GST", () => {
-    const base = { orgName: "Acme", daysLeft: 3, dueDate: "2026-11-01", priceLabel: "Rs 3,990", appUrl: "https://app.veridian-aios.com/" }
+    const base = { orgName: "Acme", daysLeft: 3, dueDate: "2026-11-01", priceLabel: "₹3,990", appUrl: "https://app.veridian-aios.com/" }
     for (const kind of ["trial10", "trial3", "trial0", "renew30", "renew7"] as const) {
       const m = renderReminder({ ...base, kind })
       expect(m.text + m.html).not.toMatch(OLD_ENTITY)
