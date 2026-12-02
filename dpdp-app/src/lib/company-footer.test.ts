@@ -79,7 +79,7 @@ describe("legal pages: search and sharing basics", () => {
 
   test("the privacy notice says the public pages measure speed and errors, without cookies, and is dated", () => {
     const html = read("public/privacy/index.html")
-    expect(html).toContain("Version 1.8 · Effective 6 October 2026")
+    expect(html).toContain("Version 1.9 · Effective 2 December 2026")
     expect(html).toContain("Visit journey (public pages only)")
     expect(html).toContain("one random visitor-id cookie for a year")
     expect(html).toContain("gets no cookie and is only counted")
@@ -167,7 +167,7 @@ describe("the uniform footer (class uf) and the shared family block", () => {
     for (const p of [...PUBLIC_PAGES, ...HIDDEN_PAGES]) expect(textOf(footerOf(p.source)), p.source).toBe(want)
   })
 
-  test("the family block's CSS is the same in site.css (public pages) and legal.css (legal pages); text is >= 14px, links >= 40px, a light card", () => {
+  test("the family block's CSS is the same in site.css (public pages) and legal.css (legal pages); text is >= 14px, links >= 44px, a light card", () => {
     const rules = (file: string) =>
       [...read(file).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:footer\s+)?(\.uf-family[^{]*)\{([^}]*)\}/g)].map((m) => `${m[1]!.trim()}{${m[2]!.trim()}}`)
     const site = rules("src/site.css")
@@ -178,6 +178,6 @@ describe("the uniform footer (class uf) and the shared family block", () => {
     expect(all).toMatch(/\.uf-family\{[^}]*background:#fffdf9/)
     for (const m of all.matchAll(/font-size:(\d+)px/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(14)
     expect(all).toMatch(/\.uf-pay-link\{[^}]*min-height:44px/)
-    expect(all).toMatch(/\.uf-links a\{[^}]*min-height:40px/)
+    expect(all).toMatch(/\.uf-links a\{[^}]*min-height:44px/)
   })
 })

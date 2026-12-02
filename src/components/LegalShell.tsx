@@ -10,11 +10,12 @@ export const COMPANY = {
   legalName: "IT SERVICES BY RAJAT AGARWAL",
   jurisdiction: "India",
   description: "a sole proprietorship in India, the trade name of Rajat Agarwal, an individual",
-  address: "B-1105, Shipra Krishna Vista, Indirapuram, Ghaziabad, Uttar Pradesh, 201014, India",
+  // Owner ruling X8 (2 Dec 2026): only "India" is ever written for the seller's place; never the street, city, state or postal code.
+  address: "India",
   phone: "+91 96503 97480",
   gstNote: "Not registered for GST. GST is not charged.",
   brand: "VERIDIAN AI OS",
-  contactEmail: "rajatsiroffice@gmail.com",
+  contactEmail: "dpdp@veridian-aios.com",
 };
 
 // GAP-PROJEXA-MARKETING-PAGES-HARDCODED-VERIDIAN (OCID-020 addendum,

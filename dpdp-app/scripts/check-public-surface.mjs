@@ -669,6 +669,27 @@ for (const file of walk(dist)) {
   if (!rel.endsWith(".js") && !rel.endsWith(".css")) expect(!/\bRs\.? ?\d/.test(body), `${rel}: writes money as "Rs" -- use the rupee sign`)
 }
 
+// The same ruling covers the SOURCE, not only the built output: no app source file, Edge Function helper, mail template or the shared legal shell may carry the words either.
+// (This script names the words only to forbid them, so it is the one file left out.)
+{
+  const appRoot = fileURLToPath(new URL("../", import.meta.url))
+  const sourceFiles = []
+  const collect = (dir) => {
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) collect(p)
+      else if (/\.(ts|tsx|mjs|css|yaml)$/.test(name) && !/\.test\.|\.d\.mts$/.test(name) && name !== "check-public-surface.mjs") sourceFiles.push(p)
+    }
+  }
+  for (const d of ["src", "functions", "scripts", "data"]) collect(join(appRoot, d))
+  for (const rel of ["../src/components/LegalShell.tsx", "../src/app/disclaimer/page.tsx", "../src/app/privacy/page.tsx", "../src/app/terms/page.tsx", "../src/app/data-policy/page.tsx", "../supabase/functions/_shared/billing-mail.ts"]) {
+    const p = join(appRoot, rel)
+    if (existsSync(p)) sourceFiles.push(p)
+  }
+  for (const file of sourceFiles) expect(!ADDRESS_WORDS.test(readFileSync(file, "utf8")), `source ${relative(appRoot, file).split("\\").join("/")}: names an address word or a personal Gmail (owner ruling X8: write only "India")`)
+}
+
 // --------------------------------------------------------------------- summary
 if (failures.length) {
   console.error(`check-public-surface: FAIL -- ${failures.length} of ${checks} checks failed`)

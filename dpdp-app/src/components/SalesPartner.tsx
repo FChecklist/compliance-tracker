@@ -202,6 +202,7 @@ export function SalesPartner({ client, email, onClose }: { client: DpdpClient; e
                     <input id="sp-name" maxLength={80} className="rounded-xl border px-3.5 py-3" style={input} value={name} onChange={(e) => setName(e.target.value)} />
                   </Field>
                 )}
+                <p style={muted}>Pressing Continue records, with the date, that you have accepted the Sales Partner terms (version {d.currentTermsVersion}).</p>
                 <button type="button" disabled={busy} onClick={() => void accept()} style={{ ...primary, opacity: busy ? 0.6 : 1 }}>{busy ? "Saving..." : "Continue"}</button>
               </div>
             )}
