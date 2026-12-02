@@ -19,6 +19,7 @@
 // llms*.txt carry no crawl-policy note.
 //
 // Exit 1 with every failure named; exit 2 if dist/ is missing.
+import { findAppHost } from "./check-two-doors.mjs"
 import { ORG_DIRECT_ENABLED } from "../src/lib/org-direct.mjs"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
@@ -46,7 +47,6 @@ import {
   VISIT_SCRIPT,
   LEGAL_SCRIPT_OPENS,
   SITEMAP_PAGES,
-  SITE_ORIGIN,
   LEGACY_APP_ORIGIN,
   isW3cDatetime,
   pageUrl,
@@ -224,12 +224,10 @@ for (const page of PUBLIC_PAGES) {
   const orgPageHidden = page.path === "/dpdp-institution/" && !ORG_DIRECT_ENABLED // noindex exactly while the organisation-direct switch is off
   expect(orgPageHidden ? robotsMeta === "noindex" : !robotsMeta || !/noindex|nofollow/i.test(robotsMeta), `${label}: PUBLIC page carries <meta name="robots" content="${robotsMeta}">`)
 
-  // One host: every public page is indexed under PUBLIC_ORIGIN and never
-  // mentions the signed-in app's host (SITE_ORIGIN) -- not in a canonical, an
-  // og:url, the JSON-LD, a link, or the copy.
-  // The owner-approved product sentence names the dpdp. host as a plain word (no link); an address is refused.
-  const appHost = new URL(SITE_ORIGIN).host
-  expect(!html.includes("//" + appHost) && !html.includes(appHost + "/"), `${label}: links to the app host ${appHost} -- public pages are indexed under ${PUBLIC_ORIGIN}`)
+  // One host: every public page is indexed under PUBLIC_ORIGIN (dpdp., owner order 1 Dec 2026), never
+  // names the legacy app host, and never carries an absolute address into a private part of that host.
+  const privateHits = findAppHost(html)
+  expect(privateHits.length === 0, `${label}: names the legacy host or a private app address -- ${privateHits.map((h) => h.snippet).join("; ")}`)
   expect(!html.includes(new URL(LEGACY_APP_ORIGIN).host), `${label}: mentions the legacy app host ${new URL(LEGACY_APP_ORIGIN).host}`)
 
   // Social card: Open Graph image + Twitter card (SEO). The image is a real file in dist/.

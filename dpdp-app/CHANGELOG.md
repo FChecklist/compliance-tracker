@@ -2,6 +2,20 @@
 
 Newest first. One entry per release: version, release date, then what / why / where / how / logic / input / output / tests.
 
+## 0.2.1 - 2026-12-01 (PATCH) - Search engines are told dpdp.veridian-aios.com
+
+`released` is the date of this release record. This entry does not say that it has been deployed.
+
+**Why.** Owner order, 1 Dec 2026: the DPDP product is at `dpdp.veridian-aios.com`, and `veridian-aios.com` and `www.veridian-aios.com` redirect to it. This settles the open item in `DEPLOY.md` section 6. The canonical tags named the redirecting apex.
+
+**What.** Canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `@id`/`url`/`logo`, the sitemap, the `robots.txt` Sitemap line, `llms*.txt` and the facts file's `site` and `company_site` now say `https://dpdp.veridian-aios.com`. The IndexNow ping and the two canonical checks of the live smoke follow.
+
+**Guard.** "One public host" used to refuse any address on `dpdp.`. It now refuses an address on `dpdp.` that points into a private prefix (`/app/`, `/act/`, `/unsubscribe/`, `/copy/`, `/p/`, `/ai/`). The legacy `app.` host is still refused everywhere, and tests also refuse indexing tags that name the old apex.
+
+**Not changed.** No Cloudflare redirect or setting. Sign-in, magic-link, payment-return, AI work link and e-mail link addresses (they use `SITE_ORIGIN` or their own constants, not `PUBLIC_ORIGIN`). The share link (`brand.share_url`, `https://veridian-aios.com/`), which redirects and keeps `?ref=`. The visible "Website" line in the Disclaimer. `scripts/site-health.mjs` and the live-smoke workflow's apex run. Payment-test links.
+
+**Tests.** The pinned host tests were moved to the new value.
+
 ## 0.2.0 - 2026-11-30 (MINOR) - Home message and logo on top of main
 
 `released` is the date of this release record. This entry does not say that it has been deployed.

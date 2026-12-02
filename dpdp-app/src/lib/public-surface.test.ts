@@ -101,39 +101,42 @@ describe("public/robots.txt (WO-012 §3: explicit, not left to defaults)", () =>
     for (const g of groups) for (const d of g.disallow) for (const pub of PUBLIC_PAGES) expect(d && pub.path.startsWith(d)).toBe(false)
   })
 
-  // SEO (2026-10-01): the public pages are indexed under the apex. The
-  // sitemap the robots file announces is the apex's, never the app host's.
-  test("lists exactly the public host's sitemap (the apex, not the app host)", () => {
+  // Owner order, 1 Dec 2026: the public pages are indexed under dpdp. The
+  // sitemap the robots file announces is that host's, never the redirecting apex's.
+  test("lists exactly the public host's sitemap (dpdp., not the redirecting apex)", () => {
     expect(sitemaps).toEqual([`${PUBLIC_ORIGIN}/sitemap.xml`])
-    expect(PUBLIC_ORIGIN).toBe("https://veridian-aios.com")
-    expect(sitemaps[0]).not.toContain(new URL(SITE_ORIGIN).host)
+    expect(PUBLIC_ORIGIN).toBe("https://dpdp.veridian-aios.com")
+    expect(sitemaps).toEqual(["https://dpdp.veridian-aios.com/sitemap.xml"])
   })
 })
 
 describe("two origins, one bundle (SEO canonical host)", () => {
-  test("pageUrl() is on the apex; SITE_ORIGIN is the app host (dpdp., since 2026-10-01), which api.ts needs for AI-link URLs; app. is only the legacy host", () => {
+  test("pageUrl() is on dpdp.; SITE_ORIGIN is the app host (dpdp., since 2026-10-01), which api.ts needs for AI-link URLs; app. is only the legacy host", () => {
     expect(SITE_ORIGIN).toBe("https://dpdp.veridian-aios.com")
     expect(LEGACY_APP_ORIGIN).toBe("https://app.veridian-aios.com")
     for (const p of PUBLIC_PAGES) expect(pageUrl(p.path)).toBe(`${PUBLIC_ORIGIN}${p.path}`)
-    expect(pageUrl("/")).toBe("https://veridian-aios.com/")
+    expect(pageUrl("/")).toBe("https://dpdp.veridian-aios.com/")
   })
 
-  // The owner-approved product sentence ("dpdp.veridian-aios.com is Indian
-  // software ...") names the dpdp. host as a plain word on every page, so the
-  // rule for that host is "never as an address": no `//host`, no `host/`. The
-  // legacy app. host is named nowhere at all.
-  test("no public page source, llms file or robots.txt links to the app host or names the legacy host", () => {
-    const current = new URL(SITE_ORIGIN).host
+  // dpdp. is now both the public host and the app's host, so public sources may
+  // link to its public pages but never into a private prefix. The legacy app.
+  // host is named nowhere at all, and nothing is indexed under the old apex
+  // (the share link, brand.share_url, is the one apex address a page carries).
+  test("no public page source, llms file or robots.txt links into a private part of dpdp., names the legacy host or indexes the apex", () => {
+    const current = new URL(SITE_ORIGIN).host.replace(/\./g, "\\.")
     const legacy = new URL(LEGACY_APP_ORIGIN).host
+    const privateLink = new RegExp(`${current}/+(?:${PRIVATE_PAGES.map((p) => p.prefix.replace(/\//g, "")).join("|")})(?![\\w-])`, "i")
     for (const rel of [...PUBLIC_PAGES.map((p) => p.source), "public/llms.txt", "public/llms-full.txt", "public/robots.txt"]) {
       const body = read(rel)
-      expect(body, `${rel} links to ${current}`).not.toContain(`//${current}`)
-      expect(body, `${rel} links to ${current}/`).not.toContain(`${current}/`)
+      expect(body, `${rel} links into the private part of dpdp.`).not.toMatch(privateLink)
       expect(body, `${rel} names ${legacy}`).not.toContain(legacy)
+      expect(body.replace(/<a class="brand-line-share" href="https:\/\/veridian-aios\.com\/"/g, ""), `${rel} still addresses the apex`).not.toMatch(
+        /(?:<link rel="canonical" href="|property="og:url" content="|property="og:image" content="|name="twitter:image" content="|"(?:@id|url|logo|item|image)":\s*"|^Sitemap: |\]\()https:\/\/(?:www\.)?veridian-aios\.com/m,
+      )
     }
   })
 
-  test("the sitemap renderer emits apex URLs only", () => {
+  test("the sitemap renderer emits public-host URLs only", () => {
     const xml = renderSitemap(SITEMAP_PAGES.map((p) => ({ path: p.path, lastmod: "2026-10-01T10:00:00+05:30" })))
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(locs.length).toBe(SITEMAP_PAGES.length)
@@ -443,9 +446,9 @@ describe("what is public and what is private, pinned exactly (with /partner/ pub
       for (const d of g.disallow) expect("/partner/".startsWith(d), `Disallow: ${d} would block /partner/`).toBe(false)
     }
     const sitemap = renderSitemap(SITEMAP_PAGES.map((p) => ({ path: p.path, lastmod: "2026-10-01T10:00:00+05:30" })))
-    expect(sitemap).toContain("<loc>https://veridian-aios.com/partner/</loc>")
-    expect(read("public/llms.txt")).toContain("](https://veridian-aios.com/partner/)")
-    expect(read("public/llms-full.txt")).toContain("https://veridian-aios.com/partner/")
+    expect(sitemap).toContain("<loc>https://dpdp.veridian-aios.com/partner/</loc>")
+    expect(read("public/llms.txt")).toContain("](https://dpdp.veridian-aios.com/partner/)")
+    expect(read("public/llms-full.txt")).toContain("https://dpdp.veridian-aios.com/partner/")
   })
 
   test("the private paths stay noindex, no-store, no-referrer; nothing a /partner/ page links to is a new private prefix", () => {
@@ -468,9 +471,9 @@ describe("what is public and what is private, pinned exactly (with /partner/ pub
     const rules = parseHeadersFile(read("public/_headers"))
     for (const sub of ["/partner/terms/", "/partner/terms/index.html"]) expect(resolveHeaders(rules, sub)["x-robots-tag"]).toBeUndefined()
     for (const g of parseRobots(read("public/robots.txt")).groups) for (const d of g.disallow) expect("/partner/terms/".startsWith(d), `Disallow: ${d} would block /partner/terms/`).toBe(false)
-    expect(renderSitemap(SITEMAP_PAGES.map((p) => ({ path: p.path, lastmod: "2026-10-01T10:00:00+05:30" })))).toContain("<loc>https://veridian-aios.com/partner/terms/</loc>")
-    expect(read("public/llms.txt")).toContain("](https://veridian-aios.com/partner/terms/)")
-    expect(read("public/llms-full.txt")).toContain("https://veridian-aios.com/partner/terms/")
+    expect(renderSitemap(SITEMAP_PAGES.map((p) => ({ path: p.path, lastmod: "2026-10-01T10:00:00+05:30" })))).toContain("<loc>https://dpdp.veridian-aios.com/partner/terms/</loc>")
+    expect(read("public/llms.txt")).toContain("](https://dpdp.veridian-aios.com/partner/terms/)")
+    expect(read("public/llms-full.txt")).toContain("https://dpdp.veridian-aios.com/partner/terms/")
     expect(read("scripts/live-smoke.mjs")).toContain('"/partner/terms/"')
   })
 
@@ -492,9 +495,9 @@ describe("what is public and what is private, pinned exactly (with /partner/ pub
     // the rule that fences the private prefix is the slashed "/ai/*", never "/ai*"
     expect(rules.some((r) => r.path === "/ai*" || r.path === "/ai-*")).toBe(false)
     const sitemap = renderSitemap(SITEMAP_PAGES.map((p) => ({ path: p.path, lastmod: "2026-10-01T10:00:00+05:30" })))
-    expect(sitemap).toContain("<loc>https://veridian-aios.com/ai-assistant/</loc>")
-    expect(read("public/llms.txt")).toContain("](https://veridian-aios.com/ai-assistant/)")
-    expect(read("public/llms-full.txt")).toContain("https://veridian-aios.com/ai-assistant/")
+    expect(sitemap).toContain("<loc>https://dpdp.veridian-aios.com/ai-assistant/</loc>")
+    expect(read("public/llms.txt")).toContain("](https://dpdp.veridian-aios.com/ai-assistant/)")
+    expect(read("public/llms-full.txt")).toContain("https://dpdp.veridian-aios.com/ai-assistant/")
     // the Pages Function only answers /ai/<token>: its folder is "ai", not "ai-assistant"
     expect(existsSync(join(root, "functions", "ai-assistant"))).toBe(false)
   })
@@ -508,7 +511,7 @@ describe("what is public and what is private, pinned exactly (with /partner/ pub
 })
 
 describe("page sources", () => {
-  test("public: lang en-IN, canonical = the apex URL, no noindex, no script but JSON-LD", () => {
+  test("public: lang en-IN, canonical = the public-host URL, no noindex, no script but JSON-LD", () => {
     for (const pub of PUBLIC_PAGES) {
       const html = read(pub.source)
       expect(html).toContain(`<link rel="canonical" href="${PUBLIC_ORIGIN}${pub.path}" />`)
