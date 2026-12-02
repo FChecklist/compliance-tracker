@@ -10,6 +10,6 @@ test.describe("Billing panel prices (mock)", () => {
     const panel = page.getByRole("dialog", { name: "Billing" })
     await expect(panel).toBeVisible()
     await expect(panel.getByRole("radiogroup", { name: "Plan" })).toBeVisible()
-    await expect(panel.getByText(/Monthly -- Rs\s?999/)).toBeVisible()
+    await expect(panel.getByText(/Monthly -- ₹\s?999/)).toBeVisible()
   })
 })

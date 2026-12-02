@@ -802,7 +802,7 @@ b {
 .chooser .wordmark { padding-left: 42px; }
 
 /* ---- the shared family footer block (2026-10-18) ----
-   The Rs 1 payment test and the links to the other things we make. The same HTML on every public page (written by one function in
+   The ₹1 payment test and the links to the other things we make. The same HTML on every public page (written by one function in
    src/lib/public-surface.mjs); a bright card inside the footer, text 14px, every link at least 40px tall. A copy of these rules sits in
    public/legal/legal.css for the hand-kept legal pages; src/lib/company-footer.test.ts pins that the two stay the same. */
 .uf-family{max-width:44rem;margin:20px auto 0;padding:16px 16px 14px;background:#fffdf9;color:#1c2b3a;border:1px solid #d9d4c7;border-radius:14px;text-align:left}

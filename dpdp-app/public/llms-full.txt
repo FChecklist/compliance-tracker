@@ -65,7 +65,7 @@ Why it matters
 ### Three things to know about DPDP compliance
 1. People change, but your liability does not. When people leave, what they knew about your data leaves with them.
 2. Know what data you hold, where it is, and who else holds it for you.
-3. Prove it — with an uneditable record, held by a third party for 10 years, that outlasts the person who set it up.
+3. Prove it — with a dated record of each step, kept with the firm, that stays on after the person who set it up has moved on.
 ### Your free DPDP AI assistant
 It does the routine work. You stay in charge.
 Open your personal link in your own AI. It reads your controls and drafts the updates. You confirm them.
@@ -109,7 +109,7 @@ For CA, CS, audit and legal firms
 ### DPDP compliance for all your clients, in one place
 Give each client a set of controls. Chase the answers by email. Keep a dated record that is added to, not edited.
 Start free →
-Start free and build your list. Rs 99 for your first 3 months (up to 10 clients), then Rs 999 a month with 10 clients included and Rs 50 for each further client, or half price by the year (effectively about Rs 499 a month, under Rs 50 per client per month for 10 clients).
+Start free and build your list. ₹99 for your first 3 months (up to 10 clients), then ₹999 a month with 10 clients included and ₹50 for each further client, or half price by the year (effectively about ₹499 a month, under ₹50 per client per month for 10 clients).
 ### What VERIDIAN (VERy INDIAN) is
 dpdp.veridian-aios.com is Indian software for running DPDP compliance, purpose-built for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, for CA, CS, audit and legal firms, their clients, and companies, institutions, schools and NGOs.
 Who it is for:
@@ -146,7 +146,7 @@ Your record stays readable and can be exported. You lose new entries, not old on
 Has anyone been fined yet?
 No penalty order has been issued in India to date. The date to prepare for is 13 May 2027.
 ### A quick example
-This is an example, not a promise. Say you charge each client Rs 500 a month for DPDP work. Ten clients bring in Rs 5,000 a month, fifty bring in Rs 25,000, two hundred bring in Rs 1,00,000. The price of your plan comes off that, and you see it, with a calculator you can change, when you open your account.
+This is an example, not a promise. Say you charge each client ₹500 a month for DPDP work. Ten clients bring in ₹5,000 a month, fifty bring in ₹25,000, two hundred bring in ₹1,00,000. The price of your plan comes off that, and you see it, with a calculator you can change, when you open your account.
 ### Start with one client
 One email. No card. Fifteen minutes.
 Start free →
@@ -185,8 +185,8 @@ Every CA firm whose clients hold personal data will need to show DPDP compliance
 Users can give their own AI assistant a private, time-limited AI work link from inside VERIDIAN.
 ### The seller
 IT SERVICES BY RAJAT AGARWAL, a sole proprietorship in India, the trade name of Rajat Agarwal, an individual.
-Address: B-1105, Shipra Krishna Vista, Indirapuram, Ghaziabad, Uttar Pradesh, 201014, India
-E-mail: rajatsiroffice@gmail.com
+Address: India
+E-mail: dpdp@veridian-aios.com
 Phone: +91 96503 97480
 Not registered for GST. GST is not charged.
 ### Contact
@@ -213,7 +213,7 @@ Anyone with a VERIDIAN sign-in. You do not need an organisation of your own. It 
 ### How to join
 1. Sign in at /app/ with your email.
 2. Open Sales Partner. It is in the bar at the top of your page. If you have no organisation yet, it is on the "Open your organisation" screen.
-3. Read the Sales Partner terms and accept them. We record the version and the date.
+3. Read the Sales Partner terms, then press Continue. We record the version and the date.
 4. Add your UPI id or your bank details, so that we can pay you.
 - When both are done, you are an active partner and your personal link appears.
 - Your code stays the same every time. The link opens our public website. It holds your code and nothing else.
@@ -228,7 +228,7 @@ Anyone with a VERIDIAN sign-in. You do not need an organisation of your own. It 
 ### How and when you are paid
 A commission becomes payable 30 days after we confirm the client's payment.
 We pay once a month, on the 10th, for everything that became payable before the end of the month before.
-If your balance is under Rs 500, it carries forward to the next month.
+If your balance is under ₹500, it carries forward to the next month.
 We pay by UPI or bank transfer, to the details you gave us. We mark each commission paid after we send the money.
 Tax (TDS) is deducted where the law requires it and shown on your statement.
 These are the current terms. We may change them with 30 days' notice.
@@ -302,7 +302,7 @@ You are an independent partner. You are not our employee, agent or representativ
 ### When and how you are paid
 - A commission becomes payable 30 days after we confirm the client's payment.
 - We pay once a month, on the 10th, for everything that became payable before the end of the month before. If the 10th is not a working day, we pay on the next working day.
-- If your balance is under Rs 500, it carries forward to the next month.
+- If your balance is under ₹500, it carries forward to the next month.
 - We pay by UPI or bank transfer, to the details you gave us. Keep them correct. We do not pay to details you did not give us.
 - You get an email when we pay, with the reference number of the payment.
 ### Tax
@@ -326,8 +326,8 @@ We may ask you to accept the new version in the app. If you do not agree, you ca
 These terms are governed by the laws of India. If we disagree, write to us first. We will try in good faith to settle it within 30 days. After that, the dispute clause in our Terms of Service applies.
 ### The seller
 IT SERVICES BY RAJAT AGARWAL, a sole proprietorship in India, the trade name of Rajat Agarwal, an individual.
-Address: B-1105, Shipra Krishna Vista, Indirapuram, Ghaziabad, Uttar Pradesh, 201014, India
-E-mail: rajatsiroffice@gmail.com
+Address: India
+E-mail: dpdp@veridian-aios.com
 Phone: +91 96503 97480
 Not registered for GST. GST is not charged.
 ### Contact

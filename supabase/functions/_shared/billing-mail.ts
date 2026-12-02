@@ -51,8 +51,8 @@ export function dateLabel(ymdOrIso: string): string {
 /** Who issues the receipt. Same values as company.* in dpdp-app/data/veridian-facts.yaml; a test pins them equal. The seller is a sole proprietorship that is not registered for GST: no GSTIN, no CIN, and GST is not charged. */
 export const SELLER = {
   legalName: "IT SERVICES BY RAJAT AGARWAL",
-  address: "B-1105, Shipra Krishna Vista, Indirapuram, Ghaziabad, Uttar Pradesh, 201014, India",
-  email: "rajatsiroffice@gmail.com",
+  address: "India",
+  email: "dpdp@veridian-aios.com",
   phone: "+91 96503 97480",
   gstNote: "Not registered for GST. GST is not charged.",
 } as const

@@ -68,7 +68,7 @@ who_for:
 three_things:
   - People change, but your liability does not. When people leave, what they knew about your data leaves with them.
   - Know what data you hold, where it is, and who else holds it for you.
-  - Prove it — with an uneditable record, held by a third party for 10 years, that outlasts the person who set it up.
+  - Prove it — with a dated record of each step, kept with the firm, that stays on after the person who set it up has moved on.
 
 # §2.2 second paragraph, verbatim (one string), and the same three sentences
 # as the "three strongest facts" the fact block shows (§2.1).
@@ -227,8 +227,9 @@ company:
   legal_name: IT SERVICES BY RAJAT AGARWAL
   proprietor: Rajat Agarwal
   form: a sole proprietorship in India, the trade name of Rajat Agarwal, an individual
-  address: B-1105, Shipra Krishna Vista, Indirapuram, Ghaziabad, Uttar Pradesh, 201014, India
-  email: rajatsiroffice@gmail.com
+  # Owner ruling X8 (binding, 2 Dec 2026): no page, footer, file or mail may print the street, building, city, state or postal code, or a personal Gmail -- only "India".
+  address: India
+  email: dpdp@veridian-aios.com
   phone: "+91 96503 97480"
   gst_note: Not registered for GST. GST is not charged.
   # The seller's own website, its policies page for this product, and the year of the footer's copyright line
@@ -341,7 +342,7 @@ pages:
 #     dpdp_admin_pending_payouts / dpdp_mark_commission_paid.
 #   * payout cycle, minimum and TDS columns (2026-10-01, owner: "COMPLETE THE FULL SALES
 #     PARTNER LIFECYCLE"): drizzle/0674 dpdp.partner_setting -- payable 30 days after the
-#     payment is confirmed, paid once a month on the 10th, minimum Rs 500, carried
+#     payment is confirmed, paid once a month on the 10th, minimum ₹500, carried
 #     forward below it. src/lib/facts.test.ts compares the numbers written below with
 #     that SQL. The page states NO tax rate and gives no tax advice: only the fixed
 #     sentence "Tax (TDS) is deducted where the law requires it and shown on your
@@ -368,7 +369,7 @@ sales_partner:
       steps:
         - Sign in at /app/ with your email.
         - Open Sales Partner. It is in the bar at the top of your page. If you have no organisation yet, it is on the "Open your organisation" screen.
-        - Read the Sales Partner terms and accept them. We record the version and the date.
+        - Read the Sales Partner terms, then press Continue. We record the version and the date.
         - Add your UPI id or your bank details, so that we can pay you.
       bullets:
         - When both are done, you are an active partner and your personal link appears.
@@ -387,7 +388,7 @@ sales_partner:
       paragraphs:
         - A commission becomes payable 30 days after we confirm the client's payment.
         - We pay once a month, on the 10th, for everything that became payable before the end of the month before.
-        - If your balance is under Rs 500, it carries forward to the next month.
+        - If your balance is under ₹500, it carries forward to the next month.
         - We pay by UPI or bank transfer, to the details you gave us. We mark each commission paid after we send the money.
         - Tax (TDS) is deducted where the law requires it and shown on your statement.
         - These are the current terms. We may change them with 30 days' notice.
@@ -468,7 +469,7 @@ sales_partner_terms:
       bullets:
         - A commission becomes payable 30 days after we confirm the client's payment.
         - We pay once a month, on the 10th, for everything that became payable before the end of the month before. If the 10th is not a working day, we pay on the next working day.
-        - If your balance is under Rs 500, it carries forward to the next month.
+        - If your balance is under ₹500, it carries forward to the next month.
         - We pay by UPI or bank transfer, to the details you gave us. Keep them correct. We do not pay to details you did not give us.
         - You get an email when we pay, with the reference number of the payment.
     - h2: Tax

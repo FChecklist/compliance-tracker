@@ -56,7 +56,7 @@ import { fileURLToPath } from "node:url"
 
 import { APP_DIR, companyFooterHtml, contactSentence, grievanceOfficerLine, loadClaims, loadFacts, loadProof, pageDescription, pageTitle, subjectTopicsClause } from "../src/lib/facts.mjs"
 import { ORG_DIRECT_ENABLED } from "../src/lib/org-direct.mjs"
-import { FOOTER_LINKS, HIDDEN_PAGES, NAV_AI, NAV_PARTNER, NAV_SIGN_IN, FAMILY_BLOCK, OG_IMAGE, PUBLIC_ORIGIN, LISTED_PAGES, PUBLIC_PAGES, PWA, PWA_SCRIPT, REF_SCRIPT, RUM_SCRIPT, VISIT_SCRIPT, pageUrl } from "../src/lib/public-surface.mjs"
+import { FOOTER_LINKS, HIDDEN_PAGES, NAV_AI, NAV_PARTNER, NAV_SIGN_IN, FAMILY_BLOCK, MARK_139, VERSION_LINE, OG_IMAGE, PUBLIC_ORIGIN, LISTED_PAGES, PUBLIC_PAGES, PWA, PWA_SCRIPT, REF_SCRIPT, RUM_SCRIPT, VISIT_SCRIPT, pageUrl } from "../src/lib/public-surface.mjs"
 
 const SELF = fileURLToPath(import.meta.url)
 
@@ -97,6 +97,7 @@ export function decodeEntities(s) {
 export function visibleLines(html, { keepBrandLine = false, keepNav = false } = {}) {
   let body = /<body\b[^>]*>([\s\S]*)<\/body>/i.exec(html)?.[1] ?? html
   body = body.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
+  body = body.replace(/<div class="mark139"[\s\S]*?<\/div>/i, " ").replace(/<p class="footer-version">[\s\S]*?<\/p>/i, " ")
   if (!keepBrandLine) body = body.replace(/<div class="brand-line"[\s\S]*?<\/div>/i, " ")
   if (!keepNav) body = body.replace(/<header class="nav"[\s\S]*?<\/header>/i, " ")
   // Source whitespace (a heading wrapped over two lines) is not a line break.
@@ -174,7 +175,8 @@ function organizationNode(facts) {
     })),
   }
   node.legalName = facts.company.legal_name
-  node.address = { "@type": "PostalAddress", streetAddress: facts.company.address, addressCountry: "IN" }
+  // Owner ruling X8 (2 Dec 2026): the structured data names the country only, never a street, city, state or postal code.
+  node.address = { "@type": "PostalAddress", addressCountry: "IN" }
   return node
 }
 
@@ -330,7 +332,7 @@ function footerLinks() {
 
 /** The inside of every public footer, in one place (2026-10-18): the generated pages write it into their `<footer class="footer uf">`, and the three landings carry it between
  * `<!-- BEGIN generated: footer -->` markers, so the footer text is identical on every page (the family web-quality check compares it). Order: the page's own lines, the legal
- * links, the shared family block (Rs 1 payment test + more from us), then the company ownership line, which stays the LAST line. */
+ * links, the shared family block (payments line + links to the same maker), the version line, then the company ownership line, which stays the LAST line. */
 function footerInner(facts) {
   return [
     `<b class="font-heading footer-brand">VERIDIAN · VERy INDIAN</b>`,
@@ -341,6 +343,7 @@ function footerInner(facts) {
     footerLinks(),
     `<p class="footer-legal footer-legal-links"><a href="/terms/">Terms of Service</a> · <a href="/privacy/">Privacy Notice</a> · <a href="/disclaimer/">Disclaimer</a> · <a href="/pricing/">Pricing</a> · <a href="/refund/">Cancellation &amp; Refund</a> · <a href="/shipping/">Delivery</a> · <a href="/contact/">Contact</a> · <a href="/subprocessors/">Sub-processors</a></p>`,
     FAMILY_BLOCK,
+    VERSION_LINE,
     companyFooterHtml(facts),
   ].join("\n")
 }
@@ -400,6 +403,7 @@ function page(facts, { path, description, nodes, hidden = false, shareAsk, body 
     head(facts, { path, title: pageTitle(facts, path), description, nodes, hidden }),
     `  </head>`,
     `  <body class="site">`,
+    `    ${MARK_139}`,
     `    <!-- BEGIN generated: brand-line -->`,
     indent(brandLine(facts, { shareAsk }), 4),
     `    <!-- END generated: brand-line -->`,
@@ -652,6 +656,9 @@ export function applyToLanding(facts, html, path, file) {
   const nodes = pageNodes(facts, path, faq)
   out = out.slice(0, block.index) + jsonLdScript(nodes) + out.slice(block.index + block[0].length)
 
+  // The "139" mark is the first child of <body> (idempotent: any earlier copy is removed, then it is written again right after the opening tag).
+  out = out.replace(/^[ \t]*<div class="mark139"[^>]*>[^<]*<\/div>\r?\n/m, "")
+  out = replaceOne(out, /^([ \t]*)(<body\b[^>]*>)\r?\n/m, (m) => `${m[1]}${m[2]}\n${m[1]}  ${MARK_139}\n`, file, "the <body> tag (to attach the 139 mark)")
   out = replaceBetween(out, "brand-line", brandLine(facts, { shareAsk: true }), file)
   if (path === "/") out = replaceBetween(out, "ai-assistant", homeAiSection(facts), file)
   out = replaceBetween(out, "facts", factBlock(facts, { compact: path === "/" }), file)
