@@ -1142,7 +1142,7 @@ export function createMockClient(scenario?: string): DpdpClient {
           org.billing.selfDeclaredReference = (args?.p_reference as string | null) ?? null
           org.billing.selfDeclaredProofPath = (args?.p_proof_path as string | null) ?? null
           org.billing.selfDeclaredNote = (args?.p_note as string | null) ?? null
-          log(org, "payment_declared", `Owner said they paid Rs ${(amount / 100).toLocaleString("en-IN")} (${interval}ly) -- awaiting confirmation`)
+          log(org, "payment_declared", `Owner said they paid ₹${(amount / 100).toLocaleString("en-IN")} (${interval}ly) -- awaiting confirmation`)
           save(state)
           return ok({ ok: true, state: "awaiting_confirmation" })
         }
@@ -1172,7 +1172,7 @@ export function createMockClient(scenario?: string): DpdpClient {
           org.billing.state = "active"
           org.billing.lastConfirmedAt = new Date().toISOString()
           const paymentId = `mock-payment-${org.id}`
-          log(org, "payment_confirmed", `Payment confirmed: Rs ${((org.billing.selfDeclaredAmountPaise ?? 0) / 100).toLocaleString("en-IN")} (${org.product}, ${org.billing.interval}ly)`)
+          log(org, "payment_confirmed", `Payment confirmed: ₹${((org.billing.selfDeclaredAmountPaise ?? 0) / 100).toLocaleString("en-IN")} (${org.product}, ${org.billing.interval}ly)`)
           save(state)
           return ok({ ok: true, paymentId, commissionId: null, commissionAmountPaise: null })
         }

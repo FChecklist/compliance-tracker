@@ -104,9 +104,9 @@ describe('dates: fixed format, UTC, leap day, year end, invalid input', () => {
     expect(dateLabel('31/10/2026 nonsense')).toBe('31/10/2026 nonsense')
   })
   test('rupees: Indian grouping, whole rupees, zero and a large amount', () => {
-    expect(rupees(999900)).toBe('Rs 9,999')
-    expect(rupees(0)).toBe('Rs 0')
-    expect(rupees(12345678900)).toBe('Rs 12,34,56,789')
+    expect(rupees(999900)).toBe('₹9,999')
+    expect(rupees(0)).toBe('₹0')
+    expect(rupees(12345678900)).toBe('₹12,34,56,789')
   })
 })
 

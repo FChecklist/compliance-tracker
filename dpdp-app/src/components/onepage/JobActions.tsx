@@ -178,11 +178,10 @@ function DueForm({ row, now, onSubmit, onDone, onBusy }: FormProps & { now: Date
 
 function NotApplicableForm({ row, viewer, allRows, onSubmit, onDone, onBusy }: FormProps & { viewer: ViewerContext; allRows: ObligationRow[] }) {
   const [reason, setReason] = useState("")
-  const [sure, setSure] = useState(false)
   const owner = viewer.kind === "owner"
   const warnings = [requiredTodayWarning(row), ...notApplicableCautions(row, viewer, allRows)].filter((w): w is string => !!w)
   const { error, busy, submit } = useSubmit(
-    () => (sure ? checkReason(reason) : { ok: false as const, message: "Tick the box to confirm that this control really doesn't apply." }),
+    () => checkReason(reason),
     (v) => onSubmit(row.id, v),
     onDone,
     onBusy,
@@ -193,10 +192,7 @@ function NotApplicableForm({ row, viewer, allRows, onSubmit, onDone, onBusy }: F
       {warnings.map((w) => <div key={w} className="rounded-xl px-3 py-2 mb-3" style={caution}>{w}</div>)}
       <label htmlFor={`na-${row.id}`} style={label}>Why doesn&rsquo;t this apply{owner ? " to your organisation" : " to you"}?</label>
       <textarea id={`na-${row.id}`} value={reason} onChange={(e) => setReason(e.target.value)} readOnly={busy} rows={3} maxLength={NOTE_MAX * 4} placeholder="e.g. We have no cameras at any of our premises." style={{ ...field, resize: "vertical" }} />
-      <label className="inline-flex gap-1.5 items-start cursor-pointer mt-2.5" style={{ fontSize: 13, color: "var(--dpdp-ink)" }}>
-        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} disabled={busy} style={{ marginTop: 3 }} />
-        <span>This control really doesn&rsquo;t apply. I understand it is recorded in the History with my name and this reason, and can&rsquo;t be undone from this page.</span>
-      </label>
+      <p className="mt-2.5" style={{ fontSize: 13, color: "var(--dpdp-ink)", margin: 0 }}>It is recorded in the History with your name and this reason, and it cannot be undone from this page.</p>
       <Actions busy={busy} doing="Saving…" done="It doesn't apply" error={error} tone="danger" />
     </form>
   )

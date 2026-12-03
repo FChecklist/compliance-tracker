@@ -135,17 +135,12 @@ export const PWA = {
 }
 FACT_COPY.push('rel="manifest" href="/manifest.webmanifest"', 'name="theme-color" content="#3B3FB6"')
 
-/** The shared family block in every public footer (owner order 2026-10-18): the Rs 1 payment test and the links to the other things we make. ONE function writes it, so the
- * generated pages, the three landings (between BEGIN/END markers) and the eight hand-kept legal pages (inserted with the same text) are byte-identical; src/lib/company-footer.test.ts
- * and scripts/check-public-surface.mjs pin that. It sits in the footer after the legal links and before the company ownership line, which stays the last line. */
-export const PAYTEST_URL = "https://itservices-rajat-agarwal.pages.dev/paytest/?from=DPD"
+/** The shared family block in every public footer (owner order 2026-10-18, trimmed 2026-12-02 for 0.2.2): the payments line and the links to the other things made by the same
+ * seller. ONE function writes it, so the generated pages, the three landings (between BEGIN/END markers) and the eight hand-kept legal pages (inserted with the same text) are
+ * byte-identical; src/lib/company-footer.test.ts and scripts/check-public-surface.mjs pin that. It sits in the footer after the legal links and before the version line and the
+ * company ownership line, which stays the last line.
+ * 0.2.2 (owner order, 2 Dec 2026): the public "Test a payment (₹1)" link is gone from every footer, and so are the links to the retired game sites (old pages.dev addresses). */
 export const FAMILY_LINKS = [
-  ["All games", "https://corporate-games.pages.dev"],
-  ["Tambola", "https://corporate-tambola.pages.dev"],
-  ["Bingo", "https://corporate-bingo.pages.dev"],
-  ["Tic Tac Toe", "https://corporate-tic-tac-toe.pages.dev"],
-  ["Snakes and Ladders", "https://corporate-snakes-and-ladders.pages.dev"],
-  ["Luck by Chance", "https://corporate-luck-by-chance.pages.dev"],
   ["Startup Coach", "https://rajat-agarwal-startup-coach.pages.dev"],
   ["IT Services by Rajat Agarwal", "https://itservices-rajat-agarwal.pages.dev"],
 ]
@@ -153,8 +148,7 @@ export const FAMILY_BLOCK_LINES = [
   `<div class="uf-family">`,
   `  <p class="uf-title">Payments</p>`,
   `  <p class="uf-text">Safe online payment through Razorpay.</p>`,
-  `  <p class="uf-pay"><a class="uf-pay-link" href="${PAYTEST_URL}" rel="noopener">Test a payment (Rs 1)</a></p>`,
-  `  <p class="uf-title">More from us</p>`,
+  `  <p class="uf-title">More from the same maker</p>`,
   `  <ul class="uf-links">`,
   ...FAMILY_LINKS.map(([label, href]) => `    <li><a href="${href}" rel="noopener">${label}</a></li>`),
   `  </ul>`,
@@ -163,6 +157,16 @@ export const FAMILY_BLOCK_LINES = [
 /** The block as one string (no indentation); callers indent it to the page. */
 export const FAMILY_BLOCK = FAMILY_BLOCK_LINES.join("\n")
 FACT_COPY.push(...FAMILY_BLOCK_LINES.map((l) => l.trim()))
+
+/** The site version printed in every footer ("Version 0.2.2"). Pinned equal to package.json and public/version.json by src/lib/release-0-2-2.test.ts, so a release that bumps one
+ * and forgets the others fails. */
+export const SITE_VERSION = "0.2.2"
+export const VERSION_LINE = `<p class="footer-version">Version ${SITE_VERSION}</p>`
+FACT_COPY.push(VERSION_LINE)
+
+/** The "139" mark (owner order, 27 Nov): the first child of <body> on every page, top centre, 6px bold. Plain visible text (the two-doors wall refuses aria-hidden text). One string, written by
+ * the generator, inserted by hand into the other pages, and pinned on every deployed page by src/lib/release-0-2-2.test.ts. */
+export const MARK_139 = `<div class="mark139" style="position:fixed;top:0;left:50%;transform:translateX(-50%);font:700 6px/1 system-ui,sans-serif;letter-spacing:0;z-index:1;pointer-events:none">139</div>`
 
 /** The ownership line at the end of every public footer (coordinator, 2026-10-02), from facts.company. */
 const COMPANY_FOOTER = companyFooterParts(FACTS)
@@ -287,7 +291,7 @@ export const PUBLIC_PAGES = [
     mustContain: [
       "For CA, CS, audit and legal firms",
       "Give each client a set of controls. Chase the answers by email. Keep a dated record that is added to, not edited.",
-      "Start free and build your list. Rs 99 for your first 3 months (up to 10 clients), then Rs 999 a month with 10 clients included and Rs 50 for each further client, or half price by the year (effectively about Rs 499 a month, under Rs 50 per client per month for 10 clients).",
+      "Start free and build your list. ₹99 for your first 3 months (up to 10 clients), then ₹999 a month with 10 clients included and ₹50 for each further client, or half price by the year (effectively about ₹499 a month, under ₹50 per client per month for 10 clients).",
       "Add each client",
       "Every client has its own file",
       "Checks and sign-off",
@@ -307,7 +311,7 @@ export const PUBLIC_PAGES = [
     mustContain: [
       "For companies, institutions, schools and NGOs",
       "Get a set of controls. Give each control to a person. Keep a dated record that is added to, not edited.",
-      "Start free and build your list. Rs 99 for your first 3 months, then Rs 999 a month, or Rs 5,994 a year (half price, effectively about Rs 499 a month).",
+      "Start free and build your list. ₹99 for your first 3 months, then ₹999 a month, or ₹5,994 a year (half price, effectively about ₹499 a month).",
       "Open your organisation",
       "Parents' consent, on one page",
       "Start with what you hold",

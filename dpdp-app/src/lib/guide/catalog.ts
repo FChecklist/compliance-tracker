@@ -163,7 +163,7 @@ export const CATALOG: GuideEntry[] = [
   { m: ["Choose a month like", "That month has not finished yet"], k: "field", t: "Please choose a finished month",
     w: "A statement or a payout is for a month that has already ended.", d: ["Choose last month or an earlier one.", "Then press the button again."], g: { field: "Statement for|Pay for month", label: "the month" } },
   { m: ["Days before a commission is payable", "The payout day must be", "The minimum payout cannot be negative", "TDS percentage must be", "The status must be active, paused or ended", "Set the TDS percentage first", "Enter the UTR or transaction reference"], k: "field", t: "Please check that figure",
-    w: "A figure on the partner screen is outside what is allowed, or still empty.", d: ["Look at the box that was just changed.", "Type a figure in the allowed range, then press the button again."], g: { field: "TDS % (0 if none)|Minimum payout (Rs)|Pay for month", label: "the figure" } },
+    w: "A figure on the partner screen is outside what is allowed, or still empty.", d: ["Look at the box that was just changed.", "Type a figure in the allowed range, then press the button again."], g: { field: "TDS % (0 if none)|Minimum payout (₹)|Pay for month", label: "the figure" } },
   { m: ["This partner has not finished set-up", "This partner cannot be paid yet", "Nothing is payable to this partner for that month", "The net amount is below the minimum payout"], k: "blocked", t: "This partner cannot be paid for that month",
     w: "Either the partner has not finished set-up, or the amount for the month is below the minimum and carries forward.", d: ["Nothing is lost: the amount is kept for the next month.", "Check the partner’s set-up on this screen."], g: none },
   { m: ["Could not generate a referral code", "Could not make a code"], k: "wait", t: "We could not make your link just now",
@@ -213,7 +213,7 @@ export const CATALOG: GuideEntry[] = [
   { m: ["nothing is due, or the organisation is on legal hold"], k: "blocked", t: "There is nothing to pay or to remove right now",
     w: "Either nothing is due on this account, or the records are on a legal hold and cannot be changed.", d: ["No action is needed.", "If you expected something to be due, e-mail us."], g: mail },
   { m: ["Enter numbers only"], k: "field", t: "Please type numbers only",
-    w: "That box takes a figure, such as 10 or 2.5.", d: ["Remove any letters or symbols.", "Then press the button again."], g: { field: "TDS % (0 if none)|Minimum payout (Rs)", label: "the figure" } },
+    w: "That box takes a figure, such as 10 or 2.5.", d: ["Remove any letters or symbols.", "Then press the button again."], g: { field: "TDS % (0 if none)|Minimum payout (₹)", label: "the figure" } },
   { m: ["Could not complete the request", "Your answer could not be saved"], k: "wait", t: "That did not go through",
     w: "Something stopped it just now. Nothing you did is lost.", d: ["Please wait a moment.", "Then press the button again."], g: retry },
   // ---------- network, timing, our side ----------
