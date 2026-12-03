@@ -36,7 +36,7 @@ export type IcpStatus = {
 export const STAGE_INFO: Record<IcpStage, { name: string; promise: string }> = {
   identify: { name: "Identify", promise: "Know what personal data you hold, where it lives and who holds it. Add what is new; check the rest is still true." },
   classify: { name: "Classify", promise: "For each line: whose data, children or not, why you hold it, on what basis, for how long. The rules below then show what needs a look." },
-  prove: { name: "Prove", promise: "Keep the records that show it: files you hold (as fingerprints), breaches, requests, agreements and erasures, and a signed-off week." },
+  prove: { name: "Prove", promise: "Keep the records that show it: files you hold (as fingerprints), breaches, requests, agreements and deletions, and a signed-off week." },
 }
 export const STAGES: IcpStage[] = ["identify", "classify", "prove"]
 

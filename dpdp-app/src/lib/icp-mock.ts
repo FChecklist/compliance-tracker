@@ -59,7 +59,7 @@ export function icpStatus(host: IcpMockHost, now = new Date()): IcpStatus {
     step("agreements_on_record", "Each signed agreement with an outside helper has its record attached", c.agreementsWithoutEvidence === 0, c.agreementsWithoutEvidence, "evidence"),
     step("breach_clocks", "No open breach is past its 72-hour report to the Board", c.breachesPastClock === 0, c.breachesPastClock, "breach"),
     step("requests_on_time", "No request or grievance is past its due date", c.requestsPastDue === 0, c.requestsPastDue, "requests"),
-    step("erasures_on_time", "No erasure is past its due date", c.erasuresPastDue === 0, c.erasuresPastDue, "erasure"),
+    step("erasures_on_time", "No deletion is past its due date", c.erasuresPastDue === 0, c.erasuresPastDue, "erasure"),
     step("week_signed_off", "A person signs off the week", c.signed, null, "signoff"),
   ])
   const done = identify.done + classify.done + prove.done

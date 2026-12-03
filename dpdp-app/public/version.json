@@ -1,7 +1,7 @@
 {
   "name": "VERIDIAN DPDP site",
-  "version": "0.2.2",
-  "released": "2026-12-02",
+  "version": "0.2.3",
+  "released": "2026-12-03",
   "change": "Legal-page fixes (owner rulings of 2 Dec 2026): only India is written for the seller's address, the rupee sign replaces Rs, no tick boxes, footer version line and 139 mark, a health route, retired links and one home claim removed",
   "changelog": "dpdp-app/CHANGELOG.md"
 }

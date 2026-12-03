@@ -2,6 +2,23 @@
 
 Newest first. One entry per release: version, release date, then what / why / where / how / logic / input / output / tests.
 
+## 0.2.3 - 2026-12-03 (PATCH) - The Devanagari mark, the rupee sign in e-mails, kinder words for removing data
+
+`released` is the date of this release record. This entry does not say that it has been deployed.
+
+Adds the १३९ mark to every page and e-mail; ₹ in all e-mails; kinder words for removing data.
+
+**Why.** Owner ruling of 2 Dec 2026 (checklist-50 rows 16 and 51, items CL-DPDP-07 and CL-DPDP-08).
+
+**What.**
+- **The mark.** The Latin "139" is replaced by the Devanagari number १३९ (U+0967 U+0969 U+096F): its own element, `lang="hi"`, `aria-hidden="true"`, class `mark139`, no link, no tooltip, no Latin "139" beside it, 8px at 55% opacity, top centre, first child of `<body>` on every served page (static pages, the Vite app shell pages, the generated home, edition and facts pages). One string, `MARK_139` in `src/lib/public-surface.mjs`, still writes the generated pages. `scripts/check-two-doors.mjs` has one narrow exception to its aria-hidden rule: class `mark139` whose whole text is exactly १३९.
+- **Kinder words (CL-DPDP-08).** Signed-in screens say "delete" (the word the legal pages use) where they said "erase": My data ("Delete my data"), the Prove panel (title, hint, box labels, list names), the guide's wording for the blocked account and the matching box label, the request and outcome labels, and the evidence pack heading. What each action does is unchanged; the wire values (`erasure`, `erased`), RPC names and the guide's matchers for server messages are unchanged.
+- **Version** 0.2.3 in `package.json`, `public/version.json`, `SITE_VERSION`, every footer ("Version 0.2.3") and the health route.
+
+**Not done in this repository (the files are not here).** The Edge Function mails (`dpdp-pay`, `dpdp-invoice-email`, `dpdp-partner-email`, `_shared/billing-mail.ts`) live upstream under `supabase/functions/`, outside the dpdp-app folder. Their "Rs" to "₹" change and the mark at the end of their text and HTML parts still have to be made there; `src/lib/release-0-2-3.test.ts` checks those files automatically when `../supabase/functions` exists. The server's own wording (database messages such as "No erasure is past its due date" in live mode) is also upstream.
+
+**Tests.** `src/lib/release-0-2-3.test.ts` (mark once in an aria-hidden element on every served page; mail checks; no "erase" in user-facing text). Existing 0.2.2 tests were moved to the new mark and version.
+
 ## 0.2.2 - 2026-12-02 (PATCH) - Legal-page fixes from the owner's rulings of 2 Dec 2026
 
 `released` is the date of this release record. This entry does not say that it has been deployed.

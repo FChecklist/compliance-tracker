@@ -79,7 +79,7 @@ export function ProvePanel({ client, orgId, offline, onChanged }: { client: Dpdp
             onClose={(id, i) => run(async () => { await closeErasure(client, orgId, id, i); return "Closed." })} />
           <section className="rounded-2xl border p-4" style={{ borderColor: "var(--dpdp-line)", background: "#fff" }} aria-labelledby="icp-pack-h">
             <h4 id="icp-pack-h" style={h3}>Evidence pack</h4>
-            <p style={hint}>One page with your register, records, notices, consent counts, breaches, requests, agreements, erasures, jobs, the weekly record and a check of the History. It holds no person&apos;s name, e-mail or phone. It lists what you recorded; it is not a certificate.</p>
+            <p style={hint}>One page with your register, records, notices, consent counts, breaches, requests, agreements, deletions, jobs, the weekly record and a check of the History. It holds no person&apos;s name, e-mail or phone. It lists what you recorded; it is not a certificate.</p>
             <div className="flex gap-2 flex-wrap">
               <button type="button" disabled={disabled} onClick={() => void openPack(false)} className="font-bold text-white rounded-lg" style={btn}>Open the pack to print</button>
               <button type="button" disabled={disabled} onClick={() => void openPack(true)} className="rounded-lg" style={ghost}>Download as a file (JSON)</button>
@@ -233,7 +233,7 @@ function Requests({ ov, disabled, onLog, onClose }: { ov: ProveOverview; disable
   const needSummary = type === "grievance"
   return (
     <Box id="icp-requests-h" title={`Requests and grievances${ov.counts.requestsOpen ? ` · ${ov.counts.requestsOpen} open` : ""}`}>
-      <p style={hint}>A person can ask to see, correct or erase their data, name someone to act for them, or complain. Reply within the time set (90 days at most). Log only the kind of request and the date: never the person&apos;s name or what they asked.</p>
+      <p style={hint}>A person can ask to see, correct or delete their data, name someone to act for them, or complain. Reply within the time set (90 days at most). Log only the kind of request and the date: never the person&apos;s name or what they asked.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (!bad && (!needSummary || summary.trim().length >= 3)) { onLog({ type, arrivedVia: via, ...(on ? { receivedOn: on } : {}), ...(needSummary ? { summary: summary.trim() } : {}) }); setSummary(""); setOn("") } }} aria-label="Log a request" className="grid gap-2" style={{ fontSize: 13 }}>
         <label>What is it?<br /><select style={field} value={type} onChange={(e) => setType(e.target.value as RequestType)} aria-label="Kind of request">{(Object.keys(REQUEST_LABEL) as RequestType[]).map((x) => <option key={x} value={x}>{REQUEST_LABEL[x]}</option>)}</select></label>
         <label>How did it arrive?<br /><select style={field} value={via} onChange={(e) => setVia(e.target.value as ArrivedVia)} aria-label="How it arrived">{(Object.keys(VIA_LABEL) as ArrivedVia[]).map((x) => <option key={x} value={x}>{VIA_LABEL[x]}</option>)}</select></label>
@@ -272,16 +272,16 @@ function Erasure({ ov, disabled, onLog, onClose }: { ov: ProveOverview; disabled
   const [method, setMethod] = useState<Record<string, string>>({})
   const bad = scope.trim() !== "" && looksLikePerson(scope)
   return (
-    <Box id="icp-erasure-h" title={`Erasure${ov.counts.erasuresOpen ? ` · ${ov.counts.erasuresOpen} open` : ""}`}>
-      <p style={hint}>When data is no longer needed, erase it, and keep a note of what, why, by when, and how. Name the data set, never a person.</p>
-      <form onSubmit={(e) => { e.preventDefault(); if (!bad && scope.trim().length >= 2) { onLog({ scope: scope.trim(), trigger, ...(due ? { dueOn: due } : {}) }); setScope(""); setDue("") } }} aria-label="Log an erasure" className="grid gap-2" style={{ fontSize: 13 }}>
-        <label>What is to be erased?<br /><input style={{ ...field, width: "100%" }} value={scope} maxLength={160} onChange={(e) => setScope(e.target.value)} placeholder="e.g. Admission forms of 2019" aria-label="What is to be erased" /></label>
-        <label>Why?<br /><select style={field} value={trigger} onChange={(e) => setTrigger(e.target.value as ErasureTrigger)} aria-label="Why erase it">{(Object.keys(TRIGGER_LABEL) as ErasureTrigger[]).map((x) => <option key={x} value={x}>{TRIGGER_LABEL[x]}</option>)}</select></label>
-        <label>By when (optional, 30 days if empty)<br /><input type="date" style={field} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Erase by" /></label>
+    <Box id="icp-erasure-h" title={`Deletion${ov.counts.erasuresOpen ? ` · ${ov.counts.erasuresOpen} open` : ""}`}>
+      <p style={hint}>When data is no longer needed, delete it, and keep a note of what, why, by when, and how. Name the data set, never a person.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (!bad && scope.trim().length >= 2) { onLog({ scope: scope.trim(), trigger, ...(due ? { dueOn: due } : {}) }); setScope(""); setDue("") } }} aria-label="Log a deletion" className="grid gap-2" style={{ fontSize: 13 }}>
+        <label>What is to be deleted?<br /><input style={{ ...field, width: "100%" }} value={scope} maxLength={160} onChange={(e) => setScope(e.target.value)} placeholder="e.g. Admission forms of 2019" aria-label="What is to be deleted" /></label>
+        <label>Why?<br /><select style={field} value={trigger} onChange={(e) => setTrigger(e.target.value as ErasureTrigger)} aria-label="Why delete it">{(Object.keys(TRIGGER_LABEL) as ErasureTrigger[]).map((x) => <option key={x} value={x}>{TRIGGER_LABEL[x]}</option>)}</select></label>
+        <label>By when (optional, 30 days if empty)<br /><input type="date" style={field} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Delete by" /></label>
         {bad && <span role="alert" style={{ color: "#8a1c1c" }}>Name the data set, not a person.</span>}
         <div><button type="submit" disabled={disabled || bad || scope.trim().length < 2} className="font-bold text-white rounded-lg" style={btn}>Add to the list</button></div>
       </form>
-      <ul aria-label="Erasures" style={{ listStyle: "none", padding: 0, margin: "10px 0 0", fontSize: 13.5 }}>
+      <ul aria-label="Deletions" style={{ listStyle: "none", padding: 0, margin: "10px 0 0", fontSize: 13.5 }}>
         {ov.erasures.length === 0 && <li style={{ color: "var(--dpdp-ink2)" }}>Nothing on the list.</li>}
         {ov.erasures.map((e) => (
           <li key={e.id} data-erasure={e.scope} style={{ margin: "0 0 8px" }}>
@@ -289,7 +289,7 @@ function Erasure({ ov, disabled, onLog, onClose }: { ov: ProveOverview; disabled
             {e.state === "open" ? (e.pastDue ? <span style={late}> · past its date</span> : " · open") : e.state === "done" ? ` · done ${niceDate(e.doneOn)}${e.method ? ` (${e.method})` : ""}` : ` · not needed${e.method ? ` (${e.method})` : ""}`}
             {e.state === "open" && (
               <span className="flex gap-2 flex-wrap mt-1">
-                <input style={field} aria-label={`How ${e.scope} was erased, or why it is not needed`} maxLength={160} value={method[e.id] ?? ""} onChange={(ev) => setMethod({ ...method, [e.id]: ev.target.value })} placeholder="How, or why not needed" />
+                <input style={field} aria-label={`How ${e.scope} was deleted, or why it is not needed`} maxLength={160} value={method[e.id] ?? ""} onChange={(ev) => setMethod({ ...method, [e.id]: ev.target.value })} placeholder="How, or why not needed" />
                 <button type="button" className="rounded-lg" style={ghost} disabled={disabled || looksLikePerson(method[e.id] ?? "")} onClick={() => onClose(e.id, { state: "done", ...(method[e.id]?.trim() ? { method: method[e.id].trim() } : {}) })}>Mark done</button>
                 <button type="button" className="rounded-lg" style={ghost} disabled={disabled || !(method[e.id] ?? "").trim() || looksLikePerson(method[e.id] ?? "")} onClick={() => onClose(e.id, { state: "not_needed", method: method[e.id].trim() })}>Not needed</button>
               </span>
