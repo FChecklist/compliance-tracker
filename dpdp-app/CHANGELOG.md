@@ -18,6 +18,7 @@ Adds the १३९ mark to every page and e-mail; ₹ in all e-mails; kinder wor
 **Not done in this repository (the files are not here).** The Edge Function mails (`dpdp-pay`, `dpdp-invoice-email`, `dpdp-partner-email`, `_shared/billing-mail.ts`) live upstream under `supabase/functions/`, outside the dpdp-app folder. Their "Rs" to "₹" change and the mark at the end of their text and HTML parts still have to be made there; `src/lib/release-0-2-3.test.ts` checks those files automatically when `../supabase/functions` exists. The server's own wording (database messages such as "No erasure is past its due date" in live mode) is also upstream.
 
 **Tests.** `src/lib/release-0-2-3.test.ts` (mark once in an aria-hidden element on every served page; mail checks; no "erase" in user-facing text). Existing 0.2.2 tests were moved to the new mark and version.
+- **E-mails** (supabase/functions, deployed separately): every mail ends with the १३९ mark once, added where mail leaves (`_shared/mark139.ts` via `resendPayload`, the inbound replies and both auth-mail routes); the invoice, partner-payout and payment labels show the rupee sign (₹) instead of "Rs". Tests: `src/lib/release-0-2-3.test.ts` checks the real send points; the mail tests that pinned the old text now expect the mark and ₹.
 
 ## 0.2.2 - 2026-12-02 (PATCH) - Legal-page fixes from the owner's rulings of 2 Dec 2026
 

@@ -20,6 +20,7 @@
 // Not proven here, by construction: that Resend accepts a From on
 // veridian-aios.com (the domain must be verified in Resend first), and that
 // public.dpdp_mail_log_outbound exists (another worker's migration).
+import { MARK_139, MARK_139_HTML } from "../../../supabase/functions/_shared/mark139"
 import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -85,8 +86,11 @@ describe("From, envelope and Resend body", () => {
       to: ["p@client-org.in"],
       reply_to: `dpdp+mon.${REF}@veridian-aios.com`,
       subject: "[VERIDIAN DPDP · Monday] Hello",
-      html: "<p>h</p>",
-      text: "t",
+      html: `<p>h</p>${MARK_139_HTML}`,   // dpdp 0.2.3: the Devanagari mark ends every mail, once
+      text: `t
+
+${MARK_139}
+`,
       headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "X-Veridian-Class": "monday", "X-Veridian-Ref": REF },
     })
   })
@@ -320,7 +324,7 @@ describe("dpdp-invoice-email, driven through its real handler", () => {
     expect(sent.from).toBe("VERIDIAN AI DPDP <dpdp@veridian-aios.com>")
     expect(JSON.stringify(sent)).not.toContain("send.veridian-aios.com")
     expect(sent.to).toEqual(["owner@client-org.in"])
-    expect(sent.subject).toBe("[VERIDIAN DPDP · Invoice] Your VERIDIAN receipt -- Acme & Co (Rs 1,999)")
+    expect(sent.subject).toBe("[VERIDIAN DPDP · Invoice] Your VERIDIAN receipt -- Acme & Co (₹1,999)")
     const ref = sent.headers["X-Veridian-Ref"]
     expect(isValidRef(ref)).toBe(true)
     expect(sent.headers["X-Veridian-Class"]).toBe("invoice")
@@ -360,7 +364,7 @@ describe("dpdp-invoice-email, driven through its real handler", () => {
     const res = await post({ paymentId: "pay1", dryRun: true })
     const body = await res.json() as { ok: boolean; dryRun: boolean; subject: string }
     expect(body.dryRun).toBe(true)
-    expect(body.subject).toBe("[VERIDIAN DPDP · Invoice] Your VERIDIAN receipt -- Acme & Co (Rs 1,999)")
+    expect(body.subject).toBe("[VERIDIAN DPDP · Invoice] Your VERIDIAN receipt -- Acme & Co (₹1,999)")
     expect(callsTo("dpdp_timer_record_email_send")[0].args).toMatchObject({ p_status: "dry_run", p_subject: body.subject })
     expect(fetchCalls).toHaveLength(0)
     expect(callsTo("dpdp_mail_log_outbound")).toHaveLength(0)

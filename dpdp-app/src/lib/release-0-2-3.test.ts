@@ -127,12 +127,23 @@ describe("0.2.3 (a, b): e-mails", () => {
     expect(RS_IN_MAIL.test("Amount: Rs. 999")).toBe(true)
     expect(RS_IN_MAIL.test("Amount: INR 999")).toBe(true)
     expect(RS_IN_MAIL.test("Amount: ₹999")).toBe(false)
-    for (const f of MAIL_FILES) expect(read(f), f).not.toMatch(RS_IN_MAIL)
+    // A currency CODE stored in a database row ("INR") is data, not mail text, so a quoted "INR" literal is left out.
+    for (const f of MAIL_FILES) expect(read(f).replace(/(["'])INR\1/g, ""), f).not.toMatch(RS_IN_MAIL)
   })
 
-  test("every mail source that builds a text part and an HTML part carries the mark", () => {
-    for (const f of MAIL_FILES.filter((x) => /\bhtml\s*[:=]/.test(read(x)) && /\btext\s*[:=]/.test(read(x)))) {
-      expect(read(f), f).toContain(DEVANAGARI_139)
+  // Every mail leaves through one of these calls, so the mark is added there, once (supabase/functions/_shared/mark139.ts).
+  const SENDERS: Array<[string, RegExp]> = [
+    ["../supabase/functions/_shared/mail-outbound.ts", /html: withMark139Html\(body\.html\), text: withMark139Text\(body\.text\)/],
+    ["../supabase/functions/dpdp-inbound-mail/index.ts", /text: withMark139Text\(m\.text\)/],
+  ]
+  test("every way out of the platform adds the mark: resendPayload, the inbound replies and both auth-mail routes", () => {
+    if (!MAIL_FILES.length) return // this folder on its own has no mail code (see the header)
+    for (const [f, re] of SENDERS) expect(read(f), f).toMatch(re)
+    expect(read("../supabase/functions/dpdp-auth-send-email/handler.ts").match(/html: withMark139Html\(m\.html\)/g)?.length).toBe(2)
+    // every other direct Resend / Cloudflare send in the mail code goes through resendPayload
+    for (const f of MAIL_FILES) {
+      const s = read(f)
+      if (/fetch\(\s*["'`]https:\/\/api\.resend\.com\/emails["'`]/.test(s) && !f.includes("dpdp-inbound-mail") && !f.includes("dpdp-auth-send-email")) expect(s, f).toContain("resendPayload(")
     }
   })
 })
