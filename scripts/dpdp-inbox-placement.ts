@@ -33,6 +33,7 @@
 // the entry point (import.meta.main); importing it -- as that test does --
 // reads no argument and no environment variable, makes no request, and exits
 // nothing. Only the pure builders below are exported.
+import { withMark139Html, withMark139Text } from "../supabase/functions/_shared/mark139"
 import {
   listUnsubscribeHeaders, renderDigest, unsubscribeMailto, type Digest, type DigestJob, type RenderLinks,
 } from "../supabase/functions/dpdp-monday-email/render"
@@ -114,8 +115,8 @@ export function buildPlacementPayload(o: { to: string; tag: Variant; stamp: stri
     to: [o.to],
     reply_to: replyToAddress(PLACEMENT_CLASS, o.ref),
     subject: placementSubject(o.tag, o.stamp, o.rendered.subject),
-    html: o.rendered.html,
-    text: o.rendered.text,
+    html: withMark139Html(o.rendered.html),
+    text: withMark139Text(o.rendered.text),
     headers: { ...listUnsubscribeHeaders(PLACEMENT_UNSUBSCRIBE_URL, unsubscribeMailto(o.ref)), ...outboundHeaders(PLACEMENT_CLASS, o.ref) },
   }
 }

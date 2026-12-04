@@ -50,6 +50,7 @@ export declare const FAMILY_BLOCK: string
 export declare const SITE_VERSION: string
 export declare const VERSION_LINE: string
 export declare const MARK_139: string
+export declare const MARK_139_TEXT: string
 export declare const LEGAL_SCRIPT_OPENS: readonly string[]
 export declare const PUBLIC_SCRIPT_OPENS: readonly string[]
 export declare const HOME_SCRIPT_OPENS: readonly string[]

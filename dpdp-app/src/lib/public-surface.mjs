@@ -158,15 +158,17 @@ export const FAMILY_BLOCK_LINES = [
 export const FAMILY_BLOCK = FAMILY_BLOCK_LINES.join("\n")
 FACT_COPY.push(...FAMILY_BLOCK_LINES.map((l) => l.trim()))
 
-/** The site version printed in every footer ("Version 0.2.2"). Pinned equal to package.json and public/version.json by src/lib/release-0-2-2.test.ts, so a release that bumps one
+/** The site version printed in every footer ("Version 0.2.3"). Pinned equal to package.json and public/version.json by src/lib/release-0-2-2.test.ts, so a release that bumps one
  * and forgets the others fails. */
-export const SITE_VERSION = "0.2.2"
+export const SITE_VERSION = "0.2.3"
 export const VERSION_LINE = `<p class="footer-version">Version ${SITE_VERSION}</p>`
 FACT_COPY.push(VERSION_LINE)
 
-/** The "139" mark (owner order, 27 Nov): the first child of <body> on every page, top centre, 6px bold. Plain visible text (the two-doors wall refuses aria-hidden text). One string, written by
+/** The Devanagari mark (owner rulings 27 Nov and 2 Dec 2026): the first child of <body> on every page, top centre, small and quiet, aria-hidden, no link, no tooltip. check-two-doors.mjs has one narrow exception for exactly this element. One string, written by
  * the generator, inserted by hand into the other pages, and pinned on every deployed page by src/lib/release-0-2-2.test.ts. */
-export const MARK_139 = `<div class="mark139" style="position:fixed;top:0;left:50%;transform:translateX(-50%);font:700 6px/1 system-ui,sans-serif;letter-spacing:0;z-index:1;pointer-events:none">139</div>`
+/** The Devanagari number 139 (U+0967 U+0969 U+096F), the one decorative mark. Never written as a Latin "139" beside it. */
+export const MARK_139_TEXT = "१३९"
+export const MARK_139 = `<div class="mark139" lang="hi" aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translateX(-50%);font:400 8px/1 'Nirmala UI','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:0;opacity:.55;z-index:1;pointer-events:none;user-select:none">${MARK_139_TEXT}</div>`
 
 /** The ownership line at the end of every public footer (coordinator, 2026-10-02), from facts.company. */
 const COMPANY_FOOTER = companyFooterParts(FACTS)

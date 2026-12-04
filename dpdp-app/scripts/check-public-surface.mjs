@@ -663,7 +663,7 @@ for (const file of walk(dist)) {
   const body = readFileSync(file, "utf8")
   if (rel.endsWith(".html")) {
     const afterBody = /<body\b[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*([\s\S]{0,400})/i.exec(body)?.[1] ?? ""
-    expect(afterBody.startsWith(MARK_139), `${rel}: the "139" mark is not the first child of <body>`)
+    expect(afterBody.startsWith(MARK_139), `${rel}: the Devanagari mark is not the first child of <body>`)
   }
   expect(!ADDRESS_WORDS.test(body), `${rel}: names an address word or a personal Gmail (owner ruling X8: write only "India")`)
   if (!rel.endsWith(".js") && !rel.endsWith(".css")) expect(!/\bRs\.? ?\d/.test(body), `${rel}: writes money as "Rs" -- use the rupee sign`)
