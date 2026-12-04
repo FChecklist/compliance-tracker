@@ -15,9 +15,12 @@ export function withMark139Text(text: string): string {
   return `${t}\n\n${MARK_139}\n`
 }
 
-/** The HTML part, ending with the mark element (once). */
+/** The HTML part, ending with the mark element (once): just before </body> when the
+ *  mail is a full document, so the markup stays valid; otherwise at the very end. */
 export function withMark139Html(html: string): string {
   const h = html ?? ""
   if (h.includes('class="mark139"')) return h
+  const i = h.toLowerCase().lastIndexOf("</body>")
+  if (i >= 0) return h.slice(0, i) + MARK_139_HTML + h.slice(i)
   return h + MARK_139_HTML
 }

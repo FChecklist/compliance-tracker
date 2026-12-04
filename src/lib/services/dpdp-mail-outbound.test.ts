@@ -95,6 +95,13 @@ ${MARK_139}
     })
   })
 
+  test("a full HTML mail gets the mark just before </body>, once, so the markup stays valid", () => {
+    const out = buildOutbound("monday", "Hello", { ref: REF })
+    const html = resendPayload("p@client-org.in", out, { html: "<html><body><p>h</p></BODY></html>", text: "t" }).html
+    expect(html).toBe(`<html><body><p>h</p>${MARK_139_HTML}</BODY></html>`)
+    expect(html.split('class="mark139"').length).toBe(2)
+  })
+
   test("uuidOrNull passes dashed and undashed uuids, turns anything else into null", () => {
     expect(uuidOrNull(ORG_ID)).toBe(ORG_ID)
     expect(uuidOrNull("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9")).toBe("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9")

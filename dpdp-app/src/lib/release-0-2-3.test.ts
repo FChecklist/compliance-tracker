@@ -76,9 +76,9 @@ const sources = (list: readonly { source?: string | null }[]) => list.map((p) =>
 const SERVED_HTML = [
   ...new Set([...sources(PUBLIC_PAGES), ...sources(HIDDEN_PAGES), ...sources(PRIVATE_PAGES), ...sources(LEGAL_PAGES), "public/404.html", "public/offline.html"]),
 ]
-// Every other .html the app or the Pages project serves: anything outside the frozen copy, the drafts, the brand sheets, docs, the spec and the e2e folder.
-const ALL_HTML = walk("").filter((f) => f.endsWith(".html") && !/^(public\/original|drafts|brand|docs|spec|e2e)\//.test(f))
-const DIST = existsSync(join(root, "dist")) ? walk("dist").filter((f) => f.endsWith(".html") && !f.startsWith("dist/original/")) : []
+// Every other .html the app or the Pages project serves (the frozen /original/ copy included, audit of d7e077b): anything outside the drafts, the brand sheets, docs, the spec and the e2e folder.
+const ALL_HTML = walk("").filter((f) => f.endsWith(".html") && !/^(drafts|brand|docs|spec|e2e)\//.test(f))
+const DIST = existsSync(join(root, "dist")) ? walk("dist").filter((f) => f.endsWith(".html")) : []
 
 describe("0.2.3 (a): the Devanagari mark on every page", () => {
   test("the constant is the Devanagari number, aria-hidden, lang hi, class mark139, with no Latin digits", () => {
