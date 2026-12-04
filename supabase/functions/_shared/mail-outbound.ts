@@ -37,6 +37,7 @@
 //
 // PURE MODULE like mail-taxonomy.ts: no Deno global, no network of its own, no
 // supabase-js import (the client is a structural type), so bun tests run it.
+import { withMark139Html, withMark139Text } from "./mark139.ts"
 import {
   type MailClass, MAILBOX, MAILBOX_DOMAIN, isValidRef, newRef, outboundHeaders, replyToAddress, withSubjectPrefix,
 } from "./mail-taxonomy.ts"
@@ -114,7 +115,7 @@ export function buildOutbound(cls: MailClass, subject: string, opts: BuildOption
 
 /** The Resend REST body for one recipient. Kept here so both functions send the identical shape. */
 export function resendPayload(to: string, out: OutboundEnvelope, body: { html: string; text: string }): Record<string, unknown> {
-  return { from: out.from, to: [to], reply_to: out.reply_to, subject: out.subject, html: body.html, text: body.text, headers: out.headers }
+  return { from: out.from, to: [to], reply_to: out.reply_to, subject: out.subject, html: withMark139Html(body.html), text: withMark139Text(body.text), headers: out.headers }
 }
 
 export type OutboundLogEntry = {

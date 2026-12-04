@@ -74,7 +74,7 @@ type InvoiceDetails = {
 }
 
 function rupees(paise: number): string {
-  return `Rs ${(paise / 100).toLocaleString("en-IN")}`
+  return `₹${(paise / 100).toLocaleString("en-IN")}`
 }
 
 function renderInvoice(d: InvoiceDetails): { subject: string; text: string; html: string } {

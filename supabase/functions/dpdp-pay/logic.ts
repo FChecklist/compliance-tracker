@@ -443,5 +443,5 @@ export function corsHeadersFor(origin: string | null | undefined, allowed: reado
 }
 
 export function rupeesLabel(paise: number): string {
-  return `Rs ${(paise / 100).toLocaleString("en-IN")}`
+  return `₹${(paise / 100).toLocaleString("en-IN")}`
 }

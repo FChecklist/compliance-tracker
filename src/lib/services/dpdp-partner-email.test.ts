@@ -12,7 +12,7 @@ const notice = (kind: Notice["kind"], payload: Record<string, unknown> = {}, to 
 
 describe("partner email text", () => {
   test("money and dates read plainly", () => {
-    expect(rupees(199980)).toBe("Rs 1,999.80")
+    expect(rupees(199980)).toBe("₹1,999.80")
     expect(monthLabel("2026-09")).toBe("September 2026")
     expect(dateLabel("2026-10-10")).toBe("10 October 2026")
   })
@@ -46,11 +46,11 @@ describe("partner email text", () => {
 
   test("the payout email shows gross, TDS, net and the reference; the signup email never names the client", () => {
     const p = renderNotice(notice("payout_sent", { period: "2026-09", grossPaise: 210025, tdsPaise: 21003, netPaise: 189022, method: "bank", reference: "UTR1234567", commissions: 3 }))
-    expect(p.text).toContain("Gross: Rs 2,100.25")
-    expect(p.text).toContain("TDS: Rs 210.03")
-    expect(p.text).toContain("Net sent to you: Rs 1,890.22")
+    expect(p.text).toContain("Gross: ₹2,100.25")
+    expect(p.text).toContain("TDS: ₹210.03")
+    expect(p.text).toContain("Net sent to you: ₹1,890.22")
     expect(p.text).toContain("Reference: UTR1234567")
-    expect(p.subject).toContain("Rs 1,890.22")
+    expect(p.subject).toContain("₹1,890.22")
     const s = renderNotice(notice("referred_signup", { edition: "institution", orgName: "Secret School" }))
     expect(s.text + s.subject).not.toContain("Secret School")
   })

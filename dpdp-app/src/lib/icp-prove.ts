@@ -38,16 +38,16 @@ export const EVIDENCE_LABEL: Record<EvidenceKind, string> = {
   assessment: "A check or review you did", breach_report: "A breach report", request_log: "A request log", other: "Something else",
 }
 export const REQUEST_LABEL: Record<RequestType, string> = {
-  access: "Wants to see their data", correction: "Wants a correction", erasure: "Wants it erased", nominee: "Names someone to act for them", grievance: "A complaint (grievance)",
+  access: "Wants to see their data", correction: "Wants a correction", erasure: "Wants it deleted", nominee: "Names someone to act for them", grievance: "A complaint (grievance)",
 }
 export const VIA_LABEL: Record<ArrivedVia, string> = { in_person: "In person", email: "By e-mail", post: "By post", phone: "By phone", portal: "Through a form", other: "Another way" }
 export const OUTCOME_LABEL: Record<RequestOutcome, string> = {
-  provided: "Data provided", corrected: "Corrected", erased: "Erased", refused_with_reason: "Refused, with the reason given", withdrawn: "Person withdrew it", answered: "Answered",
+  provided: "Data provided", corrected: "Corrected", erased: "Deleted", refused_with_reason: "Refused, with the reason given", withdrawn: "Person withdrew it", answered: "Answered",
 }
 export const TRIGGER_LABEL: Record<ErasureTrigger, string> = {
   retention_ended: "The keeping period ended", person_request: "A person asked", consent_withdrawn: "Consent was withdrawn", purpose_served: "The purpose is over", other: "Another reason",
 }
-export const PROVE_PROMISE = "Keep the records that show it: files you hold (as fingerprints), breaches, requests, agreements and erasures, and a signed-off week."
+export const PROVE_PROMISE = "Keep the records that show it: files you hold (as fingerprints), breaches, requests, agreements and deletions, and a signed-off week."
 
 /** The honest line shown next to every evidence form. */
 export const EVIDENCE_NOTE = "VERIDIAN does not keep your document. Your browser works out its fingerprint (a short code) and sends only that, the name you give it and where you keep the original. A file that gives the same fingerprint later is the same file that gave it now. VERIDIAN does not see your file, so it cannot check how the fingerprint was made, and it does not show the file is right."
@@ -96,7 +96,7 @@ export function packToHtml(p: EvidencePack): string {
 <h1>Evidence pack${p.organisation ? `: ${esc(p.organisation)}` : ""}</h1>
 <p class="note">${esc(p.what)}</p>
 <p>Made on ${esc(niceDate(p.generatedAt))}. Week of ${esc(niceDate(p.weekStart))}: ${p.status.done} of ${p.status.total} routine steps done (${p.status.percent}%). This counts routine steps. It is not a rating of legal position.</p>
-${p.truncated ? `<p class="note">This pack lists the latest records only (evidence ${p.evidence.length} of ${p.totals?.evidence ?? "?"}, breaches ${p.breaches.length} of ${p.totals?.breaches ?? "?"}, erasures ${p.erasures.length} of ${p.totals?.erasures ?? "?"}). Older ones are in the app.</p>` : ""}
+${p.truncated ? `<p class="note">This pack lists the latest records only (evidence ${p.evidence.length} of ${p.totals?.evidence ?? "?"}, breaches ${p.breaches.length} of ${p.totals?.breaches ?? "?"}, deletions ${p.erasures.length} of ${p.totals?.erasures ?? "?"}). Older ones are in the app.</p>` : ""}
 <h2>1. What you hold (register)</h2>
 ${table(["Kind", "Name", "Kept in", "Whose", "Children", "Basis", "Keep for", "Things to look at"], p.register.map((r) => [r.kind, r.name, r.whereHeld, r.principalType, r.children === null ? "not set" : r.children ? "yes" : "no", r.lawfulBasis, r.retentionDays ? `${r.retentionDays} days` : r.retentionNote, r.flags.map((f) => f.text).join(" ")]))}
 <p>Lines taken off the register: ${p.retiredLines}.</p>
@@ -112,7 +112,7 @@ ${table(["Became aware", "Board detail due", "People affected", "Board told", "B
 ${table(["Ref", "Type", "Received", "Due", "State", "Outcome"], p.requests.map((r) => [r.ref, r.type, r.receivedOn ? niceDate(r.receivedOn) : "not recorded", niceDate(r.dueOn), r.state, r.outcome]))}
 <h2>7. Outside helpers</h2>
 ${table(["Helper", "Agreement", "Reference", "Date", "Record attached"], p.vendors.map((v) => [v.name, v.agreementStatus, v.agreementRef, niceDate(v.agreementOn), v.hasEvidence ? "yes" : "no"]))}
-<h2>8. Erasure</h2>
+<h2>8. Deletion</h2>
 ${table(["What", "Why", "Due", "State", "Done on", "How"], p.erasures.map((e) => [e.scope, e.trigger, niceDate(e.dueOn), e.state, niceDate(e.doneOn), e.method]))}
 <h2>9. Jobs</h2>
 ${table(["Job", "State", "Due", "Closed"], p.jobs.map((j) => [j.job, j.state, niceDate(j.dueOn), niceDate(j.closedAt)]))}

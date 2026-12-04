@@ -1,7 +1,7 @@
 {
   "name": "VERIDIAN DPDP site",
-  "version": "0.2.2",
-  "released": "2026-12-02",
-  "change": "Legal-page fixes (owner rulings of 2 Dec 2026): only India is written for the seller's address, the rupee sign replaces Rs, no tick boxes, footer version line and 139 mark, a health route, retired links and one home claim removed",
+  "version": "0.2.3",
+  "released": "2026-12-03",
+  "change": "The Devanagari mark on every page and at the end of every e-mail, the rupee sign in e-mails, kinder words for removing data (delete, not erase)",
   "changelog": "dpdp-app/CHANGELOG.md"
 }

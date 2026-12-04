@@ -269,7 +269,9 @@ export function findHiddenText(html, css) {
       if (how.length && hasLetters(innerOf(html, at))) out.push({ kind: `inline ${how.join(", ")}`, detail: tag })
     }
     if (/\shidden(?:\s|=|>|\/)/i.test(tag) && hasLetters(innerOf(html, at))) out.push({ kind: "hidden attribute", detail: tag })
-    if (/\saria-hidden\s*=\s*"true"/i.test(tag) && hasLetters(innerOf(html, at))) out.push({ kind: 'aria-hidden="true" with text', detail: tag })
+    // The one narrow exception (owner ruling 2 Dec 2026): the decorative Devanagari mark, class "mark139", whose whole text is exactly U+0967 U+0969 U+096F.
+    const isMark139 = /\sclass\s*=\s*"mark139"/i.test(tag) && innerOf(html, at).trim() === "१३९"
+    if (!isMark139 && /\saria-hidden\s*=\s*"true"/i.test(tag) && hasLetters(innerOf(html, at))) out.push({ kind: 'aria-hidden="true" with text', detail: tag })
     const classes = /\sclass\s*=\s*"([^"]*)"/i.exec(tag)?.[1]?.split(/\s+/) ?? []
     for (const c of classes) {
       if (hidden.has(c) && hasLetters(innerOf(html, at))) out.push({ kind: `class .${c} (${hidden.get(c).join(", ")})`, detail: tag })
