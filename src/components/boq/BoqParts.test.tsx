@@ -18,6 +18,19 @@ describe("BoqTitleField (R-04)", () => {
   });
 });
 
+// ---- R-20 / R-24 (form half): revision grid exposes the hierarchy fields ----
+describe("revision row shows editable Item Code, Parent Item Code and Breakdown % (R-20, R-24)", () => {
+  const line = { ...emptyLine(), description: "Sub", unit: "m", itemCode: "A1", parentItemCode: "A", breakdownPercentage: "40" };
+  for (const [placeholder, value] of [["Item Code", "A1"], ["Parent Item Code", "A"], ["Breakdown %", "40"]] as const) {
+    test(`${placeholder} input is present, prefilled and editable`, () => {
+      const out = html(<BoqRevisionLineRow line={line} {...rowProps} />);
+      const tag = inputTag(out, placeholder);
+      expect(tag).toContain(`value="${value}"`);
+      expect(tag).not.toContain(`disabled=""`);
+    });
+  }
+});
+
 // ---- R-15: child-percentage total also renders for a sub-task that has children ----
 describe("child percentage total (R-15)", () => {
   const items = [

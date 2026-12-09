@@ -43,11 +43,14 @@ export function BoqDraftLineRow({ line, onChange, onRemove, removeDisabled }: Ro
 /** Revision-form row. */
 export function BoqRevisionLineRow({ line, onChange, onRemove, removeDisabled }: RowProps) {
   return (
-    <div className="grid grid-cols-[1fr_80px_90px_100px_28px] gap-2">
+    <div className="grid grid-cols-[minmax(140px,1fr)_70px_80px_90px_100px_120px_90px_28px] gap-2">
       <Input placeholder="Description" value={line.description} onChange={(e) => onChange("description", e.target.value)} />
       <Input placeholder="Unit" value={line.unit} onChange={(e) => onChange("unit", e.target.value)} />
       <Input placeholder="Qty" type="number" value={line.quantity} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("quantity", e.target.value)} />
       <Input placeholder="Rate" type="number" value={line.rate} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("rate", e.target.value)} />
+      <Input placeholder="Item Code" value={line.itemCode} onChange={(e) => onChange("itemCode", e.target.value)} />
+      <Input placeholder="Parent Item Code" value={line.parentItemCode} onChange={(e) => onChange("parentItemCode", e.target.value)} />
+      <Input placeholder="Breakdown %" type="number" value={line.breakdownPercentage} onChange={(e) => onChange("breakdownPercentage", e.target.value)} />
       <Button variant="ghost" size="icon" aria-label="Remove line" onClick={onRemove} disabled={removeDisabled}>
         <Trash2 className="size-4" />
       </Button>
