@@ -840,14 +840,14 @@ describe("mapRowsToLineItems -- per-row issues for the import preview (D-25)", (
     ]
     const { issues, lineItems } = mapRowsToLineItems(rows, mapping)
     // Sheet row 3 = header + two data rows; the second data row is the bad one.
-    expect(issues).toContainEqual({ row: 3, message: "Row 3: Qty is not a number", blocking: true })
+    expect(issues).toContainEqual({ row: 3, message: 'Row 3: Qty "TBD" is not a number', blocking: true })
     expect(lineItems).toHaveLength(1)
   })
 
   test("a non-numeric Rate is blocking too, and says Rate rather than Qty", () => {
     const rows = [{ code: "1", desc: "Blockwork", unit: "sqm", qty: 10, rate: "N/A" }]
     const { issues } = mapRowsToLineItems(rows, mapping)
-    expect(issues).toContainEqual({ row: 2, message: "Row 2: Rate is not a number", blocking: true })
+    expect(issues).toContainEqual({ row: 2, message: 'Row 2: Rate "N/A" is not a number', blocking: true })
   })
 
   test("a clean sheet produces NO issues at all -- the preview can honestly say '0 with errors'", () => {
@@ -924,5 +924,19 @@ describe("mapRowsToLineItems -- a sub-task row identified only by its Parent Ite
     expect(lineItems[1]).toMatchObject({ parentItemCode: "B-10", breakdownPercentage: 40 })
     expect(warnings.some((w) => w.includes("SECTION HEADING") && w.includes("category header"))).toBe(true)
     expect(warnings.some((w) => w.includes("Plaster prep"))).toBe(false)
+  })
+})
+
+describe("R-71 -- non-numeric Qty/Rate issue messages quote the offending value", () => {
+  const mapping = { itemCode: "code", description: "desc", unit: "unit", quantity: "qty", rate: "rate" } as const
+
+  test("Qty message includes the raw value in quotes", () => {
+    const { issues } = mapRowsToLineItems([{ code: "1", desc: "Plaster", unit: "sqm", qty: "TBD", rate: 5 }], mapping)
+    expect(issues.map((i) => i.message)).toContain('Row 2: Qty "TBD" is not a number')
+  })
+
+  test("Rate message includes the raw value in quotes", () => {
+    const { issues } = mapRowsToLineItems([{ code: "1", desc: "Plaster", unit: "sqm", qty: 10, rate: "N/A" }], mapping)
+    expect(issues.map((i) => i.message)).toContain('Row 2: Rate "N/A" is not a number')
   })
 })

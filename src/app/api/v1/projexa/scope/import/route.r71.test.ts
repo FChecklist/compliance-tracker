@@ -49,7 +49,7 @@ describe("R-71 POST /api/v1/projexa/scope/import: a malformed row is rejected re
     const body = await res.json()
     expect(res.status).toBe(200)
     expect(body.dryRun).toBe(true)
-    expect(body.issues).toContainEqual({ row: 3, message: "Row 3: Qty is not a number", blocking: true })
+    expect(body.issues).toContainEqual({ row: 3, message: 'Row 3: Qty "TBD" is not a number', blocking: true })
     expect(body.summary.rowsWithErrors).toBe(1)
     expect(body.summary.readyLines).toBe(2)
     expect(written).toEqual([])
