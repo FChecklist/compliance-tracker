@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { currencyLabel, type Currency } from "@/lib/currency-format";
-import type { LineItemDraft } from "@/lib/boq-draft-ui";
+import { isSubTaskLine, type LineItemDraft } from "@/lib/boq-draft-ui";
 
 type RowProps = {
   line: LineItemDraft;
@@ -28,8 +28,8 @@ export function BoqDraftLineRow({ line, onChange, onRemove, removeDisabled }: Ro
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-ct-border p-2">
       <Input className="min-w-[160px] flex-[2]" placeholder="Description" value={line.description} onChange={(e) => onChange("description", e.target.value)} />
       <Input className="w-20" placeholder="Unit" value={line.unit} onChange={(e) => onChange("unit", e.target.value)} />
-      <Input className="w-24" placeholder="Qty" type="number" value={line.quantity} onChange={(e) => onChange("quantity", e.target.value)} />
-      <Input className="w-28" placeholder="Rate" type="number" value={line.rate} onChange={(e) => onChange("rate", e.target.value)} />
+      <Input className="w-24" placeholder="Qty" type="number" value={line.quantity} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("quantity", e.target.value)} />
+      <Input className="w-28" placeholder="Rate" type="number" value={line.rate} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("rate", e.target.value)} />
       <Input className="w-28" placeholder="Item Code" value={line.itemCode} onChange={(e) => onChange("itemCode", e.target.value)} />
       <Input className="w-36" placeholder="Parent Item Code" value={line.parentItemCode} onChange={(e) => onChange("parentItemCode", e.target.value)} />
       <Input className="w-28" placeholder="Breakdown %" type="number" value={line.breakdownPercentage} onChange={(e) => onChange("breakdownPercentage", e.target.value)} />
@@ -46,8 +46,8 @@ export function BoqRevisionLineRow({ line, onChange, onRemove, removeDisabled }:
     <div className="grid grid-cols-[1fr_80px_90px_100px_28px] gap-2">
       <Input placeholder="Description" value={line.description} onChange={(e) => onChange("description", e.target.value)} />
       <Input placeholder="Unit" value={line.unit} onChange={(e) => onChange("unit", e.target.value)} />
-      <Input placeholder="Qty" type="number" value={line.quantity} onChange={(e) => onChange("quantity", e.target.value)} />
-      <Input placeholder="Rate" type="number" value={line.rate} onChange={(e) => onChange("rate", e.target.value)} />
+      <Input placeholder="Qty" type="number" value={line.quantity} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("quantity", e.target.value)} />
+      <Input placeholder="Rate" type="number" value={line.rate} disabled={isSubTaskLine(line)} title={isSubTaskLine(line) ? "Derived from the root item" : undefined} onChange={(e) => onChange("rate", e.target.value)} />
       <Button variant="ghost" size="icon" aria-label="Remove line" onClick={onRemove} disabled={removeDisabled}>
         <Trash2 className="size-4" />
       </Button>
