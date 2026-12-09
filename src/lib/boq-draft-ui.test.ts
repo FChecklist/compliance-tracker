@@ -39,6 +39,17 @@ describe("prepareLineItems blocks on dropped rows (R-01)", () => {
   });
 });
 
+describe("prepareLineItems with no lines (R-03)", () => {
+  test("create accepts an empty lineItems array, matching the server", () => {
+    const r = prepareLineItems([emptyLine()], { allowEmpty: true });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.lineItems).toEqual([]);
+  });
+  test("revision (no allowEmpty) still requires a line", () => {
+    expect(prepareLineItems([emptyLine()]).ok).toBe(false);
+  });
+});
+
 describe("titleError (R-04)", () => {
   test("empty or whitespace title yields an inline error", () => {
     expect(titleError("")).toBeTruthy();

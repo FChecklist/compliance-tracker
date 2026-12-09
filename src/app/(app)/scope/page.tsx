@@ -113,7 +113,7 @@ export default function ScopePage() {
 
   const createBoq = async () => {
     if (!projectId || !title.trim()) return;
-    const prepared = prepareLineItems(lines);
+    const prepared = prepareLineItems(lines, { allowEmpty: true });
     if (!prepared.ok) {
       toast.error(prepared.message);
       return;

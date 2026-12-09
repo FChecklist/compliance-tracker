@@ -47,7 +47,7 @@ export type PreparedLines =
   | { ok: false; message: string };
 
 /** Turns draft rows into the API payload, or a user-facing reason it cannot be sent. */
-export function prepareLineItems(lines: LineItemDraft[]): PreparedLines {
+export function prepareLineItems(lines: LineItemDraft[], opts: { allowEmpty?: boolean } = {}): PreparedLines {
   const { valid, droppedCount } = partitionDraftLines(lines);
   if (droppedCount > 0) {
     return {
@@ -55,7 +55,7 @@ export function prepareLineItems(lines: LineItemDraft[]): PreparedLines {
       message: `${droppedCount} line item${droppedCount === 1 ? " is" : "s are"} incomplete and would be dropped -- fill in description, unit, quantity and rate (or a parent item code), or remove ${droppedCount === 1 ? "it" : "them"}`,
     };
   }
-  if (valid.length === 0) return { ok: false, message: "Add at least one complete line item" };
+  if (valid.length === 0 && !opts.allowEmpty) return { ok: false, message: "Add at least one complete line item" };
   return {
     ok: true,
     lineItems: valid.map((l) => ({
