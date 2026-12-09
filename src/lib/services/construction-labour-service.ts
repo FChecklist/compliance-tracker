@@ -2,7 +2,7 @@
 // attendance. dailyCost is computed here at write time from
 // roster.dailyRate (half_day = half rate), not a DB generated column,
 // matching this codebase's convention elsewhere (e.g. documents.isLatestVersion).
-import { constructionLabourRoster, constructionAttendance, erpSuppliers, projects } from "@/lib/db"
+import { constructionLabourRoster, constructionAttendance, employeeProfiles, erpSuppliers, projects } from "@/lib/db"
 import { withTenantContext, type TenantDb } from "@/lib/db/tenant-scoped"
 import { and, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm"
 import { ServiceError } from "./compliance-service"
@@ -17,6 +17,8 @@ export type RosterInput = {
   trade?: string
   skillLevel?: string
   vendorId?: string
+  /** EXC-ITEM-21: optional employee_profiles.id this roster row stands for (the key payroll uses); checked against the organisation. */
+  employeeId?: string
   dailyRate: number
 }
 
@@ -266,6 +268,13 @@ export async function createRosterEntry(ctx: { orgId: string }, input: RosterInp
     const project = await db.query.projects.findFirst({ where: and(eq(projects.id, input.projectId), eq(projects.orgId, ctx.orgId)) })
     if (!project) throw new ServiceError("Project not found", 404)
 
+    // EXC-ITEM-21: an employee of ANOTHER organisation reads as absent, and nothing is written.
+    const employeeId = input.employeeId?.trim() || null
+    if (employeeId) {
+      const employee = await db.query.employeeProfiles.findFirst({ where: and(eq(employeeProfiles.id, employeeId), eq(employeeProfiles.orgId, ctx.orgId)), columns: { id: true } })
+      if (!employee) throw new ServiceError("Employee not found", 404)
+    }
+
     // R67 D-34: a blank code is FILLED, not stored as null. The caller's own
     // code, when it supplies one, is still stored verbatim -- this generates,
     // it never overrides.
@@ -274,7 +283,7 @@ export async function createRosterEntry(ctx: { orgId: string }, input: RosterInp
     const [row] = await db.insert(constructionLabourRoster).values({
       orgId: ctx.orgId, projectId: input.projectId, name,
       employeeCode,
-      trade: input.trade || null, skillLevel: input.skillLevel || null, vendorId: input.vendorId || null,
+      trade: input.trade || null, skillLevel: input.skillLevel || null, vendorId: input.vendorId || null, employeeId,
       dailyRate: String(input.dailyRate ?? 0),
     }).returning()
     return row
