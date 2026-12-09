@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BoqDraftLineRow, BoqLineItemLabel, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
+import { BoqComparisonView, BoqDraftLineRow, BoqLineItemLabel, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
 import { childPercentTotals, emptyLine, titleError } from "@/lib/boq-draft-ui";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -29,6 +29,26 @@ describe("revision row shows editable Item Code, Parent Item Code and Breakdown 
       expect(tag).not.toContain(`disabled=""`);
     });
   }
+});
+
+// ---- R-21 / R-24 (compare half): comparison dialog body ----
+const cRow = (over: Record<string, string> = {}) => ({ id: "x", description: "Blockwork", quantity: "10", unit: "m2", rate: "100", ...over });
+const comparison = (over: Record<string, unknown> = {}) => ({
+  added: [], removed: [], warnings: [], totalVariation: 4321,
+  changed: [{ key: "A1", previous: cRow({ quantity: "10" }), current: cRow({ quantity: "12" }), quantityChange: 2, rateChange: 0, breakdownPercentageChange: 15, netVariation: 200 }],
+  ...over,
+}) as unknown as Parameters<typeof BoqComparisonView>[0]["comparison"];
+
+describe("BoqComparisonView (R-21, R-24)", () => {
+  test("R-21: renders the whole-revision total variation", () => {
+    const out = html(<BoqComparisonView comparison={comparison()} currencies={[]} />);
+    expect(out).toContain("Total variation");
+    expect(out).toContain("4,321");
+  });
+  test("R-21: a negative total variation is shown with its sign", () => {
+    const out = html(<BoqComparisonView comparison={comparison({ totalVariation: -750 })} currencies={[]} />);
+    expect(out).toContain("-750");
+  });
 });
 
 // ---- R-15: child-percentage total also renders for a sub-task that has children ----

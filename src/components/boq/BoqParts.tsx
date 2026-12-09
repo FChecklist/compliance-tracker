@@ -84,6 +84,7 @@ export type ComparisonData = {
   added: ComparisonRow[]; removed: ComparisonRow[];
   changed: { key: string; previous: ComparisonRow; current: ComparisonRow; quantityChange: number; rateChange: number; netVariation: number }[];
   warnings: string[];
+  totalVariation: number;
 };
 
 /** Body of the compare dialog. */
@@ -96,6 +97,9 @@ export function BoqComparisonView({ comparison, currencies }: { comparison: Comp
           {comparison.warnings.map((w, i) => <p key={i} className="text-xs text-ct-saffron-text">{w}</p>)}
         </div>
       )}
+      <p className="text-sm font-semibold text-ct-navy">
+        Total variation: {comparison.totalVariation >= 0 ? "+" : "-"}{cur}{Math.abs(comparison.totalVariation).toLocaleString()}
+      </p>
       {comparison.added.length > 0 && (
         <div>
           <p className="text-xs font-semibold text-ct-muted uppercase mb-1.5">Added ({comparison.added.length})</p>
