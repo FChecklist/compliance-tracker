@@ -42,8 +42,8 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currencyLabel, useCurrencies } from "@/lib/currency-format";
-import { BoqComparisonView, BoqLineItemLabel, BoqRevisionLineRow, type ComparisonData } from "@/components/boq/BoqParts";
-import { childPercentTotals, emptyLine, parseRevisionErrorBody, prepareLineItems, type LineItemDraft } from "@/lib/boq-draft-ui";
+import { BoqComparisonView, BoqConflictList, BoqLineItemLabel, BoqRevisionLineRow, type ComparisonData } from "@/components/boq/BoqParts";
+import { childPercentTotals, emptyLine, parseRevisionErrorBody, prepareLineItems, type LineItemDraft, type RevisionConflict } from "@/lib/boq-draft-ui";
 
 type LineItem = {
   id: string; itemCode: string | null; description: string; unit: string;
@@ -116,6 +116,7 @@ export default function ScopeDetailPage() {
   const [revisionTitle, setRevisionTitle] = useState("");
   const [revisionLines, setRevisionLines] = useState<LineItemDraft[]>([]);
   const [revisionSubmitting, setRevisionSubmitting] = useState(false);
+  const [revisionError, setRevisionError] = useState<{ message: string; conflicts: RevisionConflict[] } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -193,6 +194,7 @@ export default function ScopeDetailPage() {
       toast.error(prepared.message);
       return;
     }
+    setRevisionError(null);
     setRevisionSubmitting(true);
     try {
       const res = await fetch(`/api/construction/boq/${boqId}/revisions`, {
@@ -203,7 +205,11 @@ export default function ScopeDetailPage() {
           lineItems: prepared.lineItems,
         }),
       });
-      if (!res.ok) throw new Error(parseRevisionErrorBody(await res.json().catch(() => null)).message);
+      if (!res.ok) {
+        const parsed = parseRevisionErrorBody(await res.json().catch(() => null));
+        setRevisionError(parsed);
+        throw new Error(parsed.message);
+      }
       const newBoq: Boq = await res.json();
       toast.success(`Revision v${newBoq.version} created`);
       setRevisionOpen(false);
@@ -336,6 +342,7 @@ export default function ScopeDetailPage() {
               </Button>
             </div>
           </div>
+          {revisionError && revisionError.conflicts.length > 0 && <BoqConflictList message={revisionError.message} conflicts={revisionError.conflicts} />}
           <DialogFooter>
             <Button onClick={createRevision} disabled={revisionSubmitting} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
               {revisionSubmitting ? <Loader2 className="size-4 mr-2 animate-spin" /> : null}

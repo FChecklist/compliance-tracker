@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { currencyLabel, type Currency } from "@/lib/currency-format";
-import { isSubTaskLine, type LineItemDraft } from "@/lib/boq-draft-ui";
+import { isSubTaskLine, type LineItemDraft, type RevisionConflict } from "@/lib/boq-draft-ui";
 
 type RowProps = {
   line: LineItemDraft;
@@ -54,6 +54,25 @@ export function BoqRevisionLineRow({ line, onChange, onRemove, removeDisabled }:
       <Button variant="ghost" size="icon" aria-label="Remove line" onClick={onRemove} disabled={removeDisabled}>
         <Trash2 className="size-4" />
       </Button>
+    </div>
+  );
+}
+
+/** The lines that block a revision because progress is already recorded against them. */
+export function BoqConflictList({ message, conflicts }: { message: string; conflicts: RevisionConflict[] }) {
+  return (
+    <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 space-y-2">
+      <p className="text-sm font-medium text-red-700">{message}</p>
+      {conflicts.length > 0 && (
+        <ul className="space-y-1">
+          {conflicts.map((c, i) => (
+            <li key={`${c.itemCode ?? c.description}-${i}`} className="text-xs text-red-700">
+              {c.itemCode ? <span className="font-mono mr-1">{c.itemCode}</span> : null}
+              {c.description} -- {c.recordedQty} {c.unit} recorded on site, last on {c.lastRecordedAt}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

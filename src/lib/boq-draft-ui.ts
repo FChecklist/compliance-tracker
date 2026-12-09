@@ -87,6 +87,9 @@ export function childPercentTotals(
 
 /** Reads an API error body into a message plus the structured 409 scope-reduction conflicts. */
 export function parseRevisionErrorBody(body: unknown): { message: string; conflicts: RevisionConflict[] } {
-  const b = (body && typeof body === "object" ? body : {}) as { error?: unknown };
-  return { message: typeof b.error === "string" && b.error ? b.error : "Failed", conflicts: [] };
+  const b = (body && typeof body === "object" ? body : {}) as { error?: unknown; conflicts?: unknown };
+  return {
+    message: typeof b.error === "string" && b.error ? b.error : "Failed",
+    conflicts: Array.isArray(b.conflicts) ? (b.conflicts as RevisionConflict[]) : [],
+  };
 }

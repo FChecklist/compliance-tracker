@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BoqComparisonView, BoqDraftLineRow, BoqLineItemLabel, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
-import { childPercentTotals, emptyLine, titleError } from "@/lib/boq-draft-ui";
+import { BoqComparisonView, BoqConflictList, BoqDraftLineRow, BoqLineItemLabel, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
+import { childPercentTotals, emptyLine, parseRevisionErrorBody, titleError } from "@/lib/boq-draft-ui";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
@@ -53,6 +53,31 @@ describe("BoqComparisonView (R-21, R-24)", () => {
     const out = html(<BoqComparisonView comparison={comparison()} currencies={[]} />);
     expect(out).toContain("Breakdown");
     expect(out).toContain("+15");
+  });
+});
+
+// ---- R-23: scope-reduction 409 conflicts reach the UI ----
+describe("scope-reduction conflicts display (R-23)", () => {
+  const body = {
+    error: "Revision would remove completed work",
+    conflicts: [{ itemCode: "A1", description: "Blockwork", recordedQty: 40, unit: "m2", lastRecordedAt: "2026-12-01" }],
+  };
+  test("parseRevisionErrorBody returns the conflicts from the 409 body", () => {
+    const parsed = parseRevisionErrorBody(body);
+    expect(parsed.message).toBe(body.error);
+    expect(parsed.conflicts).toEqual(body.conflicts);
+  });
+  test("parseRevisionErrorBody tolerates a body with no conflicts", () => {
+    expect(parseRevisionErrorBody({ error: "x" }).conflicts).toEqual([]);
+    expect(parseRevisionErrorBody(null).conflicts).toEqual([]);
+  });
+  test("BoqConflictList renders each violating line with its recorded quantity", () => {
+    const out = html(<BoqConflictList message={body.error} conflicts={body.conflicts} />);
+    expect(out).toContain("Blockwork");
+    expect(out).toContain("A1");
+    expect(out).toContain("40");
+    expect(out).toContain("m2");
+    expect(out).toContain(body.error);
   });
 });
 
