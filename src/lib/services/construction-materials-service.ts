@@ -620,6 +620,14 @@ export function onHandLimitMessage(onHand: number, unit: string | null | undefin
   return `Only ${onHand} ${pluraliseUnit(unit, onHand)} on hand`.replace(/\s+/g, " ").trim()
 }
 
+/**
+ * EXC-ITEM-18 / EXC-ITEM-27 (Phase 2): an issue or an order that names no BOQ line is the "not remembered" failure the
+ * exceptions report detects after the fact; it is refused up front instead. A blank or whitespace-only id is missing.
+ */
+function requireBoqLineItemId(value: string | null | undefined): void {
+  if (typeof value !== "string" || !value.trim()) throw new ServiceError("boqLineItemId is required: say which BOQ line this is for", 400)
+}
+
 // R67 D-40. The on-hand cap is enforced HERE, not only in the form: the form's
 // cap is a courtesy to the storekeeper, this is the rule. Two people issuing
 // the last 50 bags from two phones would otherwise both pass a client check and
@@ -635,6 +643,7 @@ export async function createMaterialIssue(ctx: { orgId: string }, input: Materia
   if (input.quantity === undefined || input.quantity === null) throw new ServiceError("quantity is required", 400)
   const quantity = Number(input.quantity)
   if (!Number.isFinite(quantity) || quantity <= 0) throw new ServiceError("quantity must be greater than 0", 400)
+  requireBoqLineItemId(input.boqLineItemId)
 
   return withTenantContext({ orgId: ctx.orgId }, async (db) => {
     const material = await db.query.constructionMaterials.findFirst({
@@ -709,6 +718,7 @@ export async function createMaterialOrder(ctx: { orgId: string }, input: Materia
   if (input.quantity === undefined || input.quantity === null || !Number.isFinite(quantity) || quantity <= 0) {
     throw new ServiceError("quantity must be greater than 0", 400)
   }
+  requireBoqLineItemId(input.boqLineItemId)
 
   return withTenantContext({ orgId: ctx.orgId }, async (db) => {
     const material = await db.query.constructionMaterials.findFirst({

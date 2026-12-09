@@ -356,25 +356,26 @@ describe("record_material_issue", () => {
     expect(row("construction_material_issues", out.id).createdById).not.toBe(API_KEY);
   });
 
-  test("the BOQ line, the person it was issued to and the note are optional", async () => {
-    const out = resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 1, issuedDate: "2026-09-20" }));
-    expect(row("construction_material_issues", out.id)).toMatchObject({ boqLineItemId: null, issuedTo: null, note: null });
+  test("the person it was issued to and the note are optional; the BOQ line is required (EXC-ITEM-18 / EXC-ITEM-27)", async () => {
+    const out = resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 1, issuedDate: "2026-09-20", boqLineItemId: "line_a" }));
+    expect(row("construction_material_issues", out.id)).toMatchObject({ boqLineItemId: "line_a", issuedTo: null, note: null });
+    expect(failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 1, issuedDate: "2026-09-20" })).code).toBe("REQUEST_REJECTED");
   });
 
   test("the stock on hand is enforced on the real ledger: 100 received, so 101 is refused, and two issues add up", async () => {
     const before = snapshot(store);
-    expect(failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 101, issuedDate: "2026-09-20" })).code).toBe("REQUEST_REJECTED");
+    expect(failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 101, issuedDate: "2026-09-20", boqLineItemId: "line_a" })).code).toBe("REQUEST_REJECTED");
     expect(snapshot(store)).toBe(before);
-    resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 60, issuedDate: "2026-09-20" }));
-    const second = failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 41, issuedDate: "2026-09-21" }));
+    resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 60, issuedDate: "2026-09-20", boqLineItemId: "line_a" }));
+    const second = failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 41, issuedDate: "2026-09-21", boqLineItemId: "line_a" }));
     expect(second.code).toBe("REQUEST_REJECTED");
-    resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 40, issuedDate: "2026-09-21" }));
+    resultOf(await run("record_material_issue", { materialId: "mat_a", quantity: 40, issuedDate: "2026-09-21", boqLineItemId: "line_a" }));
     expect(rowsOf(store, "construction_material_issues")).toHaveLength(2);
   });
 
   test("a receipt that has been voided is not stock", async () => {
     resultOf(await run("void_material_receipt", { receiptId: "rec_a", reason: "Never arrived" }));
-    expect(failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 1, issuedDate: "2026-09-20" })).code).toBe("REQUEST_REJECTED");
+    expect(failureOf(await run("record_material_issue", { materialId: "mat_a", quantity: 1, issuedDate: "2026-09-20", boqLineItemId: "line_a" })).code).toBe("REQUEST_REJECTED");
     expect(rowsOf(store, "construction_material_issues")).toHaveLength(0);
   });
 
