@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BoqDraftLineRow, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
-import { emptyLine, titleError } from "@/lib/boq-draft-ui";
+import { BoqDraftLineRow, BoqLineItemLabel, BoqRevisionLineRow, BoqTitleField } from "./BoqParts";
+import { childPercentTotals, emptyLine, titleError } from "@/lib/boq-draft-ui";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
@@ -15,6 +15,29 @@ describe("BoqTitleField (R-04)", () => {
     const out = html(<BoqTitleField value="Civil" onChange={() => {}} error={titleError("Civil")} />);
     expect(out).not.toContain('aria-invalid="true"');
     expect(out).not.toContain("Title is required");
+  });
+});
+
+// ---- R-15: child-percentage total also renders for a sub-task that has children ----
+describe("child percentage total (R-15)", () => {
+  const items = [
+    { id: "root", itemCode: "A", description: "Root", parentLineItemId: null, breakdownPercentage: null },
+    { id: "mid", itemCode: "A1", description: "Mid", parentLineItemId: "root", breakdownPercentage: "100" },
+    { id: "leaf1", itemCode: "A1a", description: "Leaf1", parentLineItemId: "mid", breakdownPercentage: "40" },
+    { id: "leaf2", itemCode: "A1b", description: "Leaf2", parentLineItemId: "mid", breakdownPercentage: "35" },
+  ];
+  const totals = childPercentTotals(items);
+
+  test("a top-level parent shows its children total", () => {
+    expect(html(<BoqLineItemLabel item={items[0]} childTotals={totals} />)).toContain("children: 100%");
+  });
+  test("a sub-task with children of its own shows its children total", () => {
+    const out = html(<BoqLineItemLabel item={items[1]} childTotals={totals} />);
+    expect(out).toContain("children: 75%");
+    expect(out).toContain("100% of parent");
+  });
+  test("a leaf shows no children total", () => {
+    expect(html(<BoqLineItemLabel item={items[2]} childTotals={totals} />)).not.toContain("children:");
   });
 });
 

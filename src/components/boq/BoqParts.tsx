@@ -69,7 +69,7 @@ export function BoqLineItemLabel({ item, childTotals }: { item: LineItemView; ch
       {item.parentLineItemId && item.breakdownPercentage && (
         <span className="ml-2 text-[10px] text-ct-muted">{item.breakdownPercentage}% of parent</span>
       )}
-      {!item.parentLineItemId && childTotals.has(item.id) && (
+      {childTotals.has(item.id) && (
         <span className="ml-2 text-[10px] text-ct-muted">(children: {childTotals.get(item.id)}%)</span>
       )}
     </>
