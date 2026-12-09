@@ -31,7 +31,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProjectPicker, NoProjectsCard, type PickerProject } from "@/components/ProjectPicker";
 import { BoqDraftLineRow, BoqTitleField } from "@/components/boq/BoqParts";
-import { emptyLine, partitionDraftLines, titleError, type LineItemDraft } from "@/lib/boq-draft-ui";
+import { emptyLine, prepareLineItems, titleError, type LineItemDraft } from "@/lib/boq-draft-ui";
 
 type Boq = { id: string; version: number; title: string; status: string; parentBoqId: string | null; createdAt: string };
 
@@ -113,9 +113,9 @@ export default function ScopePage() {
 
   const createBoq = async () => {
     if (!projectId || !title.trim()) return;
-    const { valid: validLines } = partitionDraftLines(lines);
-    if (validLines.length === 0) {
-      toast.error("Add at least one complete line item");
+    const prepared = prepareLineItems(lines);
+    if (!prepared.ok) {
+      toast.error(prepared.message);
       return;
     }
     setCreating(true);
@@ -125,12 +125,7 @@ export default function ScopePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId, title,
-          lineItems: validLines.map((l) => ({
-            description: l.description, unit: l.unit, quantity: Number(l.quantity), rate: Number(l.rate),
-            itemCode: l.itemCode.trim() ? l.itemCode.trim() : undefined,
-            parentItemCode: l.parentItemCode.trim() ? l.parentItemCode.trim() : undefined,
-            breakdownPercentage: l.breakdownPercentage.trim() ? Number(l.breakdownPercentage) : undefined,
-          })),
+          lineItems: prepared.lineItems,
         }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed");

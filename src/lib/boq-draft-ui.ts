@@ -27,9 +27,44 @@ function isComplete(l: LineItemDraft): boolean {
   return Boolean(l.quantity && l.rate);
 }
 
-/** Splits draft rows into those sendable to the API and a count of rows dropped. */
+function isBlank(l: LineItemDraft): boolean {
+  return Object.values(l).every((v) => !v.trim());
+}
+
+/**
+ * Splits draft rows into those sendable to the API and a count of rows that
+ * have content but are incomplete (R-01: these used to be discarded silently).
+ * Wholly blank rows are ignored, not counted as dropped.
+ */
 export function partitionDraftLines(lines: LineItemDraft[]): { valid: LineItemDraft[]; droppedCount: number } {
-  return { valid: lines.filter(isComplete), droppedCount: 0 };
+  const valid = lines.filter(isComplete);
+  const droppedCount = lines.filter((l) => !isComplete(l) && !isBlank(l)).length;
+  return { valid, droppedCount };
+}
+
+export type PreparedLines =
+  | { ok: true; lineItems: Record<string, unknown>[] }
+  | { ok: false; message: string };
+
+/** Turns draft rows into the API payload, or a user-facing reason it cannot be sent. */
+export function prepareLineItems(lines: LineItemDraft[]): PreparedLines {
+  const { valid, droppedCount } = partitionDraftLines(lines);
+  if (droppedCount > 0) {
+    return {
+      ok: false,
+      message: `${droppedCount} line item${droppedCount === 1 ? " is" : "s are"} incomplete and would be dropped -- fill in description, unit, quantity and rate (or a parent item code), or remove ${droppedCount === 1 ? "it" : "them"}`,
+    };
+  }
+  if (valid.length === 0) return { ok: false, message: "Add at least one complete line item" };
+  return {
+    ok: true,
+    lineItems: valid.map((l) => ({
+      description: l.description, unit: l.unit, quantity: Number(l.quantity), rate: Number(l.rate),
+      itemCode: l.itemCode.trim() ? l.itemCode.trim() : undefined,
+      parentItemCode: l.parentItemCode.trim() ? l.parentItemCode.trim() : undefined,
+      breakdownPercentage: l.breakdownPercentage.trim() ? Number(l.breakdownPercentage) : undefined,
+    })),
+  };
 }
 
 /** Inline error for the BOQ title input, or null when the title is acceptable. */

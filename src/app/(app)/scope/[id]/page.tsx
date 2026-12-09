@@ -43,7 +43,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currencyLabel, useCurrencies } from "@/lib/currency-format";
 import { BoqComparisonView, BoqLineItemLabel, BoqRevisionLineRow, type ComparisonData } from "@/components/boq/BoqParts";
-import { childPercentTotals, emptyLine, parseRevisionErrorBody, partitionDraftLines, type LineItemDraft } from "@/lib/boq-draft-ui";
+import { childPercentTotals, emptyLine, parseRevisionErrorBody, prepareLineItems, type LineItemDraft } from "@/lib/boq-draft-ui";
 
 type LineItem = {
   id: string; itemCode: string | null; description: string; unit: string;
@@ -188,9 +188,9 @@ export default function ScopeDetailPage() {
   };
 
   const createRevision = async () => {
-    const { valid: validLines } = partitionDraftLines(revisionLines);
-    if (validLines.length === 0) {
-      toast.error("Add at least one complete line item");
+    const prepared = prepareLineItems(revisionLines);
+    if (!prepared.ok) {
+      toast.error(prepared.message);
       return;
     }
     setRevisionSubmitting(true);
@@ -200,12 +200,7 @@ export default function ScopeDetailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: revisionTitle || undefined,
-          lineItems: validLines.map((l) => ({
-            description: l.description, unit: l.unit, quantity: Number(l.quantity), rate: Number(l.rate),
-            itemCode: l.itemCode.trim() ? l.itemCode.trim() : undefined,
-            parentItemCode: l.parentItemCode.trim() ? l.parentItemCode.trim() : undefined,
-            breakdownPercentage: l.breakdownPercentage.trim() ? Number(l.breakdownPercentage) : undefined,
-          })),
+          lineItems: prepared.lineItems,
         }),
       });
       if (!res.ok) throw new Error(parseRevisionErrorBody(await res.json().catch(() => null)).message);
