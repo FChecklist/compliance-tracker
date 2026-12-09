@@ -64,6 +64,7 @@ export default function ScopePage() {
   const [title, setTitle] = useState("");
   const [lines, setLines] = useState<LineItemDraft[]>([emptyLine()]);
   const [creating, setCreating] = useState(false);
+  const [titleTried, setTitleTried] = useState(false);
 
   useEffect(() => {
     fetch("/api/projects")
@@ -112,7 +113,9 @@ export default function ScopePage() {
   };
 
   const createBoq = async () => {
-    if (!projectId || !title.trim()) return;
+    if (!projectId) return;
+    setTitleTried(true);
+    if (titleError(title)) return;
     const prepared = prepareLineItems(lines, { allowEmpty: true });
     if (!prepared.ok) {
       toast.error(prepared.message);
@@ -131,7 +134,7 @@ export default function ScopePage() {
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed");
       toast.success("BOQ created");
       setOpen(false);
-      setTitle(""); setLines([emptyLine()]);
+      setTitle(""); setTitleTried(false); setLines([emptyLine()]);
       load();
     } catch (err) {
       toast.error(friendlyErrorMessage(err, "Failed to create BOQ"));
@@ -158,7 +161,7 @@ export default function ScopePage() {
             <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto pr-1">
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-ct-muted uppercase">Title</Label>
-                <BoqTitleField value={title} onChange={setTitle} error={titleError(title)} />
+                <BoqTitleField value={title} onChange={setTitle} error={titleTried ? titleError(title) : null} />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-ct-muted uppercase">Line Items</Label>
@@ -171,7 +174,7 @@ export default function ScopePage() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={createBoq} disabled={creating || !title.trim()} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
+              <Button onClick={createBoq} disabled={creating} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
                 {creating ? <Loader2 className="size-4 mr-2 animate-spin" /> : null}
                 Create BOQ
               </Button>

@@ -68,8 +68,8 @@ export function prepareLineItems(lines: LineItemDraft[], opts: { allowEmpty?: bo
 }
 
 /** Inline error for the BOQ title input, or null when the title is acceptable. */
-export function titleError(_title: string): string | null {
-  return null;
+export function titleError(title: string): string | null {
+  return title.trim() ? null : "Title is required";
 }
 
 /** Sum of children's breakdown percentages, keyed by parent line-item id. */

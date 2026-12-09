@@ -13,8 +13,13 @@ type RowProps = {
   removeDisabled: boolean;
 };
 
-export function BoqTitleField({ value, onChange }: { value: string; onChange: (v: string) => void; error?: string | null }) {
-  return <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Civil Works - Phase 1" />;
+export function BoqTitleField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string | null }) {
+  return (
+    <>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Civil Works - Phase 1" aria-invalid={error ? true : undefined} />
+      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+    </>
+  );
 }
 
 /** Create-form row: all seven fields. */
