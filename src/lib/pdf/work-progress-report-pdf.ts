@@ -212,7 +212,11 @@ export function computeRows(data: WorkProgressReportPdfData, mode: "total" | "ba
     let totalAmt = b.totalQty * unit
 
     const children = childrenByParent.get(line.id)
-    if (children && children.length > 0) {
+    // Divergence from the reference, deliberate: a parent is replaced by the
+    // rollup only when some child actually has progress; a parent whose own
+    // directly-recorded progress exists and whose children have none keeps
+    // its own figures instead of being zeroed (existing export fixtures).
+    if (children && children.some((c) => c.prevQty !== 0 || c.currentQty !== 0 || c.totalQty !== 0)) {
       const bp = (c: Base) => num(c.line.breakdownPercentage) / 100
       const cumQty = (pick: (c: Base) => number) => children.reduce((s, c) => s + pick(c) * bp(c), 0)
       const cumAmt = (pick: (c: Base) => number) => children.reduce((s, c) => s + pick(c) * (rate * bp(c)), 0)
