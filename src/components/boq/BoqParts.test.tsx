@@ -49,6 +49,11 @@ describe("BoqComparisonView (R-21, R-24)", () => {
     const out = html(<BoqComparisonView comparison={comparison({ totalVariation: -750 })} currencies={[]} />);
     expect(out).toContain("-750");
   });
+  test("R-24: renders breakdownPercentageChange on a changed line", () => {
+    const out = html(<BoqComparisonView comparison={comparison()} currencies={[]} />);
+    expect(out).toContain("Breakdown");
+    expect(out).toContain("+15");
+  });
 });
 
 // ---- R-15: child-percentage total also renders for a sub-task that has children ----

@@ -82,7 +82,7 @@ export function BoqLineItemLabel({ item, childTotals }: { item: LineItemView; ch
 export type ComparisonRow = { id: string; description: string; quantity: string; unit: string; rate: string };
 export type ComparisonData = {
   added: ComparisonRow[]; removed: ComparisonRow[];
-  changed: { key: string; previous: ComparisonRow; current: ComparisonRow; quantityChange: number; rateChange: number; netVariation: number }[];
+  changed: { key: string; previous: ComparisonRow; current: ComparisonRow; quantityChange: number; rateChange: number; breakdownPercentageChange: number; netVariation: number }[];
   warnings: string[];
   totalVariation: number;
 };
@@ -124,7 +124,7 @@ export function BoqComparisonView({ comparison, currencies }: { comparison: Comp
               <div key={c.key} className="text-sm">
                 <p className="text-ct-navy font-medium">{c.current.description}</p>
                 <p className="text-xs text-ct-muted">
-                  Qty {c.previous.quantity} &rarr; {c.current.quantity} ({c.quantityChange >= 0 ? "+" : ""}{c.quantityChange}), Rate {c.previous.rate} &rarr; {c.current.rate}, Net {c.netVariation >= 0 ? "+" : ""}{cur}{c.netVariation.toLocaleString()}
+                  Qty {c.previous.quantity} &rarr; {c.current.quantity} ({c.quantityChange >= 0 ? "+" : ""}{c.quantityChange}), Rate {c.previous.rate} &rarr; {c.current.rate}, Breakdown {c.breakdownPercentageChange >= 0 ? "+" : ""}{c.breakdownPercentageChange}%, Net {c.netVariation >= 0 ? "+" : ""}{cur}{c.netVariation.toLocaleString()}
                 </p>
               </div>
             ))}
