@@ -207,7 +207,13 @@ export async function findOldDrawingProgress(db: TenantDb, orgId: string, projec
 // ─────────────────────────────────────────────────────────────────────────
 export const STUCK_APPROVAL_DAYS = 7
 
-export async function findStuckApprovals(db: TenantDb, orgId: string, projectId: string): Promise<ExceptionRecord[]> {
+/**
+ * EXC-ITEM-05 (Phase 2): the alert hook. Called with the stuck records and their scope when, and only when, some exist, so the
+ * caller can raise a notification. A hook that throws never loses the records or breaks the report.
+ */
+export type StuckApprovalsAlert = (records: ExceptionRecord[], scope: { orgId: string; projectId: string }) => void | Promise<void>
+
+export async function findStuckApprovals(db: TenantDb, orgId: string, projectId: string, onStuck?: StuckApprovalsAlert): Promise<ExceptionRecord[]> {
   const cutoff = new Date(Date.now() - STUCK_APPROVAL_DAYS * 24 * 60 * 60 * 1000)
   const rows = await db.query.constructionChangeOrders.findMany({
     where: and(
@@ -216,7 +222,15 @@ export async function findStuckApprovals(db: TenantDb, orgId: string, projectId:
     ),
     columns: { id: true, number: true, createdAt: true },
   })
-  return rows.map((r) => ({ id: r.id, detail: `CO-${r.number} has been pending_approval since ${r.createdAt.toISOString().slice(0, 10)}, over ${STUCK_APPROVAL_DAYS} days with no decision`, recordType: "change_order" as const }))
+  const records = rows.map((r) => ({ id: r.id, detail: `CO-${r.number} has been pending_approval since ${r.createdAt.toISOString().slice(0, 10)}, over ${STUCK_APPROVAL_DAYS} days with no decision`, recordType: "change_order" as const }))
+  if (onStuck && records.length > 0) {
+    try {
+      await onStuck(records, { orgId, projectId })
+    } catch (error) {
+      console.error("stuck-approvals alert hook failed:", error)
+    }
+  }
+  return records
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -832,7 +846,7 @@ export async function getProjectExceptions(ctx: ExceptionsContext, projectId: st
  * exceptions-service.base.sql) -- the gap U22_REQUIREMENT_CHECKS.md finding 1
  * recorded for the fake-db tests.
  */
-export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsContext, projectId: string): Promise<ExceptionCheck[]> {
+export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsContext, projectId: string, hooks?: { onStuckApprovals?: StuckApprovalsAlert }): Promise<ExceptionCheck[]> {
   const project = await db.query.projects.findFirst({ where: and(eq(projects.id, projectId), eq(projects.orgId, ctx.orgId)) })
   if (!project) throw new ServiceError("Project not found", 404)
 
@@ -846,7 +860,7 @@ export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsCo
   push(2, "Extra work done, never billed", "An approved change order (cost impact != 0) linked to a BOQ revision with zero interim bills ever raised against it", await findApprovedChangeOrdersNeverBilled(db, ctx.orgId, projectId))
   push(3, "Site builds from the drawing but not confirmed", "Work-progress entry names a drawing with no confirmation recorded", await findUnconfirmedDrawingProgress(db, ctx.orgId, projectId))
   push(4, "Site builds from the old drawing", "Work-progress entry's named drawing is not the latest version", await findOldDrawingProgress(db, ctx.orgId, projectId))
-  push(5, "Approvals stuck", `Change order pending_approval for over ${STUCK_APPROVAL_DAYS} days with no decision`, await findStuckApprovals(db, ctx.orgId, projectId))
+  push(5, "Approvals stuck", `Change order pending_approval for over ${STUCK_APPROVAL_DAYS} days with no decision`, await findStuckApprovals(db, ctx.orgId, projectId, hooks?.onStuckApprovals))
   push(6, "Wrong approval given", "Change order approved by the same person who requested it", await findSelfApprovedChangeOrders(db, ctx.orgId, projectId))
   push(7, "Work without approval happened", "Work-progress entry recorded against a BOQ line whose BOQ was never approved, or dated before that BOQ's approval date", await findWorkWithoutApprovedBoq(db, ctx.orgId, projectId))
   push(9, "Work happened not billed", "BOQ line with logged progress but zero interim-bill line items ever raised", await findProgressNeverBilled(db, ctx.orgId, projectId))
