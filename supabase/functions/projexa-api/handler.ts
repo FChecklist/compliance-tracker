@@ -459,6 +459,11 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     }
     // batch 6: the handler's own body checks, in its order
     if (spec.body_object_error !== undefined && (!body || typeof body !== "object")) return json(req, deps, 400, { error: spec.body_object_error })
+    // body_text_required (projexa 05f639e): a named field must be text and not blank, as the Next route checks it before the upstream call.
+    if (spec.body_text_required !== undefined) {
+      const value = body && typeof body === "object" ? (body as Record<string, unknown>)[spec.body_text_required.field] : undefined
+      if (typeof value !== "string" || value.trim() === "") return json(req, deps, 400, { error: spec.body_text_required.error })
+    }
     for (const rule of spec.body_reject_if ?? []) {
       // `body?.a === x && body?.b === y` (optional chaining: a null body is never refused here)
       if (Object.entries(rule.match).every(([k, v]) => (body === null || body === undefined ? undefined : (body as Record<string, unknown>)[k]) === v)) return json(req, deps, 400, { error: rule.error })
