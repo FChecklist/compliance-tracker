@@ -36,7 +36,7 @@ export function markProblemsHtml(html: string): string[] {
   else {
     if (!/\saria-hidden="true"/.test(el[2])) out.push('the mark element is not aria-hidden="true"')
     if (!/\slang="hi"/.test(el[2])) out.push('the mark element has no lang="hi"')
-    if (!/\sclass="mark139"/.test(el[2])) out.push('the mark element is not class "mark139"')
+    if (!/\sclass="mark139(?:\s+notranslate)?"/.test(el[2])) out.push('the mark element is not class "mark139"')
     if (/\shref=|\stitle=/i.test(el[2])) out.push("the mark has a link or a tooltip")
   }
   if (/<a\b[^>]*>\s*(?:<[^>]+>\s*)*१३९/i.test(html)) out.push("the mark is inside a link")
@@ -83,10 +83,18 @@ const DIST = existsSync(join(root, "dist")) ? walk("dist").filter((f) => f.endsW
 describe("0.2.4 (a): the Devanagari mark on every page", () => {
   test("the constant is the Devanagari number, aria-hidden, lang hi, class mark139, with no Latin digits", () => {
     expect(MARK_139_TEXT).toBe(DEVANAGARI_139)
-    expect(MARK_139).toContain('class="mark139" lang="hi" aria-hidden="true"')
+    expect(MARK_139).toContain('class="mark139 notranslate" lang="hi" translate="no" aria-hidden="true"')
     expect(MARK_139).toContain(`>${DEVANAGARI_139}</div>`)
     expect(MARK_139).not.toMatch(/>\s*139\s*</)
     expect(markProblemsHtml(`<body>${MARK_139}</body>`)).toEqual([])
+  })
+
+  // Plain English: the owner's GATES rule 7 says the 139 mark must tell translation tools to leave it alone.
+  // This test fails if someone drops the "do not translate" attributes from the mark on the page.
+  test("the page mark has translate=\"no\" and the notranslate class (GATES rule 7)", () => {
+    expect(MARK_139).toMatch(/<div class="mark139 notranslate" lang="hi" translate="no" aria-hidden="true"/)
+    expect(MARK_139).toMatch(/\stranslate="no"/)
+    expect(MARK_139).toMatch(/\sclass="[^"]*\bnotranslate\b[^"]*"/)
   })
 
   test("every registered page, every other served .html and the built pages carry it exactly once, in an aria-hidden element, first in <body>", () => {
