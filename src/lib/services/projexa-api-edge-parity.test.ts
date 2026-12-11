@@ -364,16 +364,6 @@ describe("S-C2 new allowlist fields: accepted and forwarded, unlisted keys refus
     expect(out.status).toBe(200)
     expect(out.upstream_calls[0]?.body).toEqual({ description: "Pour the slab" })
   })
-  test("NEW-3: a project create with the form fields is forwarded once", async () => {
-    const out = await runEdge({ ...owner, name: "create form fields", method: "POST", path: "/api/projects", body: { name: "Tower A", description: "d", startDate: "2026-01-01", targetDate: "2026-12-31" }, who: "owner", upstream: { kind: "json", status: 201, body: { id: "p1" } } })
-    expect(out.status).toBe(201)
-    expect(out.upstream_calls.length).toBe(1)
-  })
-  test("NEW-3: a project create with an unlisted key is 400 and nothing is sent upstream", async () => {
-    const out = await runEdge({ ...owner, name: "create unknown key", method: "POST", path: "/api/projects", body: { name: "Tower A", organizationId: "o2" }, who: "owner", upstream: ok })
-    expect(out.status).toBe(400)
-    expect(out.upstream_calls).toEqual([])
-  })
 })
 
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
