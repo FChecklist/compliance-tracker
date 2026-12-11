@@ -42,6 +42,8 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currencyLabel, useCurrencies } from "@/lib/currency-format";
+import { BoqComparisonView, BoqConflictList, BoqLineItemLabel, BoqRevisionLineRow, type ComparisonData } from "@/components/boq/BoqParts";
+import { childPercentTotals, emptyLine, parseRevisionErrorBody, prepareLineItems, type LineItemDraft, type RevisionConflict } from "@/lib/boq-draft-ui";
 
 type LineItem = {
   id: string; itemCode: string | null; description: string; unit: string;
@@ -51,15 +53,6 @@ type LineItem = {
 type Boq = {
   id: string; projectId: string; version: number; title: string; status: string;
   parentBoqId: string | null; createdAt: string; lineItems: LineItem[];
-};
-type LineItemDraft = {
-  description: string; unit: string; quantity: string; rate: string;
-  itemCode: string; parentItemCode: string; breakdownPercentage: string;
-};
-type Comparison = {
-  added: LineItem[]; removed: LineItem[];
-  changed: { key: string; previous: LineItem; current: LineItem; quantityChange: number; rateChange: number; netVariation: number }[];
-  warnings: string[];
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -116,13 +109,14 @@ export default function ScopeDetailPage() {
   const [actionLoading, setActionLoading] = useState<"submit" | "approve" | null>(null);
 
   const [compareOpen, setCompareOpen] = useState(false);
-  const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [comparison, setComparison] = useState<ComparisonData | null>(null);
   const [comparing, setComparing] = useState(false);
 
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [revisionTitle, setRevisionTitle] = useState("");
   const [revisionLines, setRevisionLines] = useState<LineItemDraft[]>([]);
   const [revisionSubmitting, setRevisionSubmitting] = useState(false);
+  const [revisionError, setRevisionError] = useState<{ message: string; conflicts: RevisionConflict[] } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -195,15 +189,12 @@ export default function ScopeDetailPage() {
   };
 
   const createRevision = async () => {
-    const validLines = revisionLines.filter((l) => {
-      if (!l.description.trim() || !l.unit.trim()) return false;
-      if (l.parentItemCode.trim()) return true;
-      return Boolean(l.quantity && l.rate);
-    });
-    if (validLines.length === 0) {
-      toast.error("Add at least one complete line item");
+    const prepared = prepareLineItems(revisionLines);
+    if (!prepared.ok) {
+      toast.error(prepared.message);
       return;
     }
+    setRevisionError(null);
     setRevisionSubmitting(true);
     try {
       const res = await fetch(`/api/construction/boq/${boqId}/revisions`, {
@@ -211,15 +202,14 @@ export default function ScopeDetailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: revisionTitle || undefined,
-          lineItems: validLines.map((l) => ({
-            description: l.description, unit: l.unit, quantity: Number(l.quantity), rate: Number(l.rate),
-            itemCode: l.itemCode.trim() ? l.itemCode.trim() : undefined,
-            parentItemCode: l.parentItemCode.trim() ? l.parentItemCode.trim() : undefined,
-            breakdownPercentage: l.breakdownPercentage.trim() ? Number(l.breakdownPercentage) : undefined,
-          })),
+          lineItems: prepared.lineItems,
         }),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed");
+      if (!res.ok) {
+        const parsed = parseRevisionErrorBody(await res.json().catch(() => null));
+        setRevisionError(parsed);
+        throw new Error(parsed.message);
+      }
       const newBoq: Boq = await res.json();
       toast.success(`Revision v${newBoq.version} created`);
       setRevisionOpen(false);
@@ -242,15 +232,7 @@ export default function ScopeDetailPage() {
   // confirmed gap. Grouped once here rather than per-row to avoid an O(n^2)
   // scan; deliberately NOT clamped/validated against 100 (F015: weights are
   // NOT forced to sum to 100, so this is a live readout, not a gate).
-  const childPercentTotalByParentId = new Map<string, number>();
-  for (const item of boq.lineItems) {
-    if (item.parentLineItemId && item.breakdownPercentage) {
-      childPercentTotalByParentId.set(
-        item.parentLineItemId,
-        (childPercentTotalByParentId.get(item.parentLineItemId) ?? 0) + Number(item.breakdownPercentage)
-      );
-    }
-  }
+  const childPercentTotalByParentId = childPercentTotals(boq.lineItems);
 
   return (
     <div className="space-y-4">
@@ -307,16 +289,7 @@ export default function ScopeDetailPage() {
                 {boq.lineItems.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className={`font-medium text-ct-navy ${item.parentLineItemId ? "pl-8" : ""}`}>
-                      {item.description}
-                      {item.itemCode && <span className="ml-2 font-mono text-[10px] text-ct-muted">{item.itemCode}</span>}
-                      {item.parentLineItemId && item.breakdownPercentage && (
-                        <span className="ml-2 text-[10px] text-ct-muted">{item.breakdownPercentage}% of parent</span>
-                      )}
-                      {!item.parentLineItemId && childPercentTotalByParentId.has(item.id) && (
-                        <span className="ml-2 text-[10px] text-ct-muted">
-                          (children: {childPercentTotalByParentId.get(item.id)}%)
-                        </span>
-                      )}
+                      <BoqLineItemLabel item={item} childTotals={childPercentTotalByParentId} />
                     </TableCell>
                     <TableCell className="text-ct-muted">{item.unit}</TableCell>
                     <TableCell className="text-right">{item.quantity}</TableCell>
@@ -346,47 +319,7 @@ export default function ScopeDetailPage() {
           {comparing ? (
             <div className="grid h-24 place-items-center"><Loader2 className="size-5 animate-spin text-ct-muted" /></div>
           ) : comparison ? (
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
-              {comparison.warnings.length > 0 && (
-                <div className="rounded-lg border border-ct-saffron/40 bg-ct-saffron/10 p-3 space-y-1">
-                  {comparison.warnings.map((w, i) => <p key={i} className="text-xs text-ct-saffron-text">{w}</p>)}
-                </div>
-              )}
-              {comparison.added.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold text-ct-muted uppercase mb-1.5">Added ({comparison.added.length})</p>
-                  <div className="space-y-1">
-                    {comparison.added.map((i) => <p key={i.id} className="text-sm text-ct-navy">{i.description} -- {i.quantity} {i.unit} @ {currencyLabel(undefined, currencies)}{Number(i.rate).toLocaleString()}</p>)}
-                  </div>
-                </div>
-              )}
-              {comparison.removed.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold text-ct-muted uppercase mb-1.5">Removed ({comparison.removed.length})</p>
-                  <div className="space-y-1">
-                    {comparison.removed.map((i) => <p key={i.id} className="text-sm text-ct-muted line-through">{i.description}</p>)}
-                  </div>
-                </div>
-              )}
-              {comparison.changed.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold text-ct-muted uppercase mb-1.5">Changed ({comparison.changed.length})</p>
-                  <div className="space-y-2">
-                    {comparison.changed.map((c) => (
-                      <div key={c.key} className="text-sm">
-                        <p className="text-ct-navy font-medium">{c.current.description}</p>
-                        <p className="text-xs text-ct-muted">
-                          Qty {c.previous.quantity} &rarr; {c.current.quantity} ({c.quantityChange >= 0 ? "+" : ""}{c.quantityChange}), Rate {c.previous.rate} &rarr; {c.current.rate}, Net {c.netVariation >= 0 ? "+" : ""}{currencyLabel(undefined, currencies)}{c.netVariation.toLocaleString()}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {comparison.added.length === 0 && comparison.removed.length === 0 && comparison.changed.length === 0 && (
-                <p className="text-sm text-ct-muted">No differences from the previous revision.</p>
-              )}
-            </div>
+            <BoqComparisonView comparison={comparison} currencies={currencies} />
           ) : null}
         </DialogContent>
       </Dialog>
@@ -402,21 +335,14 @@ export default function ScopeDetailPage() {
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-ct-muted uppercase">Line Items</Label>
               {revisionLines.map((line, i) => (
-                <div key={i} className="grid grid-cols-[1fr_80px_90px_100px_28px] gap-2">
-                  <Input placeholder="Description" value={line.description} onChange={(e) => updateRevisionLine(i, "description", e.target.value)} />
-                  <Input placeholder="Unit" value={line.unit} onChange={(e) => updateRevisionLine(i, "unit", e.target.value)} />
-                  <Input placeholder="Qty" type="number" value={line.quantity} onChange={(e) => updateRevisionLine(i, "quantity", e.target.value)} />
-                  <Input placeholder="Rate" type="number" value={line.rate} onChange={(e) => updateRevisionLine(i, "rate", e.target.value)} />
-                  <Button variant="ghost" size="icon" aria-label="Remove line" onClick={() => setRevisionLines((prev) => prev.filter((_, idx) => idx !== i))} disabled={revisionLines.length === 1}>
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
+                <BoqRevisionLineRow key={i} line={line} onChange={(field, value) => updateRevisionLine(i, field, value)} onRemove={() => setRevisionLines((prev) => prev.filter((_, idx) => idx !== i))} removeDisabled={revisionLines.length === 1} />
               ))}
-              <Button variant="outline" size="sm" onClick={() => setRevisionLines((prev) => [...prev, { description: "", unit: "", quantity: "", rate: "", itemCode: "", parentItemCode: "", breakdownPercentage: "" }])}>
+              <Button variant="outline" size="sm" onClick={() => setRevisionLines((prev) => [...prev, emptyLine()])}>
                 <Plus className="size-3.5 mr-1" /> Add Line
               </Button>
             </div>
           </div>
+          {revisionError && revisionError.conflicts.length > 0 && <BoqConflictList message={revisionError.message} conflicts={revisionError.conflicts} />}
           <DialogFooter>
             <Button onClick={createRevision} disabled={revisionSubmitting} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
               {revisionSubmitting ? <Loader2 className="size-4 mr-2 animate-spin" /> : null}

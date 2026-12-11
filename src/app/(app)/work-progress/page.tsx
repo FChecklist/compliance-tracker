@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProjectPicker, NoProjectsCard, type PickerProject } from "@/components/ProjectPicker";
+import { buildDailyRows, dailyReportUrl, type DailyEntry } from "@/lib/work-progress-daily";
 
 type Entry = {
   id: string; activityId: string; entryDate: string; quantityDone: string;
@@ -165,7 +166,29 @@ export default function WorkProgressPage() {
     }
   }, [projectId]);
 
+  // R-48: daily view -- the day's entries from /api/construction/progress/daily.
+  const [dailyDate, setDailyDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [dailyEntries, setDailyEntries] = useState<DailyEntry[]>([]);
+  const [dailyLoading, setDailyLoading] = useState(false);
+
+  const loadDaily = useCallback(async () => {
+    if (!projectId || !dailyDate) return;
+    setDailyLoading(true);
+    try {
+      const res = await fetch(dailyReportUrl(projectId, dailyDate));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed");
+      setDailyEntries(data.entries ?? []);
+    } catch {
+      setDailyEntries([]);
+      toast.error("Failed to load the daily view");
+    } finally {
+      setDailyLoading(false);
+    }
+  }, [projectId, dailyDate]);
+
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadDaily(); }, [loadDaily]);
   useEffect(() => { loadActivities(); }, [loadActivities]);
   useEffect(() => { setSummary(null); setSummaryError(null); }, [projectId]);
 
@@ -436,6 +459,38 @@ export default function WorkProgressPage() {
               </CardContent>
             </Card>
           )}
+
+          <Card className="rounded-xl shadow-card bg-white">
+            <CardHeader>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <CardTitle className="text-base text-ct-navy">Daily view</CardTitle>
+                <Input type="date" className="w-44" value={dailyDate} onChange={(e) => setDailyDate(e.target.value)} aria-label="Daily view date" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              {dailyLoading ? (
+                <p className="text-sm text-ct-muted">Loading...</p>
+              ) : dailyEntries.length === 0 ? (
+                <p className="text-sm text-ct-muted">No progress logged on this day.</p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow><TableHead>Activity</TableHead><TableHead>Qty Done</TableHead><TableHead>% Complete</TableHead><TableHead>Remarks</TableHead></TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {buildDailyRows(dailyEntries, activities).map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="text-ct-navy">{r.activity}</TableCell>
+                        <TableCell>{r.quantity}</TableCell>
+                        <TableCell>{r.percent}</TableCell>
+                        <TableCell className="max-w-xs truncate text-ct-muted">{r.remarks || "--"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
 
           {loading ? (
             <p className="text-sm text-ct-muted">Loading...</p>

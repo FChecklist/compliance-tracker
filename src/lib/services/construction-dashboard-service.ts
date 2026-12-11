@@ -905,10 +905,10 @@ export async function getProjectDashboardsWithDb(db: TenantDb, ctx: { orgId: str
         GROUP BY e.boq_line_item_id
       ),
       ev_pct AS (
-        SELECT DISTINCT ON (e.boq_line_item_id) e.boq_line_item_id AS boq_line_item_id, e.percent_complete, e.entry_date::text AS entry_date
+        SELECT DISTINCT ON (e.boq_line_item_id) e.boq_line_item_id AS boq_line_item_id, e.percent_complete, e.entry_date::text AS entry_date, e.entry_basis AS entry_basis
         FROM compliance.construction_work_progress_entries e
         JOIN ev_src l ON l.id = e.boq_line_item_id
-        ORDER BY e.boq_line_item_id, e.entry_date DESC
+        ORDER BY e.boq_line_item_id, (e.entry_basis = 'SNAPSHOT') DESC, e.entry_date DESC
       ),
       ev_prog AS (
         SELECT s.project_id,
@@ -918,7 +918,8 @@ export async function getProjectDashboardsWithDb(db: TenantDb, ctx: { orgId: str
                  'itemCode', s.item_code,
                  'qty', coalesce(q.total_qty, 0),
                  'percent', pc.percent_complete,
-                 'percentDate', pc.entry_date
+                 'percentDate', pc.entry_date,
+                 'percentBasis', pc.entry_basis
                )) AS items
         FROM ev_src s
         LEFT JOIN ev_qty q ON q.boq_line_item_id = s.id
