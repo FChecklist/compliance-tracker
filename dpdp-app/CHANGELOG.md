@@ -2,6 +2,21 @@
 
 Newest first. One entry per release: version, release date, then what / why / where / how / logic / input / output / tests.
 
+## 0.2.4 - 2026-12-11 (PATCH) - The 139 mark moves to the top of sign-in e-mail
+
+`released` is the date of this release record. This entry does not say that it has been deployed.
+
+Sign-in (auth) e-mail now carries the १३९ mark at the top of the mail, the same place as on every web page.
+
+**Why.** S-B2 mail findings (11 Dec 2026): the owner's rule puts the mark at the top, and the sign-in hook had it at the bottom.
+
+**What.**
+- **Sign-in mail.** `supabase/functions/dpdp-auth-send-email/handler.ts` sends the mail through `withMark139HtmlAtTop` (new in `supabase/functions/_shared/mark139.ts`): the mark is the first child of `<body>`, once only, with the same markup as before.
+- **Other mail** (invoices, partner mail, inbound replies) still uses the bottom mark until the owner decides on it. Not changed in this release.
+- **Version** 0.2.4 in `package.json`, `public/version.json`, `SITE_VERSION`, every footer and the health route.
+
+**Tests.** `supabase/functions/dpdp-auth-send-email/handler.test.ts` (mark once, first in `<body>`, no stacking on retry, empty body stays empty, codepoints U+0967 U+0969 U+096F). Version pins in `src/lib/release-0-2-2.test.ts` moved to 0.2.4.
+
 ## 0.2.3 - 2026-12-03 (PATCH) - The Devanagari mark, the rupee sign in e-mails, kinder words for removing data
 
 `released` is the date of this release record. This entry does not say that it has been deployed.
