@@ -469,7 +469,7 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
         if (!allowed.includes(key)) return json(req, deps, 400, { error: `Unsupported field: ${key}` });
       }
     }
-    // body_text_required (projexa 05f639e): a named field must be text and not blank, as the Next route checks it before the upstream call.
+    // body_text_required (projexa PR 509 (project create name check)): a named field must be text and not blank, as the Next route checks it before the upstream call.
     if (spec.body_text_required !== undefined) {
       const value = body && typeof body === "object" ? (body as Record<string, unknown>)[spec.body_text_required.field] : undefined
       if (typeof value !== "string" || value.trim() === "") return json(req, deps, 400, { error: spec.body_text_required.error })
