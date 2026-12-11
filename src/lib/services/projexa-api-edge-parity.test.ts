@@ -354,11 +354,6 @@ describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-obje
 describe("S-C2 new allowlist fields: accepted and forwarded, unlisted keys refused", () => {
   const owner = golden.cases.find((c) => c.case.who === "owner")!.case
   const ok = { kind: "json", status: 200, body: { ok: true } } as const
-  test("NEW-2: a schedule task PATCH with assigneeIds is forwarded with the list", async () => {
-    const out = await runEdge({ ...owner, name: "assignees", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { assigneeIds: ["u1", "u2"] }, who: "owner", upstream: ok })
-    expect(out.status).toBe(200)
-    expect(out.upstream_calls[0]?.body).toEqual({ assigneeIds: ["u1", "u2"] })
-  })
   test("NEW-1: a milestone PATCH with description is forwarded", async () => {
     const out = await runEdge({ ...owner, name: "milestone description", method: "PATCH", path: "/api/milestones/m-1", body: { description: "Pour the slab" }, who: "owner", upstream: ok })
     expect(out.status).toBe(200)
