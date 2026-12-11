@@ -471,7 +471,9 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     }
     // S-C2 (owner option B): a role needed only when a listed body field is sent (the schedule % needs PM or above). Same 403 as the other role gates.
     if (spec.body_fields_roles !== undefined && body && typeof body === "object") {
-      const sent = spec.body_fields_roles.fields.some((f) => Object.prototype.hasOwnProperty.call(body, f));
+      // zero_ok: a 0 for those fields is not a change that needs the role (a field user may create a task at 0%).
+      const zeroOk = spec.body_fields_roles.zero_ok === true;
+      const sent = spec.body_fields_roles.fields.some((f) => Object.prototype.hasOwnProperty.call(body, f) && !(zeroOk && (body as Record<string, unknown>)[f] === 0));
       const allowedRoles = ROLE_GROUPS[spec.body_fields_roles.roles] ?? [];
       if (sent && (!role || !allowedRoles.includes(role))) return json(req, deps, 403, { error: "Forbidden: your role does not permit this action" })
     }

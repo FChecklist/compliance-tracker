@@ -382,6 +382,27 @@ describe("S-C2 option B: the schedule task % needs PM or above at the edge", () 
   })
 })
 
+// S-C2 (owner, 11 Dec 2026): creating a task at a % other than 0 needs PM or above; a field user may create at 0%.
+describe("S-C2 owner: a task created at a % needs PM; 0% is open to a field user", () => {
+  const owner = golden.cases.find((c) => c.case.who === "owner")!.case
+  const created = { kind: "json", status: 201, body: { id: "t1" } } as const
+  test("a site engineer creating at 40% is 403 and nothing is sent upstream", async () => {
+    const out = await runEdge({ ...owner, name: "se create 40", method: "POST", path: "/api/schedule/tasks", body: { projectId: "p-1", title: "T", startDate: "2026-10-06", completionPercentage: 40 }, who: "site_engineer", upstream: created })
+    expect(out.status).toBe(403)
+    expect(out.upstream_calls).toEqual([])
+  })
+  test("a site engineer creating at 0% is forwarded", async () => {
+    const out = await runEdge({ ...owner, name: "se create 0", method: "POST", path: "/api/schedule/tasks", body: { projectId: "p-1", title: "T", startDate: "2026-10-06", completionPercentage: 0 }, who: "site_engineer", upstream: created })
+    expect(out.status).toBe(201)
+    expect(out.upstream_calls.length).toBe(1)
+  })
+  test("a pm creating at 40% is forwarded", async () => {
+    const out = await runEdge({ ...owner, name: "pm create 40", method: "POST", path: "/api/schedule/tasks", body: { projectId: "p-1", title: "T", startDate: "2026-10-06", completionPercentage: 40 }, who: "pm", upstream: created })
+    expect(out.status).toBe(201)
+    expect(out.upstream_calls.length).toBe(1)
+  })
+})
+
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
   test("preflight: 204, origin echoed, Authorization + Content-Type allowed, PATCH/DELETE allowed, cached 2 h; another origin gets no allow-origin", async () => {
     const deps = { session: async () => ({ ok: false, reason: "invalid" }), issuer: ISSUER, membership: async () => ({ ok: false }), orgKey: async () => null, upstreamBase: "x" } as unknown as ApiDeps
