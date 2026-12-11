@@ -335,6 +335,11 @@ describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-obje
         expect(out.upstream_calls).toEqual([])
       })
     }
+    test(`${path}: an object with only listed fields is sent upstream (the allowlist does not block valid writes)`, async () => {
+      const out = await runEdge({ ...owner, name: `PATCH ${path} listed field`, method: "PATCH", path, body: { title: "Pour slab" }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+      expect(out.status).toBe(200)
+      expect(out.upstream_calls.length).toBe(1)
+    })
     test(`${path}: a JSON object with a field the allowlist does not list is 400 and nothing is sent upstream`, async () => {
       const out = await runEdge({ ...owner, name: `PATCH ${path} unknown field`, method: "PATCH", path, body: { organizationId: "o2" }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
       expect(out.status).toBe(400)

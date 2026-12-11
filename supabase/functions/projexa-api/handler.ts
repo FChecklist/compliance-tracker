@@ -460,6 +460,9 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     // batch 6: the handler's own body checks, in its order
     if (spec.body_object_error !== undefined && (!body || typeof body !== "object")) return json(req, deps, 400, { error: spec.body_object_error })
     // body_allowed_fields (projexa PR 507 contract): a PATCH answers 400 for any field the screens do not send, first unknown key first, as the Next route does.
+    // An array is an object to typeof, and `[]` has no keys, so it would pass the field check below and be sent upstream.
+    // A JSON array is refused here with the same message as any other non-object body (S-C2 re-audit R1).
+    if (spec.body_allowed_fields !== undefined && Array.isArray(body)) return json(req, deps, 400, { error: spec.body_object_error ?? "Request body must be a JSON object" })
     if (spec.body_allowed_fields !== undefined && body && typeof body === "object") {
       const allowed = spec.body_allowed_fields;
       for (const key of Object.keys(body as Record<string, unknown>)) {
