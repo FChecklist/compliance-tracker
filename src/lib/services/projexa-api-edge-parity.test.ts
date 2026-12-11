@@ -361,6 +361,27 @@ describe("S-C2 new allowlist fields: accepted and forwarded, unlisted keys refus
   })
 })
 
+// S-C2 option B (owner, 11 Dec 2026): a percentage change on the schedule task needs PM or above; other fields keep FIELD.
+describe("S-C2 option B: the schedule task % needs PM or above at the edge", () => {
+  const owner = golden.cases.find((c) => c.case.who === "owner")!.case
+  const ok = { kind: "json", status: 200, body: { ok: true } } as const
+  test("a site engineer changing the % is 403 and nothing is sent upstream", async () => {
+    const out = await runEdge({ ...owner, name: "se pct", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { completionPercentage: 40 }, who: "site_engineer", upstream: ok })
+    expect(out.status).toBe(403)
+    expect(out.upstream_calls).toEqual([])
+  })
+  test("a PM changing the % is forwarded", async () => {
+    const out = await runEdge({ ...owner, name: "pm pct", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { completionPercentage: 40 }, who: "pm", upstream: ok })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls[0]?.body).toEqual({ completionPercentage: 40 })
+  })
+  test("a site engineer changing another field (not the %) is forwarded", async () => {
+    const out = await runEdge({ ...owner, name: "se title", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { title: "Pour slab" }, who: "site_engineer", upstream: ok })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls.length).toBe(1)
+  })
+})
+
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
   test("preflight: 204, origin echoed, Authorization + Content-Type allowed, PATCH/DELETE allowed, cached 2 h; another origin gets no allow-origin", async () => {
     const deps = { session: async () => ({ ok: false, reason: "invalid" }), issuer: ISSUER, membership: async () => ({ ok: false }), orgKey: async () => null, upstreamBase: "x" } as unknown as ApiDeps

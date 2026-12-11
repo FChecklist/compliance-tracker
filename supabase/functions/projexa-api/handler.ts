@@ -469,6 +469,12 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
         if (!allowed.includes(key)) return json(req, deps, 400, { error: `Unsupported field: ${key}` });
       }
     }
+    // S-C2 (owner option B): a role needed only when a listed body field is sent (the schedule % needs PM or above). Same 403 as the other role gates.
+    if (spec.body_fields_roles !== undefined && body && typeof body === "object") {
+      const sent = spec.body_fields_roles.fields.some((f) => Object.prototype.hasOwnProperty.call(body, f));
+      const allowedRoles = ROLE_GROUPS[spec.body_fields_roles.roles] ?? [];
+      if (sent && (!role || !allowedRoles.includes(role))) return json(req, deps, 403, { error: "Forbidden: your role does not permit this action" })
+    }
     // body_text_required (projexa PR 509 (project create name check)): a named field must be text and not blank, as the Next route checks it before the upstream call.
     if (spec.body_text_required !== undefined) {
       const value = body && typeof body === "object" ? (body as Record<string, unknown>)[spec.body_text_required.field] : undefined
