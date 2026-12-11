@@ -336,7 +336,9 @@ describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-obje
       })
     }
     test(`${path}: an object with only listed fields is sent upstream (the allowlist does not block valid writes)`, async () => {
-      const out = await runEdge({ ...owner, name: `PATCH ${path} listed field`, method: "PATCH", path, body: { title: "Pour slab" }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+      // each route has its own allowlist: the schedule task takes title, the milestone takes name (S-C2 R3 finding)
+      const listed = path.startsWith("/api/milestones") ? { name: "Phase 2" } : { title: "Pour slab" }
+      const out = await runEdge({ ...owner, name: `PATCH ${path} listed field`, method: "PATCH", path, body: listed, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
       expect(out.status).toBe(200)
       expect(out.upstream_calls.length).toBe(1)
     })
