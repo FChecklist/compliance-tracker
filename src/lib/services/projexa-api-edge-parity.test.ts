@@ -320,6 +320,29 @@ describe("deny by default, and what the edge never does", () => {
   })
 })
 
+// Deliberate (S-C2, 11 Dec 2026): the schedule-task and milestone PATCH routes read their body as json_lenient, with
+// body_object_error, and carry a body_allowed_fields list. A body that is empty, not JSON, JSON null, an array or a number is
+// refused 400 BEFORE anything is sent upstream, so a malformed or empty write changes nothing. Keep json_lenient: the generator
+// (scripts/projexa-api-edge.mjs) only accepts body_allowed_fields on a json_lenient body.
+describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-object body is refused and changes nothing (S-C2)", () => {
+  const owner = golden.cases.find((c) => c.case.who === "owner")!.case
+  const bad: [string, string | undefined][] = [["an empty body", ""], ["a body that is not JSON", "{not json"], ["JSON null", "null"], ["a JSON array", "[]"], ["a JSON number", "42"]]
+  for (const path of ["/api/schedule/tasks/x-1", "/api/milestones/m-1"]) {
+    for (const [label, raw] of bad) {
+      test(`${path}: ${label} is 400 and nothing is sent upstream`, async () => {
+        const out = await runEdge({ ...owner, name: `PATCH ${path} ${label}`, method: "PATCH", path, body: undefined, raw_body: raw, content_type: "application/json", who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+        expect(out.status).toBe(400)
+        expect(out.upstream_calls).toEqual([])
+      })
+    }
+    test(`${path}: a JSON object with a field the allowlist does not list is 400 and nothing is sent upstream`, async () => {
+      const out = await runEdge({ ...owner, name: `PATCH ${path} unknown field`, method: "PATCH", path, body: { organizationId: "o2" }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+      expect(out.status).toBe(400)
+      expect(out.upstream_calls).toEqual([])
+    })
+  }
+})
+
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
   test("preflight: 204, origin echoed, Authorization + Content-Type allowed, PATCH/DELETE allowed, cached 2 h; another origin gets no allow-origin", async () => {
     const deps = { session: async () => ({ ok: false, reason: "invalid" }), issuer: ISSUER, membership: async () => ({ ok: false }), orgKey: async () => null, upstreamBase: "x" } as unknown as ApiDeps
