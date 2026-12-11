@@ -2,6 +2,29 @@
 
 Newest first. One entry per release: version, release date, then what / why / where / how / logic / input / output / tests.
 
+## 0.2.5 - 2026-12-11 (PATCH) - The 139 mark at the top of ALL outbound e-mail (combines PR #2233 and #2234)
+
+`released` is the date of this release record. This entry does not say that it has been deployed. Nothing here is deployed, and the Supabase functions are deployed separately by the owner.
+
+This release covers ALL outbound mail, not only sign-in mail. Every e-mail the platform sends (sign-in, receipts, reminders, AI link, audit lifecycle, invoices, Monday, partner mail and inbound replies) carries the १३९ mark as the first thing in the mail, once.
+
+**Why.** S-B2 audit (11 Dec 2026). The owner's rule (GATES.md rule 7) puts the mark at the top, and marks it `lang="hi"`, `translate="no"`, `class="notranslate"`. The earlier sign-in change (0.2.4) did not add the translate attributes, and only the sign-in mail moved to the top. The audit also found that the mark could be doubled on a retry in some cases.
+
+**What.**
+- **All mail at the top.** `supabase/functions/_shared/mark139.ts`: `withMark139Html` puts the mark first in `<body>` (or in front of a fragment) and `withMark139Text` puts it on the first line. `resendPayload` (in `_shared/mail-outbound.ts`), the inbound replies and the sign-in hook all use these helpers.
+- **GATES rule 7 attributes.** The mark is now `<div class="mark139 notranslate" lang="hi" translate="no" aria-hidden="true">१३९</div>`. The class list keeps `mark139` (the existing hook) and adds `notranslate`.
+- **Idempotent.** A second pass over a body gives the same body back with one mark. A mark that is in the wrong place is moved to the top, not doubled. The text helper also recognises a mark followed by a CRLF line break, or a text that is only the mark.
+- **Sign-in name kept.** `withMark139HtmlAtTop` is still exported for the sign-in hook and does the same as `withMark139Html`.
+- **Version** 0.2.5 in `package.json`, `public/version.json`, `SITE_VERSION`, every footer, and the health route. `version.json` `released` is 2026-12-11 (it said 2026-12-03 in the 0.2.4 branch).
+- **Correction to 0.2.4.** The 0.2.4 entry below says other mail was not changed. That is superseded: all outbound mail carries the mark at the top in this release.
+
+**Tests.**
+- `supabase/functions/_shared/mark139.test.ts` (new, 18 tests): the GATES rule 7 attributes are present; the mark is the first thing in each mail template (both copies of the sign-in template and full documents); the text part has the mark first; a second pass never doubles the mark; CRLF, a mark-only text and leading spaces are handled.
+- `supabase/functions/dpdp-auth-send-email/handler.test.ts` and `src/lib/services/dpdp-mail-outbound.test.ts`: the expected mark class is now `mark139 notranslate`.
+- `src/lib/release-0-2-2.test.ts`: version pins moved to 0.2.5.
+
+**Not in this release.** Only the mail mark helper changed. The page mark in `dpdp-app/src/lib/public-surface.mjs` is a separate string and does not yet carry `translate="no"` or `notranslate`; that is a follow-up for the owner to decide.
+
 ## 0.2.4 - 2026-12-11 (PATCH) - The 139 mark moves to the top of sign-in e-mail
 
 `released` is the date of this release record. This entry does not say that it has been deployed.

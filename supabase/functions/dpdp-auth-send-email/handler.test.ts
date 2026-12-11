@@ -108,7 +108,8 @@ describe("dpdp-auth-send-email: the 139 mark at the top of the mail", () => {
     expect(html.split(MARK).length - 1).toBe(1)
     // If the mail has a <body> tag, the mark must be right after it. A fragment with no <body> gets the mark in front.
     const afterBody = html.replace(/^[\s\S]*?<body[^>]*>/i, "")
-    expect(afterBody.startsWith('<div class="mark139"')).toBe(true)
+    // Plain-English: the mark now also carries class "notranslate" (GATES rule 7), so match its start by the mark's class name.
+    expect(afterBody.startsWith('<div class="mark139 notranslate"')).toBe(true)
     expect(html).toContain('aria-hidden="true"')
   })
   test("a retry does not stack a second mark", () => {

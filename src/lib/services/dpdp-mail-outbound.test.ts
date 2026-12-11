@@ -99,7 +99,8 @@ t
     const out = buildOutbound("monday", "Hello", { ref: REF })
     const html = resendPayload("p@client-org.in", out, { html: "<html><body><p>h</p></BODY></html>", text: "t" }).html
     expect(html).toBe(`<html><body>${MARK_139_HTML}<p>h</p></BODY></html>`)
-    expect(html.split('class="mark139"').length).toBe(2)
+    // Plain-English: the mark's class is now "mark139 notranslate" (GATES rule 7); count the mark by its class name.
+    expect(html.split('class="mark139 notranslate"').length).toBe(2)
   })
 
   test("uuidOrNull passes dashed and undashed uuids, turns anything else into null", () => {
