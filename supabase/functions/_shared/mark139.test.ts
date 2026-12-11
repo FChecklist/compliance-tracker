@@ -81,6 +81,15 @@ describe("idempotency: re-processing never doubles the mark", () => {
       expect(afterBodyTag(once).startsWith(MARK_139_HTML) || once.startsWith(MARK_139_HTML)).toBe(true)
     })
   }
+  test("a mark at the bottom and a second copy in the body: the result has ONE mark, first in <body>", () => {
+    const body = `<html><body><p>Top</p><div class="mark139 notranslate" lang="hi" translate="no" aria-hidden="true">${MARK_139}</div><p>End</p>` +
+      `<div class="mark139" lang="hi" aria-hidden="true">${MARK_139}</div></body></html>`
+    const out = withMark139Html(body)
+    expect(countMarks(out)).toBe(1)
+    expect(out.split(MARK_139).length - 1).toBe(1)
+    expect(afterBodyTag(out).startsWith(MARK_139_HTML)).toBe(true)
+    expect(out).toContain("<p>End</p>")
+  })
   test("the sign-in name gives the same answer as the main helper", () => {
     const x = "<html><body><p>Hi</p></body></html>"
     expect(withMark139HtmlAtTop(x)).toBe(withMark139Html(x))
