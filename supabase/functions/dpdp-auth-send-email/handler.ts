@@ -11,7 +11,7 @@
 // Every other mail type gets a plain, safe message with the action link. The hook is NOT enabled by deploying this function: it is switched
 // on by an explicit owner action in Authentication > Hooks, so deploying it changes nothing for anyone.
 
-import { withMark139Html } from "../_shared/mark139.ts"
+import { withMark139HtmlAtTop } from "../_shared/mark139.ts"
 
 export interface HookDeps {
   env: (k: string) => string
@@ -73,7 +73,7 @@ async function viaResend(d: HookDeps, m: Msg, to: string, from: string): Promise
   const key = d.env("RESEND_API_KEY")
   if (!key) return { ok: false, why: "no RESEND_API_KEY" }
   try {
-    const r = await d.fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject: m.subject, html: withMark139Html(m.html) }), signal: AbortSignal.timeout(8000) })
+    const r = await d.fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject: m.subject, html: withMark139HtmlAtTop(m.html) }), signal: AbortSignal.timeout(8000) })
     return r.ok ? { ok: true, why: "resend" } : { ok: false, why: `resend ${r.status}` }
   } catch (e) { return { ok: false, why: `resend error ${(e as Error).name}` } }
 }
@@ -82,7 +82,7 @@ async function viaCloudflare(d: HookDeps, m: Msg, to: string, from: string): Pro
   const tok = d.env("CLOUDFLARE_EMAIL_TOKEN"), acct = d.env("CLOUDFLARE_ACCOUNT_ID")
   if (!tok || !acct) return { ok: false, why: "cloudflare not configured" }
   try {
-    const r = await d.fetch(`https://api.cloudflare.com/client/v4/accounts/${acct}/email/sending/send`, { method: "POST", headers: { Authorization: `Bearer ${tok}`, "content-type": "application/json" }, body: JSON.stringify({ from, to, subject: m.subject, html: withMark139Html(m.html) }), signal: AbortSignal.timeout(8000) })
+    const r = await d.fetch(`https://api.cloudflare.com/client/v4/accounts/${acct}/email/sending/send`, { method: "POST", headers: { Authorization: `Bearer ${tok}`, "content-type": "application/json" }, body: JSON.stringify({ from, to, subject: m.subject, html: withMark139HtmlAtTop(m.html) }), signal: AbortSignal.timeout(8000) })
     return r.ok ? { ok: true, why: "cloudflare" } : { ok: false, why: `cloudflare ${r.status}` }
   } catch (e) { return { ok: false, why: `cloudflare error ${(e as Error).name}` } }
 }
