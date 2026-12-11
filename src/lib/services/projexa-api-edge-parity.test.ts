@@ -350,6 +350,43 @@ describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-obje
   }
 })
 
+// S-C2 (11 Dec 2026): value checks on the edge, the same refusals the PR 507 Next routes make. A wrong type, a blank, an
+// out-of-range value or an unknown enum is 400 before any upstream call; a valid body is forwarded trimmed, as the Next route does.
+describe("PATCH values on the allowlisted routes: the edge refuses what the PROJEXA Next routes refuse (S-C2)", () => {
+  const owner = golden.cases.find((c) => c.case.who === "owner")!.case
+  const cases: [string, string, Record<string, unknown>, string][] = [
+    ["/api/schedule/tasks/x-1", "a blank title", { title: "   " }, "title is required"],
+    ["/api/schedule/tasks/x-1", "a title of 201 characters", { title: "a".repeat(201) }, "title must be 200 characters or fewer"],
+    ["/api/schedule/tasks/x-1", "an unknown priority", { priority: "panic" }, "priority is not a known priority"],
+    ["/api/schedule/tasks/x-1", "a percentage of 101", { completionPercentage: 101 }, "completionPercentage must be a whole number from 0 to 100"],
+    ["/api/schedule/tasks/x-1", "a percentage that is text", { completionPercentage: "50" }, "completionPercentage must be a whole number from 0 to 100"],
+    ["/api/schedule/tasks/x-1", "a date that is not real", { dueDate: "2026-02-30" }, "dueDate must be YYYY-MM-DD"],
+    ["/api/schedule/tasks/x-1", "isArchived as text", { isArchived: "yes" }, "isArchived must be true or false"],
+    ["/api/milestones/m-1", "a blank name", { name: "   " }, "name is required"],
+    ["/api/milestones/m-1", "a name of 121 characters", { name: "n".repeat(121) }, "name must be 120 characters or fewer"],
+    ["/api/milestones/m-1", "an unknown status", { status: "done" }, "status is not a known milestone status"],
+    ["/api/milestones/m-1", "a target date that is not real", { targetDate: "2026-02-30" }, "targetDate is not a real date"],
+  ]
+  for (const [path, label, body, error] of cases) {
+    test(`${path}: ${label} is 400 "${error.slice(0, 40)}" and nothing is sent upstream`, async () => {
+      const out = await runEdge({ ...owner, name: `${path} ${label}`, method: "PATCH", path, body, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+      expect(out.status).toBe(400)
+      expect(out.body).toEqual({ error })
+      expect(out.upstream_calls).toEqual([])
+    })
+  }
+  test("a valid title is trimmed and the trimmed value is what goes upstream", async () => {
+    const out = await runEdge({ ...owner, name: "trim", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { title: "  Pour slab  " }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls[0]?.body).toEqual({ title: "Pour slab" })
+  })
+  test("a null description clears it and is forwarded as null", async () => {
+    const out = await runEdge({ ...owner, name: "null description", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { description: null }, who: "owner", upstream: { kind: "json", status: 200, body: { ok: true } } })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls[0]?.body).toEqual({ description: null })
+  })
+})
+
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
   test("preflight: 204, origin echoed, Authorization + Content-Type allowed, PATCH/DELETE allowed, cached 2 h; another origin gets no allow-origin", async () => {
     const deps = { session: async () => ({ ok: false, reason: "invalid" }), issuer: ISSUER, membership: async () => ({ ok: false }), orgKey: async () => null, upstreamBase: "x" } as unknown as ApiDeps

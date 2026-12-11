@@ -40,6 +40,7 @@
 //   6. The answer is the Next route's answer: 200 (201 for a create) + the upstream JSON, or the same error body and status
 //      (veridian-response.ts). A route whose handler forwards its whole query string (`forward_search`) gets it byte for byte.
 // Nothing here logs a token, an email, a key or a body.
+import { bodyValueCheckFor } from "./body-values.ts"
 import type { SessionVerifier } from "../ai-work-link/session.ts"
 import { buildCategoryDistribution } from "./category-distribution.ts"
 import { checkApiReadAccess, checkApiWriteAccess, EDGE_ROUTES, ROLE_GROUPS, SHADOW_ROUTES, SOURCE_SHA256, type EdgeMethodSpec } from "./policy.generated.ts"
@@ -473,6 +474,13 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     if (spec.body_text_required !== undefined) {
       const value = body && typeof body === "object" ? (body as Record<string, unknown>)[spec.body_text_required.field] : undefined
       if (typeof value !== "string" || value.trim() === "") return json(req, deps, 400, { error: spec.body_text_required.error })
+    }
+    // S-C2 value checks (the PR 507 Next routes): types, blanks and ranges, not only key names. The checked body is what goes upstream, as on the Next route.
+    const valueCheck = bodyValueCheckFor(method, matched.route.route)
+    if (valueCheck) {
+      const checked = valueCheck(body)
+      if (!checked.ok) return json(req, deps, 400, { error: checked.error })
+      body = checked.body
     }
     for (const rule of spec.body_reject_if ?? []) {
       // `body?.a === x && body?.b === y` (optional chaining: a null body is never refused here)
