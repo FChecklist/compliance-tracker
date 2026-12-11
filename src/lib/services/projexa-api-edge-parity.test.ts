@@ -350,6 +350,32 @@ describe("PATCH bodies on the allowlisted routes: a malformed, empty or non-obje
   }
 })
 
+// S-C2 NEW-1/2/3 (11 Dec 2026): the fields the Projexa screens send are accepted and forwarded; an unlisted key is refused before any upstream call.
+describe("S-C2 new allowlist fields: accepted and forwarded, unlisted keys refused", () => {
+  const owner = golden.cases.find((c) => c.case.who === "owner")!.case
+  const ok = { kind: "json", status: 200, body: { ok: true } } as const
+  test("NEW-2: a schedule task PATCH with assigneeIds is forwarded with the list", async () => {
+    const out = await runEdge({ ...owner, name: "assignees", method: "PATCH", path: "/api/schedule/tasks/x-1", body: { assigneeIds: ["u1", "u2"] }, who: "owner", upstream: ok })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls[0]?.body).toEqual({ assigneeIds: ["u1", "u2"] })
+  })
+  test("NEW-1: a milestone PATCH with description is forwarded", async () => {
+    const out = await runEdge({ ...owner, name: "milestone description", method: "PATCH", path: "/api/milestones/m-1", body: { description: "Pour the slab" }, who: "owner", upstream: ok })
+    expect(out.status).toBe(200)
+    expect(out.upstream_calls[0]?.body).toEqual({ description: "Pour the slab" })
+  })
+  test("NEW-3: a project create with the form fields is forwarded once", async () => {
+    const out = await runEdge({ ...owner, name: "create form fields", method: "POST", path: "/api/projects", body: { name: "Tower A", description: "d", startDate: "2026-01-01", targetDate: "2026-12-31" }, who: "owner", upstream: { kind: "json", status: 201, body: { id: "p1" } } })
+    expect(out.status).toBe(201)
+    expect(out.upstream_calls.length).toBe(1)
+  })
+  test("NEW-3: a project create with an unlisted key is 400 and nothing is sent upstream", async () => {
+    const out = await runEdge({ ...owner, name: "create unknown key", method: "POST", path: "/api/projects", body: { name: "Tower A", organizationId: "o2" }, who: "owner", upstream: ok })
+    expect(out.status).toBe(400)
+    expect(out.upstream_calls).toEqual([])
+  })
+})
+
 describe("CORS, as a browser on the PROJEXA origins sees it", () => {
   test("preflight: 204, origin echoed, Authorization + Content-Type allowed, PATCH/DELETE allowed, cached 2 h; another origin gets no allow-origin", async () => {
     const deps = { session: async () => ({ ok: false, reason: "invalid" }), issuer: ISSUER, membership: async () => ({ ok: false }), orgKey: async () => null, upstreamBase: "x" } as unknown as ApiDeps
