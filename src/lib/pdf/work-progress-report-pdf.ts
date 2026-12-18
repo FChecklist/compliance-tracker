@@ -11,18 +11,12 @@
 // work-progress-report.ts's computeLineItemProgress uses (sum of progress
 // entries before/within [from, to], amount = qty * rate, percentage = amt /
 // this line's own BoQ amount, balance = original BoQ total - total).
-// Deliberately NOT the hierarchical weighted-parent-rollup step
-// (applyWeightedParentRollup in that same file): that arithmetic already
-// exists there, and re-deriving it here would create two sources of truth
-// for the same number (this point's own do_not_assume forbids it). A
-// hierarchical parent line (one with children) therefore shows its own
-// directly-recorded progress only in this PDF -- typically 0, since a real
-// hierarchical parent rarely receives progress entries itself; see
-// work-progress-report.ts's own comment on why sub-task rows carry the
-// real recorded quantity instead. A disclosed, genuine report limitation,
-// not a bug -- and orthogonal to WPR-06 (percentages blank for children),
-// which this generator DOES implement, since that's a display rule, not
-// arithmetic.
+// Phase 2 (R-41/R-44/R-45): this file now ALSO ports (does not import)
+// projexa's SNAPSHOT percent-only resolution and its weighted parent
+// rollup (applyWeightedParentRollup), because the earlier "directly
+// recorded only" limitation made a parent show 0% while its sub-tasks had
+// real progress. WPR-06 (percentages blank for children) is a display rule
+// and is unchanged.
 import { createBrandedDocument, drawDocumentHeader, drawSectionLabel, drawFooterNote, pdfToBuffer, autoTable } from "@/lib/pdf-generator"
 
 export type WprPdfLineItem = {
@@ -47,6 +41,10 @@ export type WprPdfLineItem = {
   // (`line.computedRate ?? num(line.rate)`), null when no cost-component
   // fields are set on this line (a plain quoted-rate BoQ item).
   computedRate?: number | null
+  // Share of the root ancestor this sub-task represents (F2: child rate =
+  // root rate x breakdownPercentage/100). Needed by the parent rollup
+  // (R-44/R-45); getBoq()'s real rows already carry it.
+  breakdownPercentage?: string | number | null
 }
 export type WprPdfActivity = { id: string; categoryId: string; name: string }
 export type WprPdfCategory = { id: string; name: string }
@@ -62,6 +60,12 @@ export type WprPdfEntry = {
   boqLineItemId?: string | null
   entryDate: string
   quantityDone: string | number
+  // R-41: 'DELTA' (default, additive) or 'SNAPSHOT' (cumulative-to-date
+  // percentage that REPLACES rather than adds). Already on the wire from
+  // listProgressEntries(); missing is treated as DELTA.
+  entryBasis?: "DELTA" | "SNAPSHOT" | string
+  percentComplete?: string | number
+  createdAt?: string
 }
 
 export type WorkProgressReportPdfData = {
@@ -126,7 +130,21 @@ export function computeRows(data: WorkProgressReportPdfData, mode: "total" | "ba
   const activitiesById = new Map(data.activities.map((a) => [a.id, a]))
   const categoriesById = new Map(data.categories.map((c) => [c.id, c]))
 
-  return data.lineItems.map((line) => {
+  const belongs = (e: WprPdfEntry, line: WprPdfLineItem) =>
+    e.boqLineItemId ? e.boqLineItemId === line.id : line.activityId !== null && e.activityId === line.activityId
+  // R-41: the latest SNAPSHOT (percent-only) reading for a line within a date window.
+  const latestSnapshot = (line: WprPdfLineItem, pred: (d: string) => boolean) => {
+    const m = data.entries.filter((e) => belongs(e, line) && e.entryBasis === "SNAPSHOT" && pred(e.entryDate))
+    if (m.length === 0) return undefined
+    return m.reduce((latest, e) => {
+      if (e.entryDate !== latest.entryDate) return e.entryDate > latest.entryDate ? e : latest
+      return (e.createdAt ?? "") > (latest.createdAt ?? "") ? e : latest
+    })
+  }
+
+  type Base = { line: WprPdfLineItem; rate: number; qtyTotalBoq: number; amtTotalBoq: number; prevQty: number; currentQty: number; totalQty: number; snapshot: boolean }
+
+  const bases: Base[] = data.lineItems.map((line) => {
     // R45 seq 7 / E-127: reading a CHILD line's own `rate` column directly
     // here (rather than re-deriving root.rate x breakdownPercentage/100) is
     // safe because construction-boq-service.ts's deriveLineItemQuantityAndRate()
@@ -140,9 +158,6 @@ export function computeRows(data: WorkProgressReportPdfData, mode: "total" | "ba
     const qtyTotalBoq = num(line.quantity)
     const amtTotalBoq = num(line.amount) || qtyTotalBoq * rate
 
-    const activity = line.activityId ? activitiesById.get(line.activityId) : undefined
-    const category = activity ? categoriesById.get(activity.categoryId) : undefined
-
     // R12 point 7 (Option B): preference-order entry-to-line resolution --
     // an entry carrying boq_line_item_id is claimed EXCLUSIVELY by the line
     // it names (never also falls through to the activityId rule below, for
@@ -152,18 +167,68 @@ export function computeRows(data: WorkProgressReportPdfData, mode: "total" | "ba
     // behavior, unchanged, for every line/entry that predates Option B. No
     // more `line.activityId ?` guard: a line with no activityId can still
     // have real Option-B entries keyed by boq_line_item_id.
-    const matches = data.entries.filter((e) =>
-      e.boqLineItemId ? e.boqLineItemId === line.id : line.activityId !== null && e.activityId === line.activityId
-    )
-    const prevQty = matches.filter((e) => e.entryDate < data.from).reduce((s, e) => s + num(e.quantityDone), 0)
-    const currentQty = matches.filter((e) => e.entryDate >= data.from && e.entryDate <= data.to).reduce((s, e) => s + num(e.quantityDone), 0)
-    const totalQty = prevQty + currentQty
-    const balanceQty = qtyTotalBoq - totalQty
+    // R-41: only DELTA entries are additive; SNAPSHOT (percent-only) entries
+    // are resolved below, never summed by their (typically 0) quantityDone.
+    const matches = data.entries.filter((e) => belongs(e, line) && e.entryBasis !== "SNAPSHOT")
+    let prevQty = matches.filter((e) => e.entryDate < data.from).reduce((s, e) => s + num(e.quantityDone), 0)
+    let currentQty = matches.filter((e) => e.entryDate >= data.from && e.entryDate <= data.to).reduce((s, e) => s + num(e.quantityDone), 0)
 
-    const prevAmt = prevQty * rate
-    const currentAmt = currentQty * rate
-    const totalAmt = totalQty * rate
+    // R-41 (rule ported from PROJEXA work-progress-report.ts
+    // computeLineItemProgress): a line with a SNAPSHOT entry reports the
+    // latest cumulative percentage as qty = pct/100 x BoQ qty, REPLACING
+    // rather than adding to delta entries.
+    const snapTotal = latestSnapshot(line, (d) => d <= data.to)
+    if (snapTotal) {
+      const snapPrev = latestSnapshot(line, (d) => d < data.from)
+      const totalPct = num(snapTotal.percentComplete)
+      const prevPct = snapPrev ? num(snapPrev.percentComplete) : 0
+      const currentPct = Math.round((totalPct - prevPct) * 100) / 100
+      prevQty = (prevPct / 100) * qtyTotalBoq
+      currentQty = (currentPct / 100) * qtyTotalBoq
+      return { line, rate, qtyTotalBoq, amtTotalBoq, prevQty, currentQty, totalQty: (totalPct / 100) * qtyTotalBoq, snapshot: true }
+    }
+    return { line, rate, qtyTotalBoq, amtTotalBoq, prevQty, currentQty, totalQty: prevQty + currentQty, snapshot: false }
+  })
+
+  // R-44 (rule ported from PROJEXA applyWeightedParentRollup): a parent's
+  // progress is the breakdown-weighted sum of its children's, priced at the
+  // PARENT's rate. One level of nesting, same as the reference.
+  const childrenByParent = new Map<string, Base[]>()
+  for (const b of bases) {
+    const pid = b.line.parentLineItemId
+    if (!pid) continue
+    const list = childrenByParent.get(pid) ?? []
+    list.push(b)
+    childrenByParent.set(pid, list)
+  }
+
+  return bases.map((b) => {
+    const { line, rate, qtyTotalBoq, amtTotalBoq } = b
+    let { prevQty, currentQty, totalQty } = b
+    // A SNAPSHOT line's amounts follow its percentage of its own contract amount.
+    const unit = b.snapshot && qtyTotalBoq > 0 ? amtTotalBoq / qtyTotalBoq : rate
+    let prevAmt = b.prevQty * unit
+    let currentAmt = b.currentQty * unit
+    let totalAmt = b.totalQty * unit
+
+    const children = childrenByParent.get(line.id)
+    // Divergence from the reference, deliberate: a parent is replaced by the
+    // rollup only when some child actually has progress; a parent whose own
+    // directly-recorded progress exists and whose children have none keeps
+    // its own figures instead of being zeroed (existing export fixtures).
+    if (children && children.some((c) => c.prevQty !== 0 || c.currentQty !== 0 || c.totalQty !== 0)) {
+      const bp = (c: Base) => num(c.line.breakdownPercentage) / 100
+      const cumQty = (pick: (c: Base) => number) => children.reduce((s, c) => s + pick(c) * bp(c), 0)
+      const cumAmt = (pick: (c: Base) => number) => children.reduce((s, c) => s + pick(c) * (rate * bp(c)), 0)
+      prevQty = cumQty((c) => c.prevQty); currentQty = cumQty((c) => c.currentQty); totalQty = cumQty((c) => c.totalQty)
+      prevAmt = cumAmt((c) => c.prevQty); currentAmt = cumAmt((c) => c.currentQty); totalAmt = cumAmt((c) => c.totalQty)
+    }
+
+    const balanceQty = qtyTotalBoq - totalQty
     const balanceAmt = amtTotalBoq - totalAmt
+
+    const activity = line.activityId ? activitiesById.get(line.activityId) : undefined
+    const category = activity ? categoriesById.get(activity.categoryId) : undefined
 
     const pct = (amt: number) => (amtTotalBoq > 0 ? Math.round((amt / amtTotalBoq) * 10000) / 100 : 0)
     const totalPct = pct(totalAmt)

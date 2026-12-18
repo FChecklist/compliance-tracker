@@ -225,3 +225,80 @@ describe("createBoqRevision -- R-20: a copy-forward revision preserves parent li
     expect(newRoot.parentLineItemId).toBeNull()
   })
 })
+
+describe("createBoqRevision -- Phase 2 (walk finding): a revision carries the parent's manual contract override forward", () => {
+  afterEach(async () => {
+    mock.restore()
+    await mock.module("@/lib/db/tenant-scoped", () => realTenantScopedForBoq)
+  })
+
+  test("the new revision header keeps contractValueOverride, override actor/time/reason and evidence ref", async () => {
+    const orgId = "org-p2-override"
+    const overrideAt = new Date("2026-11-01T00:00:00Z")
+    const parentBoq = {
+      id: "parent-p2", orgId, projectId: "proj-p2", version: 1, title: "Override Scope",
+      parentBoqId: null, status: "approved", createdById: "user-p2", createdAt: new Date("2026-08-01T00:00:00Z"),
+      contractValueOverride: "9000", overrideActorId: "user-owner-p2", overrideAt,
+      overrideReason: "Client agreed revised figure", evidenceArtefactRef: "doc-p2-1",
+    }
+    const rootItem = row({
+      id: "li-p2-old", boqId: "parent-p2", itemCode: "R1", description: "Root",
+      unit: "sqm", quantity: "10", rate: "50", amount: "500",
+    })
+    const insertedBoqValues: Array<Record<string, unknown>> = []
+    let boqsFindFirstCalls = 0
+    let lineItemsFindManyCalls = 0
+
+    const fakeDb = {
+      query: {
+        constructionBoqs: {
+          findFirst: mock(async () => {
+            boqsFindFirstCalls += 1
+            if (boqsFindFirstCalls === 1) return parentBoq
+            if (boqsFindFirstCalls === 2) return undefined
+            return { id: "child-p2", orgId, projectId: "proj-p2", version: 2, parentBoqId: "parent-p2", title: "Override Scope", createdById: "user-p2", status: "draft", createdAt: new Date() }
+          }),
+        },
+        constructionBoqLineItems: {
+          findMany: mock(async () => {
+            lineItemsFindManyCalls += 1
+            if (lineItemsFindManyCalls === 1) return [rootItem]
+            return [{ id: "li-p2-new-1" }]
+          }),
+        },
+        constructionWorkProgressEntries: { findMany: mock(async () => []) },
+      },
+      insert: (table: unknown) => {
+        if (table === constructionBoqs) {
+          return {
+            values: (vals: Record<string, unknown>) => {
+              insertedBoqValues.push(vals)
+              return { returning: async () => [{ id: "child-p2", ...vals }] }
+            },
+          }
+        }
+        if (table === constructionBoqLineItems) {
+          return { values: (vals: unknown[]) => ({ returning: async () => vals.map((_, i) => ({ id: `li-p2-new-${i + 1}` })) }) }
+        }
+        throw new Error("P2 override fake db: unexpected insert table")
+      },
+      update: () => ({ set: () => ({ where: async () => {} }) }),
+    }
+
+    await mock.module("@/lib/db/tenant-scoped", () => ({
+      ...realTenantScopedForBoq,
+      withTenantContext: mock(async (_ctx: { orgId: string }, fn: (db: unknown) => Promise<unknown>) => fn(fakeDb)),
+    }))
+
+    const { createBoqRevision } = await import("./construction-boq-service")
+    await createBoqRevision({ orgId, userId: "user-p2" }, "parent-p2", {})
+
+    expect(insertedBoqValues).toHaveLength(1)
+    const header = insertedBoqValues[0]
+    expect(header.contractValueOverride).toBe("9000")
+    expect(header.overrideActorId).toBe("user-owner-p2")
+    expect(header.overrideAt).toEqual(overrideAt)
+    expect(header.overrideReason).toBe("Client agreed revised figure")
+    expect(header.evidenceArtefactRef).toBe("doc-p2-1")
+  })
+})

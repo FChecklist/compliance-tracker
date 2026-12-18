@@ -628,7 +628,7 @@ export function formatContextEntityBlock(summary: ContextEntitySummary | null): 
  * so only the known entity types are resolved; anything else falls through
  * to the `default: null` case rather than throwing.
  */
-async function fetchContextEntitySummary(orgId: string, userId: string, ref: ConversationContextRef): Promise<ContextEntitySummary | null> {
+export async function fetchContextEntitySummary(orgId: string, userId: string, ref: ConversationContextRef): Promise<ContextEntitySummary | null> {
   const { contextEntityType, contextEntityId } = ref
   if (!contextEntityType || !contextEntityId) return null
   return withTenantContext({ orgId, userId }, async (db) => {
@@ -642,7 +642,8 @@ async function fetchContextEntitySummary(orgId: string, userId: string, ref: Con
         return row ? { type: "pms_issue" as const, title: row.title, priority: row.priority, description: row.description } : null
       }
       case "project": {
-        const row = await db.query.projects.findFirst({ where: eq(projects.id, contextEntityId) })
+        // R-A4: org predicate added -- a context id from another org must not resolve.
+        const row = await db.query.projects.findFirst({ where: and(eq(projects.id, contextEntityId), eq(projects.orgId, orgId)) })
         return row ? { type: "project" as const, name: row.name, description: row.description } : null
       }
       case "veri_meeting": {

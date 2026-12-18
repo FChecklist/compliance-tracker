@@ -494,7 +494,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
 
     const created = await createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 80, issuedTo: "  ", createdById: "user-1",
+      quantity: 80, issuedTo: "  ", boqLineItemId: "li-1", createdById: "user-1",
     })
     expect(created.quantity).toBe("80")
     expect(created.issuedTo).toBeNull()
@@ -510,7 +510,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
 
     await expect(createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 130, createdById: "user-1",
+      quantity: 130, boqLineItemId: "li-1", createdById: "user-1",
     })).rejects.toThrow("Only 120 bags on hand")
 
     // Nothing was written: a refused issue must not move the balance.
@@ -520,7 +520,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
     try {
       await createMaterialIssue({ orgId: ORG }, {
         projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-        quantity: 130, createdById: "user-1",
+        quantity: 130, boqLineItemId: "li-1", createdById: "user-1",
       })
       throw new Error("expected a refusal")
     } catch (err) {
@@ -538,7 +538,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
 
     await expect(createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 1, createdById: "user-1",
+      quantity: 1, boqLineItemId: "li-1", createdById: "user-1",
     })).rejects.toThrow("Only 0 bags on hand")
   })
 
@@ -555,7 +555,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
     issueRows = [issue({ id: "iss-1", quantity: "80" })]
     await expect(createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 130, createdById: "user-1",
+      quantity: 130, boqLineItemId: "li-1", createdById: "user-1",
     })).rejects.toThrow("Only 120 bags on hand")
 
     // A balance of exactly one keeps the singular -- "Only 1 bags on hand"
@@ -563,7 +563,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
     issueRows = [issue({ id: "iss-1", quantity: "199" })]
     await expect(createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 2, createdById: "user-1",
+      quantity: 2, boqLineItemId: "li-1", createdById: "user-1",
     })).rejects.toThrow("Only 1 bag on hand")
   })
 
@@ -577,7 +577,7 @@ describe("createMaterialIssue -- R67 D-40", () => {
 
     await expect(createMaterialIssue({ orgId: ORG }, {
       projectId: PROJECT, materialId: CEMENT.id, issuedDate: "2026-09-02",
-      quantity: 130, createdById: "user-1",
+      quantity: 130, boqLineItemId: "li-1", createdById: "user-1",
     })).rejects.toThrow("Only 120 kg on hand")
   })
 

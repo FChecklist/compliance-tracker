@@ -179,3 +179,75 @@ describe("computeRows -- Option B boq_line_item_id preference order (E-89/AR-01)
     expect(rows[0].currentQty).toBe(125);
   });
 });
+
+// Phase 2 group 2 (SUMEET_113_AUDIT_group2.md): R-41, R-44, R-45. Rules ported
+// (not copied) from PROJEXA's src/lib/work-progress-report.ts -- SNAPSHOT
+// (percent-only) entries resolved from the latest percentage, and a parent's
+// figures replaced by a breakdown-weighted rollup of its children.
+describe("computeRows -- R-41 percent-only (SNAPSHOT) entries", () => {
+  test("R-41: a percent-only entry (quantityDone 0, entryBasis SNAPSHOT, 50%) contributes 50% of the line's qty/amt/pct", () => {
+    const rows = computeRows(baseData({
+      lineItems: [GYPSUM], categories: [CATEGORY], activities: [ACTIVITY],
+      entries: [{ activityId: "act_gypsum", entryDate: "2026-07-15", quantityDone: 0, entryBasis: "SNAPSHOT", percentComplete: 50 }],
+    }), "total");
+    expect(rows[0].currentQty).toBe(236);
+    expect(rows[0].thirdQty).toBe(236);
+    expect(rows[0].thirdAmt).toBe(236);
+    expect(rows[0].thirdPct).toBe(50);
+  });
+
+  test("R-41: a later SNAPSHOT replaces (not adds to) an earlier one; previous window keeps its own reading", () => {
+    const rows = computeRows(baseData({
+      lineItems: [GYPSUM], categories: [CATEGORY], activities: [ACTIVITY],
+      entries: [
+        { activityId: "act_gypsum", entryDate: "2026-07-01", quantityDone: 0, entryBasis: "SNAPSHOT", percentComplete: 30 },
+        { activityId: "act_gypsum", entryDate: "2026-07-15", quantityDone: 0, entryBasis: "SNAPSHOT", percentComplete: 60 },
+      ],
+    }), "total");
+    expect(rows[0].prevPct).toBe(30);
+    expect(rows[0].currentPct).toBe(30);
+    expect(rows[0].thirdPct).toBe(60);
+  });
+});
+
+describe("computeRows -- R-44/R-45 parent rolls up children", () => {
+  const ROOT = { id: "PP1", itemCode: "PP1", description: "Parent", unit: "sqm", quantity: 100, rate: 50, amount: 5000, activityId: null, parentLineItemId: null };
+  const CHILD_A = { id: "PP1-A", itemCode: "PP1-A", description: "Child A", unit: "sqm", quantity: 100, rate: 30, amount: 3000, activityId: "act_a", parentLineItemId: "PP1", breakdownPercentage: 60 };
+  const CHILD_B = { id: "PP1-B", itemCode: "PP1-B", description: "Child B", unit: "sqm", quantity: 100, rate: 20, amount: 2000, activityId: "act_b", parentLineItemId: "PP1", breakdownPercentage: 40 };
+  const fixture = () => baseData({
+    lineItems: [ROOT, CHILD_A, CHILD_B], categories: [CATEGORY],
+    activities: [{ id: "act_a", categoryId: "cat_1", name: "A" }, { id: "act_b", categoryId: "cat_1", name: "B" }],
+    entries: [
+      { activityId: "act_a", entryDate: "2026-07-15", quantityDone: 50 },
+      { activityId: "act_b", entryDate: "2026-07-15", quantityDone: 100 },
+    ],
+  });
+
+  test("R-44: parent qty and amt are the breakdown-weighted sum of its children", () => {
+    const rows = computeRows(fixture(), "total");
+    const parent = rows.find((r) => r.code === "PP1")!;
+    expect(parent.currentQty).toBe(70); // 50*0.6 + 100*0.4
+    expect(parent.thirdAmt).toBe(3500); // 50*50*0.6 + 100*50*0.4
+  });
+
+  test("R-45: parent % is the rolled-up amount over the parent's own contract amount (not 0)", () => {
+    const rows = computeRows(fixture(), "total");
+    const parent = rows.find((r) => r.code === "PP1")!;
+    expect(parent.thirdPct).toBe(70);
+    expect(parent.currentPct).toBe(70);
+  });
+
+  test("R-45: balance mode uses the parent's own contract minus rolled-up total", () => {
+    const parent = computeRows(fixture(), "balance").find((r) => r.code === "PP1")!;
+    expect(parent.thirdAmt).toBe(1500);
+    expect(parent.thirdPct).toBe(30);
+  });
+
+  test("a parent with no children keeps its own directly-recorded progress", () => {
+    const rows = computeRows(baseData({
+      lineItems: [GYPSUM], categories: [CATEGORY], activities: [ACTIVITY],
+      entries: [{ activityId: "act_gypsum", entryDate: "2026-07-15", quantityDone: 100 }],
+    }), "total");
+    expect(rows[0].currentQty).toBe(100);
+  });
+});

@@ -13,6 +13,12 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## 0.3.0 - Phase 2 fixes (2026-12-09)
+
+- **What:** BOQ revisions keep the manual contract override; scope forms report dropped lines, show inline title errors and disable sub-task qty/rate; revision conflicts reach the screen; work-progress PDF resolves percent-only entries and rolls child progress into parents; a daily progress view; the exception-capture REST routes (progress drawing, vendor dispute, customer complaint, customer approval) and labour-roster employee link; milestone and org-scoped recall routes; chat project-context lookup is org-scoped.
+- **Tests:** TST-CMPL-20261209-001 (local, see ops-registry).
+- **Not included:** owner-decision rows (see CHK-CMPL-20261209-001).
+
 ## R46 P9 seq36 -- documentation standards + this CHANGELOG (this PR, 2026-08-25)
 `docs/DOCUMENTATION_STANDARDS.md` (new) + this file (new). Docs-only.
 

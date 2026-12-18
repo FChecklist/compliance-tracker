@@ -30,12 +30,10 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProjectPicker, NoProjectsCard, type PickerProject } from "@/components/ProjectPicker";
+import { BoqDraftLineRow, BoqTitleField } from "@/components/boq/BoqParts";
+import { emptyLine, prepareLineItems, titleError, type LineItemDraft } from "@/lib/boq-draft-ui";
 
 type Boq = { id: string; version: number; title: string; status: string; parentBoqId: string | null; createdAt: string };
-type LineItemDraft = {
-  description: string; unit: string; quantity: string; rate: string;
-  itemCode: string; parentItemCode: string; breakdownPercentage: string;
-};
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-ct-cloud text-ct-muted",
@@ -44,10 +42,6 @@ const STATUS_COLORS: Record<string, string> = {
   superseded: "bg-red-100 text-red-700",
 };
 
-const emptyLine = (): LineItemDraft => ({
-  description: "", unit: "", quantity: "", rate: "",
-  itemCode: "", parentItemCode: "", breakdownPercentage: "",
-});
 
 export default function ScopePage() {
   const [projects, setProjects] = useState<PickerProject[]>([]);
@@ -70,6 +64,7 @@ export default function ScopePage() {
   const [title, setTitle] = useState("");
   const [lines, setLines] = useState<LineItemDraft[]>([emptyLine()]);
   const [creating, setCreating] = useState(false);
+  const [titleTried, setTitleTried] = useState(false);
 
   useEffect(() => {
     fetch("/api/projects")
@@ -118,14 +113,12 @@ export default function ScopePage() {
   };
 
   const createBoq = async () => {
-    if (!projectId || !title.trim()) return;
-    const validLines = lines.filter((l) => {
-      if (!l.description.trim() || !l.unit.trim()) return false;
-      if (l.parentItemCode.trim()) return true;
-      return Boolean(l.quantity && l.rate);
-    });
-    if (validLines.length === 0) {
-      toast.error("Add at least one complete line item");
+    if (!projectId) return;
+    setTitleTried(true);
+    if (titleError(title)) return;
+    const prepared = prepareLineItems(lines, { allowEmpty: true });
+    if (!prepared.ok) {
+      toast.error(prepared.message);
       return;
     }
     setCreating(true);
@@ -135,18 +128,13 @@ export default function ScopePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId, title,
-          lineItems: validLines.map((l) => ({
-            description: l.description, unit: l.unit, quantity: Number(l.quantity), rate: Number(l.rate),
-            itemCode: l.itemCode.trim() ? l.itemCode.trim() : undefined,
-            parentItemCode: l.parentItemCode.trim() ? l.parentItemCode.trim() : undefined,
-            breakdownPercentage: l.breakdownPercentage.trim() ? Number(l.breakdownPercentage) : undefined,
-          })),
+          lineItems: prepared.lineItems,
         }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed");
       toast.success("BOQ created");
       setOpen(false);
-      setTitle(""); setLines([emptyLine()]);
+      setTitle(""); setTitleTried(false); setLines([emptyLine()]);
       load();
     } catch (err) {
       toast.error(friendlyErrorMessage(err, "Failed to create BOQ"));
@@ -173,23 +161,12 @@ export default function ScopePage() {
             <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto pr-1">
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-ct-muted uppercase">Title</Label>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Civil Works - Phase 1" />
+                <BoqTitleField value={title} onChange={setTitle} error={titleTried ? titleError(title) : null} />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-ct-muted uppercase">Line Items</Label>
                 {lines.map((line, i) => (
-                  <div key={i} className="flex flex-wrap items-center gap-2 rounded-md border border-ct-border p-2">
-                    <Input className="min-w-[160px] flex-[2]" placeholder="Description" value={line.description} onChange={(e) => updateLine(i, "description", e.target.value)} />
-                    <Input className="w-20" placeholder="Unit" value={line.unit} onChange={(e) => updateLine(i, "unit", e.target.value)} />
-                    <Input className="w-24" placeholder="Qty" type="number" value={line.quantity} onChange={(e) => updateLine(i, "quantity", e.target.value)} />
-                    <Input className="w-28" placeholder="Rate" type="number" value={line.rate} onChange={(e) => updateLine(i, "rate", e.target.value)} />
-                    <Input className="w-28" placeholder="Item Code" value={line.itemCode} onChange={(e) => updateLine(i, "itemCode", e.target.value)} />
-                    <Input className="w-36" placeholder="Parent Item Code" value={line.parentItemCode} onChange={(e) => updateLine(i, "parentItemCode", e.target.value)} />
-                    <Input className="w-28" placeholder="Breakdown %" type="number" value={line.breakdownPercentage} onChange={(e) => updateLine(i, "breakdownPercentage", e.target.value)} />
-                    <Button className="shrink-0" variant="ghost" size="icon" aria-label="Remove line" onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))} disabled={lines.length === 1}>
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
+                  <BoqDraftLineRow key={i} line={line} onChange={(field, value) => updateLine(i, field, value)} onRemove={() => setLines((prev) => prev.filter((_, idx) => idx !== i))} removeDisabled={lines.length === 1} />
                 ))}
                 <Button variant="outline" size="sm" onClick={() => setLines((prev) => [...prev, emptyLine()])}>
                   <Plus className="size-3.5 mr-1" /> Add Line
@@ -197,7 +174,7 @@ export default function ScopePage() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={createBoq} disabled={creating || !title.trim()} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
+              <Button onClick={createBoq} disabled={creating} className="bg-ct-saffron hover:bg-ct-saffron-hover text-white">
                 {creating ? <Loader2 className="size-4 mr-2 animate-spin" /> : null}
                 Create BOQ
               </Button>

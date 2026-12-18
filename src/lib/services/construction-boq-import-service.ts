@@ -204,12 +204,12 @@ export function mapRowsToLineItems(rows: Record<string, unknown>[], mapping: Boq
       // R67 D-25: the preview's own wording, short enough to sit in a table
       // row and BLOCKING -- a sheet with a garbage quantity must not import
       // that line as a silent zero.
-      issues.push({ row: sheetRow, message: `Row ${sheetRow}: Qty is not a number`, blocking: true })
+      issues.push({ row: sheetRow, message: `Row ${sheetRow}: Qty "${quantityRaw}" is not a number`, blocking: true })
       return
     }
     if (isMalformedNumericCell(rateRaw)) {
       warnings.push(`Row ${idx + 2}: skipped (Rate "${rateRaw}" is not a number)`)
-      issues.push({ row: sheetRow, message: `Row ${sheetRow}: Rate is not a number`, blocking: true })
+      issues.push({ row: sheetRow, message: `Row ${sheetRow}: Rate "${rateRaw}" is not a number`, blocking: true })
       return
     }
 

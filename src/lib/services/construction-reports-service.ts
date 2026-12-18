@@ -852,6 +852,8 @@ export type ProgressSourceRow = {
   /** Latest percentComplete logged against this exact line, and its date. */
   percent: number | null
   percentDate: string | null
+  /** R-51: entry_basis of the row `percent` came from; a SNAPSHOT reading replaces delta quantity. */
+  percentBasis?: string | null
 }
 
 const normaliseItemCode = (code: string | null | undefined): string => (code ?? "").trim().toLowerCase()
@@ -881,13 +883,17 @@ export function foldProgressAcrossRevisions(
     const carried = code ? (rowsByCode.get(code) ?? []).filter((r) => r.boqId !== item.boqId) : []
     const contributing = [...direct, ...carried]
     if (contributing.length === 0) continue
-    qtyByItem.set(item.id, contributing.reduce((sum, r) => sum + Number(r.qty ?? 0), 0))
     let best: ProgressSourceRow | null = null
     for (const r of contributing) {
       if (r.percent === null || r.percent === undefined) continue
       // Latest reading by date; on a tie the current revision's own line wins.
       if (!best || (r.percentDate ?? "") > (best.percentDate ?? "")) best = r
     }
+    // R-51: a SNAPSHOT (percent-basis) reading REPLACES delta quantity -- the
+    // same rule the progress screen applies (work-progress-report.ts) -- so
+    // the quantity is dropped and computeEarnedValue() reads the percentage.
+    const snapshotWins = !!best && best.percentBasis === "SNAPSHOT" && Number(best.percent) > 0
+    qtyByItem.set(item.id, snapshotWins ? 0 : contributing.reduce((sum, r) => sum + Number(r.qty ?? 0), 0))
     if (best) latestPercentByItem.set(item.id, Number(best.percent))
   }
   return { qtyByItem, latestPercentByItem }
@@ -914,11 +920,11 @@ export async function loadProgressSourceRows(
     GROUP BY boq_line_item_id
   `)) as { boq_line_item_id: string; total_qty: number }[]
   const percentRows = (await db.execute(sql`
-    SELECT DISTINCT ON (boq_line_item_id) boq_line_item_id, percent_complete, entry_date::text AS entry_date
+    SELECT DISTINCT ON (boq_line_item_id) boq_line_item_id, percent_complete, entry_date::text AS entry_date, entry_basis
     FROM compliance.construction_work_progress_entries
     WHERE boq_line_item_id = ANY(ARRAY[${idsSql}])${dateFilter}
-    ORDER BY boq_line_item_id, entry_date DESC
-  `)) as { boq_line_item_id: string; percent_complete: number; entry_date: string }[]
+    ORDER BY boq_line_item_id, (entry_basis = 'SNAPSHOT') DESC, entry_date DESC
+  `)) as { boq_line_item_id: string; percent_complete: number; entry_date: string; entry_basis: string }[]
   const qtyById = new Map(qtyRows.map((r) => [r.boq_line_item_id, Number(r.total_qty)]))
   const pctById = new Map(percentRows.map((r) => [r.boq_line_item_id, r]))
   return lines
@@ -932,6 +938,7 @@ export async function loadProgressSourceRows(
         qty: qtyById.get(l.id) ?? 0,
         percent: pct ? Number(pct.percent_complete) : null,
         percentDate: pct ? String(pct.entry_date) : null,
+        percentBasis: pct ? String(pct.entry_basis) : null,
       }
     })
 }

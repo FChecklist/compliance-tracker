@@ -41,7 +41,7 @@
 // construction_customer_complaints) -- roughly half the 28 items needed a
 // real new fact recorded somewhere; the rest were already fully answerable
 // from existing tables and simply had never been joined this way before.
-import { and, asc, eq, gte, isNull, isNotNull, ne, lt, sql } from "drizzle-orm"
+import { and, asc, eq, gte, inArray, isNull, isNotNull, ne, lt, sql } from "drizzle-orm"
 import { withTenantContext, type TenantDb } from "@/lib/db/tenant-scoped"
 import {
   constructionSiteDiaries, constructionWorkProgressEntries,
@@ -50,9 +50,10 @@ import {
   constructionInterimBills, constructionInterimBillLineItems,
   constructionVendorDisputes, constructionCustomerComplaints,
   erpPurchaseInvoices, erpPurchaseInvoiceItems,
-  documents, projects,
+  documents, projects, esignatureSigners,
 } from "@/lib/db"
 import { ServiceError } from "./compliance-service"
+import { changeOrderTransitionAfter } from "./esignature-service"
 export { ServiceError }
 
 export type ExceptionsContext = { orgId: string }
@@ -206,7 +207,13 @@ export async function findOldDrawingProgress(db: TenantDb, orgId: string, projec
 // ─────────────────────────────────────────────────────────────────────────
 export const STUCK_APPROVAL_DAYS = 7
 
-export async function findStuckApprovals(db: TenantDb, orgId: string, projectId: string): Promise<ExceptionRecord[]> {
+/**
+ * EXC-ITEM-05 (Phase 2): the alert hook. Called with the stuck records and their scope when, and only when, some exist, so the
+ * caller can raise a notification. A hook that throws never loses the records or breaks the report.
+ */
+export type StuckApprovalsAlert = (records: ExceptionRecord[], scope: { orgId: string; projectId: string }) => void | Promise<void>
+
+export async function findStuckApprovals(db: TenantDb, orgId: string, projectId: string, onStuck?: StuckApprovalsAlert): Promise<ExceptionRecord[]> {
   const cutoff = new Date(Date.now() - STUCK_APPROVAL_DAYS * 24 * 60 * 60 * 1000)
   const rows = await db.query.constructionChangeOrders.findMany({
     where: and(
@@ -215,7 +222,15 @@ export async function findStuckApprovals(db: TenantDb, orgId: string, projectId:
     ),
     columns: { id: true, number: true, createdAt: true },
   })
-  return rows.map((r) => ({ id: r.id, detail: `CO-${r.number} has been pending_approval since ${r.createdAt.toISOString().slice(0, 10)}, over ${STUCK_APPROVAL_DAYS} days with no decision`, recordType: "change_order" as const }))
+  const records = rows.map((r) => ({ id: r.id, detail: `CO-${r.number} has been pending_approval since ${r.createdAt.toISOString().slice(0, 10)}, over ${STUCK_APPROVAL_DAYS} days with no decision`, recordType: "change_order" as const }))
+  if (onStuck && records.length > 0) {
+    try {
+      await onStuck(records, { orgId, projectId })
+    } catch (error) {
+      console.error("stuck-approvals alert hook failed:", error)
+    }
+  }
+  return records
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -382,7 +397,31 @@ export async function findBoqWithoutCustomerApproval(db: TenantDb, orgId: string
     where: and(eq(constructionBoqs.orgId, orgId), eq(constructionBoqs.projectId, projectId), eq(constructionBoqs.status, "approved"), isNull(constructionBoqs.customerApprovedAt)),
     columns: { id: true, version: true, title: true },
   })
-  return rows.map((r) => ({ id: r.id, detail: `BOQ v${r.version} ("${r.title}") is internally approved with no customer approval on record`, recordType: "boq" as const }))
+  if (rows.length === 0) return []
+
+  // EXC-ITEM-15/16 (Phase 2): the customer's approval is also on record when a change order priced into this BOQ revision was
+  // e-signed by every signer. "Signed" is esignature-service.ts's own change-order definition (changeOrderTransitionAfter: at
+  // least one signer, all signed), reused rather than re-derived, so the two can never disagree about what "signed" means.
+  const boqIds = new Set(rows.map((r) => r.id))
+  const changeOrders = await db.query.constructionChangeOrders.findMany({
+    where: and(eq(constructionChangeOrders.orgId, orgId), eq(constructionChangeOrders.projectId, projectId), isNotNull(constructionChangeOrders.boqRevisionId), isNotNull(constructionChangeOrders.esignatureRequestId)),
+    columns: { boqRevisionId: true, esignatureRequestId: true },
+  })
+  const linked = changeOrders.filter((c) => c.boqRevisionId && c.esignatureRequestId && boqIds.has(c.boqRevisionId))
+  const signedBoqIds = new Set<string>()
+  if (linked.length > 0) {
+    const requestIds = [...new Set(linked.map((c) => c.esignatureRequestId!))]
+    const signers = await db.query.esignatureSigners.findMany({
+      where: and(eq(esignatureSigners.orgId, orgId), inArray(esignatureSigners.requestId, requestIds)),
+      columns: { requestId: true, status: true },
+    })
+    const now = new Date()
+    for (const c of linked) {
+      const mine = signers.filter((s) => s.requestId === c.esignatureRequestId)
+      if (changeOrderTransitionAfter("sign", "change_order", mine, now)?.status === "approved") signedBoqIds.add(c.boqRevisionId!)
+    }
+  }
+  return rows.filter((r) => !signedBoqIds.has(r.id)).map((r) => ({ id: r.id, detail: `BOQ v${r.version} ("${r.title}") is internally approved with no customer approval on record`, recordType: "boq" as const }))
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -807,7 +846,7 @@ export async function getProjectExceptions(ctx: ExceptionsContext, projectId: st
  * exceptions-service.base.sql) -- the gap U22_REQUIREMENT_CHECKS.md finding 1
  * recorded for the fake-db tests.
  */
-export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsContext, projectId: string): Promise<ExceptionCheck[]> {
+export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsContext, projectId: string, hooks?: { onStuckApprovals?: StuckApprovalsAlert }): Promise<ExceptionCheck[]> {
   const project = await db.query.projects.findFirst({ where: and(eq(projects.id, projectId), eq(projects.orgId, ctx.orgId)) })
   if (!project) throw new ServiceError("Project not found", 404)
 
@@ -821,7 +860,7 @@ export async function getProjectExceptionsWithDb(db: TenantDb, ctx: ExceptionsCo
   push(2, "Extra work done, never billed", "An approved change order (cost impact != 0) linked to a BOQ revision with zero interim bills ever raised against it", await findApprovedChangeOrdersNeverBilled(db, ctx.orgId, projectId))
   push(3, "Site builds from the drawing but not confirmed", "Work-progress entry names a drawing with no confirmation recorded", await findUnconfirmedDrawingProgress(db, ctx.orgId, projectId))
   push(4, "Site builds from the old drawing", "Work-progress entry's named drawing is not the latest version", await findOldDrawingProgress(db, ctx.orgId, projectId))
-  push(5, "Approvals stuck", `Change order pending_approval for over ${STUCK_APPROVAL_DAYS} days with no decision`, await findStuckApprovals(db, ctx.orgId, projectId))
+  push(5, "Approvals stuck", `Change order pending_approval for over ${STUCK_APPROVAL_DAYS} days with no decision`, await findStuckApprovals(db, ctx.orgId, projectId, hooks?.onStuckApprovals))
   push(6, "Wrong approval given", "Change order approved by the same person who requested it", await findSelfApprovedChangeOrders(db, ctx.orgId, projectId))
   push(7, "Work without approval happened", "Work-progress entry recorded against a BOQ line whose BOQ was never approved, or dated before that BOQ's approval date", await findWorkWithoutApprovedBoq(db, ctx.orgId, projectId))
   push(9, "Work happened not billed", "BOQ line with logged progress but zero interim-bill line items ever raised", await findProgressNeverBilled(db, ctx.orgId, projectId))

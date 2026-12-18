@@ -1901,9 +1901,15 @@ export async function createBoqRevision(
 
     const previousItems = await db.query.constructionBoqLineItems.findMany({ where: eq(constructionBoqLineItems.boqId, parent.id) })
 
+    // Phase 2 (walk finding, 2026-12-08): the manual contract override lives on the
+    // BOQ header and was silently dropped when a revision was created, so a UI
+    // revision showed the rollup total instead of the agreed figure. Carry the
+    // whole override set forward; applyContractOverride() remains the only writer.
     const [boq] = await db.insert(constructionBoqs).values({
       orgId: ctx.orgId, projectId: parent.projectId, version: parent.version + 1,
       parentBoqId: parent.id, title: input.title?.trim() || parent.title, createdById: ctx.userId,
+      contractValueOverride: parent.contractValueOverride, overrideActorId: parent.overrideActorId,
+      overrideAt: parent.overrideAt, overrideReason: parent.overrideReason, evidenceArtefactRef: parent.evidenceArtefactRef,
     }).returning()
 
     // R44 seq3 fix (real defect, found while building the COMPARE archetype):
