@@ -1142,6 +1142,9 @@ jobs:
           bunx playwright test "${{ github.event.inputs.projexa_spec_grep || 'env1.spec.ts' }}" --workers=1 2>&1 | tee ../playwright-env1-projexa.log
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:3100
+          # R-40 (approved 11 Dec 2026): the sign-in helper needs PROJEXA project's service-role key, not compliance-tracker's.
+          # Owner adds the value as the repo secret PROJEXA_SUPABASE_SERVICE_ROLE_KEY (GitHub UI only).
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PROJEXA_SUPABASE_SERVICE_ROLE_KEY }}
 
       # W-CI follow-up (2026-09-13, follow-up to compliance-tracker#1719 /
       # projexa#263): projexa#263 added playwright/redacted-reporter.ts (a
