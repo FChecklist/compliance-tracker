@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { createHmac } from "node:crypto"
 import { buildMessage, handleSendEmail, renderGoTemplate, type HookDeps } from "./handler"
+import { withMark139HtmlAtTop } from "../_shared/mark139.ts"
 
 const dir = new URL("./", import.meta.url)
 const magicHtml = readFileSync(new URL("magic-link.html", dir), "utf8")
@@ -83,5 +84,39 @@ describe("dpdp-auth-send-email hook", () => {
   test("the function's copy of the template is byte-identical to supabase/auth-templates", () => {
     expect(magicHtml).toBe(readFileSync(new URL("../../auth-templates/magic-link.html", dir), "utf8"))
     expect(magicSubject).toBe(readFileSync(new URL("../../auth-templates/magic-link.subject.txt", dir), "utf8"))
+  })
+})
+
+// S-B2 (11 Dec 2026): the 139 mark (Devanagari १३९) must be the FIRST element of the body of every sign-in mail,
+// once only, and the mail that goes to Resend or Cloudflare must carry it. These tests check the send itself.
+describe("dpdp-auth-send-email: the 139 mark at the top of the mail", () => {
+  const MARK = "१३९" // U+0967 U+0969 U+096F
+  test("the mark is the Devanagari number, not Latin digits", () => {
+    expect([...MARK].map((c) => c.codePointAt(0)!.toString(16))).toEqual(["967", "969", "96f"])
+  })
+  test("the mail body sent to Resend has the mark once, as the first child of <body>", async () => {
+    const sent: string[] = []
+    const env: Record<string, string> = { SEND_EMAIL_HOOK_SECRET: SECRET, SUPABASE_URL: "https://p.supabase.co", RESEND_API_KEY: "re_x" }
+    const f = (async (_url: string, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)).html)
+      return new Response("{}", { status: 200 })
+    }) as unknown as typeof fetch
+    const d: HookDeps = { env: (k) => env[k] ?? "", fetch: f, now: () => NOW, magicHtml, magicSubject }
+    expect((await handleSendEmail(signed(payload()), d)).status).toBe(200)
+    expect(sent.length).toBe(1)
+    const html = sent[0]
+    expect(html.split(MARK).length - 1).toBe(1)
+    // If the mail has a <body> tag, the mark must be right after it. A fragment with no <body> gets the mark in front.
+    const afterBody = html.replace(/^[\s\S]*?<body[^>]*>/i, "")
+    expect(afterBody.startsWith('<div class="mark139"')).toBe(true)
+    expect(html).toContain('aria-hidden="true"')
+  })
+  test("a retry does not stack a second mark", () => {
+    const once = withMark139HtmlAtTop("<html><body><p>Hi</p></body></html>")
+    expect(withMark139HtmlAtTop(once)).toBe(once)
+    expect(once.split(MARK).length - 1).toBe(1)
+  })
+  test("an empty body stays empty", () => {
+    expect(withMark139HtmlAtTop("")).toBe("")
   })
 })
