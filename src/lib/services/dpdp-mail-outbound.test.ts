@@ -86,20 +86,21 @@ describe("From, envelope and Resend body", () => {
       to: ["p@client-org.in"],
       reply_to: `dpdp+mon.${REF}@veridian-aios.com`,
       subject: "[VERIDIAN DPDP · Monday] Hello",
-      html: `<p>h</p>${MARK_139_HTML}`,   // dpdp 0.2.3: the Devanagari mark ends every mail, once
-      text: `t
+      html: `${MARK_139_HTML}<p>h</p>`,   // S-B2 (GATES rule): the Devanagari mark is the FIRST thing in every mail, once
+      text: `${MARK_139}
 
-${MARK_139}
+t
 `,
       headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "X-Veridian-Class": "monday", "X-Veridian-Ref": REF },
     })
   })
 
-  test("a full HTML mail gets the mark just before </body>, once, so the markup stays valid", () => {
+  test("a full HTML mail gets the mark as the first child of <body>, once", () => {
     const out = buildOutbound("monday", "Hello", { ref: REF })
     const html = resendPayload("p@client-org.in", out, { html: "<html><body><p>h</p></BODY></html>", text: "t" }).html
-    expect(html).toBe(`<html><body><p>h</p>${MARK_139_HTML}</BODY></html>`)
-    expect(html.split('class="mark139"').length).toBe(2)
+    expect(html).toBe(`<html><body>${MARK_139_HTML}<p>h</p></BODY></html>`)
+    // Plain-English: the mark's class is now "mark139 notranslate" (GATES rule 7); count the mark by its class name.
+    expect(html.split('class="mark139 notranslate"').length).toBe(2)
   })
 
   test("uuidOrNull passes dashed and undashed uuids, turns anything else into null", () => {
