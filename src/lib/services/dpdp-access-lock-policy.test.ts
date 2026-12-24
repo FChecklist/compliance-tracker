@@ -33,6 +33,10 @@ const TRIAL_DATE_READERS: Record<string, string> = {
   '0694_dpdp_ai_link_register.sql': 'dpdp_ai_link_register(plan) only READS the plan band and trial end for a read-only register',
   '0720_dpdp_ai_link_hide_emails_default.sql': 'copy of the 0694 dpdp_ai_link_register body; it still only READS the plan band and trial end',
   '0755_dpdp_pricing_trial_pack_and_per_client.sql': 'only WRITES the trial end on a new subscription row (sign-up now opens the account, a payment or a declaration with no row yet); it grants time, it refuses nothing',
+  // DPDP-021 port (2026-12-24), proposed and NOT APPLIED: each re-writes an existing function body and adds no new use of the date
+  '0764_dpdp_invite_pending_approval.sql': 'copy of the dpdp_ai_link_register body; it still only READS the plan band and trial end',
+  '0771_dpdp_events_without_email.sql': 'copy of the sign-up core; it WRITES the 30-day trial, refuses nothing',
+  '0774_dpdp_icp_starter_at_creation.sql': 'copy of the sign-up core; it WRITES the 30-day trial, refuses nothing',
 }
 
 /** Later migrations that re-write one of the three callers of the lock (the caller keeps calling the one lock function; the lock itself is never copied). */
