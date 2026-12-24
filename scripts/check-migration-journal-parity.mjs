@@ -35,6 +35,8 @@
 //                  fresh database would grant and never revoke).
 //   DEBT        -- real schema that IS missing from fresh databases. Each entry
 //                  names its fault row. Emptying this category closes the fault.
+//   PENDING     -- a proposed migration that is NOT APPLIED and must not be applied
+//                  by any run until the owner approves it; journal it then.
 //
 // A NEW unlisted orphan fails the build. That is the regression this exists to
 // stop: it is what would have caught all four of 2026-09-08's, on the commit
@@ -58,6 +60,35 @@ const ALLOWED = {
   "0566_r75_phase0_backup_temp_bypassrls_revoke": { cat: "OPERATIONAL", note: "revoke half of the 0564 pair" },
   "0567_r75_phase0_backup_temp_bypassrls_grant_2": { cat: "OPERATIONAL", note: "temporary BYPASSRLS; paired with 0568 revoke -- must never replay" },
   "0568_r75_phase0_backup_temp_bypassrls_revoke_2": { cat: "OPERATIONAL", note: "revoke half of the 0567 pair" },
+  // DPDP-021 (2026-12-24): proposed schema held out of the journal on purpose, so that nothing applies it.
+  "0764_dpdp_invite_pending_approval": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0765_dpdp_consent_token_hash": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0766_dpdp_grievance_officer_designation": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0767_dpdp_monday_digest_0900_ist": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0768_dpdp_membership_app_runtime_no_write": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0769_dpdp_grievance_officer_target_30_days": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0770_dpdp_event_append_only": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0771_dpdp_events_without_email": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0772_dpdp_owner_invite_state": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0773_dpdp_contact_kind": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0774_dpdp_icp_starter_at_creation": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0775_dpdp_recipient_groups": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0776_dpdp_policy_text": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0777_dpdp_save_officer": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0778_dpdp_public_page": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0779_dpdp_icp_item_answer": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0780_dpdp_answer_link": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0781_dpdp_my_clients_pending_since": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0782_dpdp_decision_record": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0783_dpdp_decision_email": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0784_dpdp_own_history": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0785_dpdp_answer_undo": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0786_dpdp_email_log": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0787_dpdp_reply_14_days": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0790_dpdp_public_page_approval": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0793_dpdp_icp_starter_all_12": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0795_dpdp_officer_appointment_choice": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0797_dpdp_plain_wording": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
 }
 
 const journal = JSON.parse(fs.readFileSync(path.join(DRIZZLE, "meta", "_journal.json"), "utf8"))
@@ -95,8 +126,9 @@ for (const k of Object.keys(ALLOWED)) {
 
 const debt = orphans.filter((o) => ALLOWED[o]?.cat === "DEBT")
 const ops = orphans.filter((o) => ALLOWED[o]?.cat === "OPERATIONAL")
+const pending = orphans.filter((o) => ALLOWED[o]?.cat === "PENDING")
 console.log(`migration journal parity: ${files.length} .sql files, ${journal.entries.length} journal entries`)
-console.log(`  unjournaled: ${orphans.length}  (${debt.length} DEBT, ${ops.length} OPERATIONAL, ${orphans.length - debt.length - ops.length} UNLISTED)`)
+console.log(`  unjournaled: ${orphans.length}  (${debt.length} DEBT, ${ops.length} OPERATIONAL, ${pending.length} PENDING, ${orphans.length - debt.length - ops.length - pending.length} UNLISTED)`)
 if (debt.length) {
   console.log(`\n  DEBT -- real schema missing from fresh databases (fault R81_F37):`)
   for (const d of debt) console.log(`    ${d}`)
