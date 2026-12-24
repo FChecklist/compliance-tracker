@@ -1,3 +1,6 @@
+# NO DATABASE ON PULL REQUESTS (owner decision 2026-12-24). On a `pull_request` run no job here receives a database URL or Supabase key.
+# The jobs keep their names (several are required checks) and still run their repo-only checks; their live-database checks run on push
+# to main and on workflow_dispatch. A new step that needs a database must use the same `github.event_name != 'pull_request' && ...` guard.
 name: CI
 on:
   push: { branches: [main] }
@@ -327,7 +330,8 @@ jobs:
       #     2026-09-03 and were repaired; this keeps the count at zero.
       - run: node scripts/check-migration-integrity.mjs
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Empty on a pull request: the database leg warns and skips there (see the header of this file).
+          DATABASE_URL: ${{ github.event_name != 'pull_request' && secrets.DATABASE_URL || '' }}
       # R81 (2026-09-08): the file<->journal leg of AR-12, which the script
       # above deliberately does NOT check (see its header: it cites the three
       # 0294-0296 orphans as the reason a hard parity rule would fail).
@@ -419,7 +423,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: node scripts/check-migration-schema-drift.mjs
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Empty on a pull request: the database leg warns and skips there (see the header of this file).
+          DATABASE_URL: ${{ github.event_name != 'pull_request' && secrets.DATABASE_URL || '' }}
   screen-definition-labels-check:
     # R67 lane I (WS-I item I-01). compliance.screen_definitions is the M28
     # screen registry PROJEXA renders its column headers from, and two rows
@@ -459,7 +464,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: node scripts/check-screen-definition-labels.mjs
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Empty on a pull request: the database leg warns and skips there (see the header of this file).
+          DATABASE_URL: ${{ github.event_name != 'pull_request' && secrets.DATABASE_URL || '' }}
   graph-drift-check:
     # R67 Part B, item 1.7 (PART_B_STATUS.md "1.7 remaining" section) -- CI
     # wrapper around the self-healing SQL pair applied and proven live in
@@ -491,7 +497,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: node scripts/verify-graph-drift.mjs
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Empty on a pull request: the database leg warns and skips there (see the header of this file).
+          DATABASE_URL: ${{ github.event_name != 'pull_request' && secrets.DATABASE_URL || '' }}
   new-test-coverage:
     name: New Test Coverage Check
     runs-on: ubuntu-latest
@@ -617,9 +624,9 @@ jobs:
     # the LIVE database for up to 40 minutes with --workers=1; two or three of them at once (several PRs, several sessions) starved the shared
     # database: the AI work-link guide answered 503 and the database-touching checks (Graph Drift, Migration Schema Drift, Screen Definition Label,
     # Migration Integrity) crashed with FATAL. The check is not required, so a run that is replaced while waiting is acceptable; queueing is not.
-    # On a pull request it runs only when the PR carries the label `run-env1` (push to main, workflow_dispatch and the weekly schedule are unchanged):
-    # an unlabelled PR push no longer launches 40 minutes of browsers against the live database.
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-env1')
+    # Never runs on a pull request (owner decision 2026-12-24: pull request checks connect to no database). It runs on push to main and on
+    # workflow_dispatch; the former `run-env1` PR label no longer does anything.
+    if: github.event_name != 'pull_request'
     concurrency:
       group: env1-live-database
       cancel-in-progress: false
@@ -1300,6 +1307,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: node scripts/check-register-consistency.mjs
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Empty on a pull request: the script reports SKIPPED there (see the header of this file).
+          SUPABASE_URL: ${{ github.event_name != 'pull_request' && secrets.SUPABASE_URL || '' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ github.event_name != 'pull_request' && secrets.SUPABASE_SERVICE_ROLE_KEY || '' }}
           PAT_FCHECKLIST: ${{ secrets.PAT_FCHECKLIST }}
