@@ -1,10 +1,10 @@
 /// <reference types="bun-types" />
 // Project: CMPL (DPDP)   Change: DPDP-021..024   Date: 2026-12-24
 // Offline proof on PGlite (a database inside the test process; no live database is touched) for the ported, NOT APPLIED migrations
-// drizzle/0764 to 0786 and their down files. The older migrations are replayed first, on a small stand-in for Supabase.
+// drizzle/0764 to 0797 (the numbers not in use are skipped) and their down files. The older migrations are replayed first, on a small stand-in for Supabase.
 //   023: for every file, take a picture of the schema, apply the file, apply its down file, and compare the two pictures.
 //        The picture is read from the system catalogs (PGlite has no pg_dump), so it is equivalent to, not the same as, a schema dump.
-//   024: a firm signs up and creates a client, with all of 0764 to 0786 applied.
+//   024: a firm signs up and creates a client, with all of 0764 to 0797 applied.
 // Run: bun test --isolate src/lib/services/dpdp-pending-0764-0786.pglite.test.ts
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { PGlite } from '@electric-sql/pglite'
@@ -106,6 +106,11 @@ const PENDING = [
   '0784_dpdp_own_history',
   '0785_dpdp_answer_undo',
   '0786_dpdp_email_log',
+  '0787_dpdp_reply_14_days',
+  '0790_dpdp_public_page_approval',
+  '0793_dpdp_icp_starter_all_12',
+  '0795_dpdp_officer_appointment_choice',
+  '0797_dpdp_plain_wording',
 ]
 
 // psql-only lines (\set ...) and the two extensions a stock database lacks are dropped before running a file.
@@ -203,7 +208,21 @@ describe('DPDP-023: each down file puts the schema back', () => {
   })
 })
 
-describe('DPDP-024: a firm signs up and creates a client, with 0764 to 0786 applied', () => {
+describe('0787 rollback: reply dates saved before the change come back', () => {
+  test('an open request is pulled in to 14 days and the down file restores its old date', async () => {
+    const db = await baseDatabase()
+    for (const name of PENDING.filter((n) => n < '0787')) await up(db, name)
+    await db.exec(`insert into dpdp.identity (id, primary_email) values ('i-0787', 'person@example.test')`)
+    await db.exec(`insert into dpdp.person_request (identity_id, kind, ticket_no, received_at, due_at) values ('i-0787', 'access', 'T-0787', '2026-12-01', '2026-12-31')`)
+    const due = async () => (await db.query<{ d: string }>(`select to_char(due_at, 'YYYY-MM-DD') as d from dpdp.person_request where ticket_no = 'T-0787'`)).rows[0].d
+    await up(db, '0787_dpdp_reply_14_days')
+    expect(await due()).toBe('2026-12-15')
+    await down(db, '0787_dpdp_reply_14_days')
+    expect(await due()).toBe('2026-12-31')
+  }, 300_000)
+})
+
+describe('DPDP-024: a firm signs up and creates a client, with 0764 to 0797 applied', () => {
   type J = Record<string, any>
   const FIRM_OWNER = 'partner@firm.test'
   const CLIENT_OWNER = 'principal@client.test'

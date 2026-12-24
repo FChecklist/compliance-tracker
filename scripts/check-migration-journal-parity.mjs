@@ -84,6 +84,11 @@ const ALLOWED = {
   "0784_dpdp_own_history": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
   "0785_dpdp_answer_undo": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
   "0786_dpdp_email_log": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0787_dpdp_reply_14_days": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0790_dpdp_public_page_approval": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0793_dpdp_icp_starter_all_12": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0795_dpdp_officer_appointment_choice": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
+  "0797_dpdp_plain_wording": { cat: "PENDING", note: "DPDP port from veridian-dpdp, NOT APPLIED; must not be journaled until the owner approves applying it" },
 }
 
 const journal = JSON.parse(fs.readFileSync(path.join(DRIZZLE, "meta", "_journal.json"), "utf8"))
