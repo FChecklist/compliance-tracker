@@ -13,6 +13,24 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## December 2026 merges, recorded 2026-12-24
+
+Pull requests merged into `main` from 1 to 24 December 2026, taken from GitHub. Merged does not mean deployed: deployment is unverified for every item here.
+
+DPDP:
+
+- #2223 (2026-12-01, f06af891) dpdp-app 0.2.1: canonical host is dpdp.veridian-aios.com
+- #2224 (2026-12-02, 5d5b8f42) dpdp-app 0.2.2: legal-page fixes (India only, rupee sign, no tick boxes, 139 mark, health route)
+- #2225 (2026-12-04, d6c05ae1) dpdp-app 0.2.3: Devanagari १३९ mark on every page, kinder words for removing data
+
+Other:
+
+- #2229 (2026-12-10, 0afc89e3) projexa-api edge: POST /api/projects refuses a bad name with 400
+- #2232 (2026-12-11, 26a54815) projexa-api edge: schedule and milestone PATCH refuse fields the screens do not send
+- #2236 (2026-12-17, 800fc7c1) testing history, 18 Oct to 17 Dec 2026
+- #2239 (2026-12-24, eca339d2) @claude GitHub Action pinned to Sonnet 5.5
+- #2240 (2026-12-24, b2d3f6a0) pull request checks connect to no database
+
 ## R46 P9 seq36 -- documentation standards + this CHANGELOG (this PR, 2026-08-25)
 `docs/DOCUMENTATION_STANDARDS.md` (new) + this file (new). Docs-only.
 
