@@ -420,6 +420,11 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     const mem = lookup ? await lookup(token, verdict.sub, company) : ({ ok: false } as const)
     if (!mem.ok) return thrown(req, deps) // a database error / a company id that is not a UUID: nothing in the handler catches it
     if (!mem.row) return json(req, deps, 403, { error: "Not a member of this company" })
+    // The gates above used the role in the person's own organisation; the role in THIS company decides here (projexa requireCompanyScope).
+    const companyRole = mem.row.role
+    if (!checkApiWriteAccess(method, apiPath, companyRole).allowed || !checkApiReadAccess(method, apiPath, companyRole).allowed) {
+      return json(req, deps, 403, { error: "Forbidden: your role does not permit this action" })
+    }
     workOrg = company
   }
 

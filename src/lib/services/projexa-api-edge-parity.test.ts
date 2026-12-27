@@ -155,6 +155,25 @@ describe("projexa-api parity contract: the edge handler answers exactly what PRO
   }
 })
 
+describe("company routes: the role in the company being read decides", () => {
+  const COMPANY = "11111111-1111-4111-8111-111111111111"
+  const run = (role: string) =>
+    runEdge(
+      { name: "x", method: "GET", path: `/api/dashboard-hierarchy/companies/${COMPANY}/dashboard`, who: "owner", upstream: { kind: "json", status: 200, body: { totalProjects: 1 } } as Upstream },
+      { companyMembership: async () => ({ ok: true, row: { role } }), orgKey: async () => "k" },
+    )
+  test("an owner elsewhere who is only a client viewer or member of this company is refused, with no upstream call", async () => {
+    for (const role of ["client_viewer", "site_engineer", "member"]) {
+      const out = await run(role)
+      expect(out.status).toBe(403)
+      expect(out.upstream_calls).toHaveLength(0)
+    }
+  })
+  test("a project manager of this company is answered", async () => {
+    expect((await run("pm")).status).toBe(200)
+  })
+})
+
 describe("AUDIT-100 A2 batch 7: the per-instance TTL cache, replayed as the Next pipeline answered it (sequences against one cache, a moving clock)", () => {
   for (const { sequence, expect: want } of golden.sequences) {
     test(sequence.name, async () => {
