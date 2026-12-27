@@ -321,7 +321,7 @@ const EXEMPT_ROUTES: Array<{ path: string; category: string; reason: string }> =
   {"path":"src/app/api/dpdp/artefacts/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession() on both GET and POST."},
   {"path":"src/app/api/dpdp/artefacts/[artefactId]/accept/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession()."},
   {"path":"src/app/api/dpdp/relationships/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession() on both GET and POST; POST additionally requires `ctx.level === \"owner\"` inline."},
-  {"path":"src/app/api/dpdp/relationships/[relationshipId]/sign/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession(); signRelationshipAgreement() additionally re-checks the relationship's fromOrg equals the caller's own org before allowing the signature."},
+  {"path":"src/app/api/dpdp/relationships/[relationshipId]/sign/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSigner(); signRelationshipAgreement() additionally re-checks the relationship's fromOrg equals the caller's own org before allowing the signature."},
   {"path":"src/app/api/dpdp/consent-campaigns/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession()."},
   {"path":"src/app/api/dpdp/principal-groups/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession() on both GET and POST."},
   {"path":"src/app/api/dpdp/rights-requests/[requestId]/answer/route.ts","category":"SERVICE_LAYER_GATED","reason":"requireDpdpSession()."},

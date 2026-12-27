@@ -62,3 +62,8 @@ export function hasRole(dbUser: { role: string } | null, minimumRole: UserRole):
   const requiredRank = ROLE_RANK[minimumRole]
   return userRank >= requiredRank
 }
+
+/** May someone with `actorRole` hand out `grantedRole`? Only their own level or below (CHG-CMPL-20261228-001). */
+export function canGrantRole(actorRole: string, grantedRole: string): boolean {
+  return (ROLE_RANK[grantedRole as UserRole] ?? Infinity) <= (ROLE_RANK[actorRole as UserRole] ?? 0)
+}

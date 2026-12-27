@@ -16,6 +16,8 @@ export async function markOnePageJobDone(obligationId: string) {
 export async function saveFirstVisitAssignments(membershipId: string, assignments: AreaAssignment[]) {
   const ctx = await getDpdpAuthContext()
   if (!ctx) throw new Error("Not signed in")
+  // Naming people gives them jobs and roles, so only the owner may do it (CHG-CMPL-20261228-001).
+  if (ctx.level !== "owner") throw new Error("Only the boss can name people")
   await completeOwnerFirstVisit(ctx.orgId, ctx.identityId, "Owner", membershipId, assignments)
   revalidatePath("/dpdp/home")
 }

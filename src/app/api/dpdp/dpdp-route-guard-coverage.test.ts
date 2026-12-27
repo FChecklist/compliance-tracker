@@ -60,6 +60,17 @@ const CLASSIFICATION: Record<string, { category: Category; why: string }> = {
   "src/app/api/dpdp/public-page/publish/route.ts": { category: "OWNER_ONLY", why: "publishing the public page is an owner action" },
   "src/app/api/dpdp/notices/route.ts": { category: "OWNER_ONLY", why: "publishing a notice version is an owner action" },
   "src/app/api/dpdp/grievance-officer/route.ts": { category: "OWNER_ONLY", why: "appointing the Grievance Officer is an owner action" },
+  "src/app/api/dpdp/breach/[breachId]/board-notified/route.ts": { category: "OWNER_ONLY", why: "recording that the Board was told" },
+  "src/app/api/dpdp/breach/[breachId]/individuals-notified/route.ts": { category: "OWNER_ONLY", why: "recording that people were told" },
+  "src/app/api/dpdp/consent-campaigns/route.ts": { category: "OWNER_ONLY", why: "sending consent mail for the organisation" },
+  "src/app/api/dpdp/grievances/[grievanceId]/officer-decision/route.ts": { category: "OWNER_ONLY", why: "recording a grievance decision (owner, or the Grievance Officer)" },
+  "src/app/api/dpdp/rights-requests/[requestId]/answer/route.ts": { category: "OWNER_ONLY", why: "answering a rights request (owner, or the Grievance Officer)" },
+  "src/app/api/dpdp/obligations/[obligationId]/accept/route.ts": { category: "OWNER_ONLY", why: "accepting submitted work" },
+  "src/app/api/dpdp/obligations/[obligationId]/reject/route.ts": { category: "OWNER_ONLY", why: "sending submitted work back" },
+  "src/app/api/dpdp/artefacts/[artefactId]/accept/route.ts": { category: "OWNER_ONLY", why: "accepting evidence" },
+  "src/app/api/dpdp/relationships/[relationshipId]/sign/route.ts": { category: "OWNER_ONLY", why: "signing binds the organisation" },
+  "src/app/api/dpdp/ai-work/[proposalId]/apply/route.ts": { category: "OWNER_ONLY", why: "applying an AI proposal is the owner's confirmation" },
+  "src/app/api/dpdp/ai-work/[proposalId]/discard/route.ts": { category: "OWNER_ONLY", why: "discarding an AI proposal is the owner's confirmation" },
   "src/app/api/dpdp/obligations/[obligationId]/assign/route.ts": { category: "OWNER_ONLY", why: "assigning a job to someone is an owner action" },
 }
 
