@@ -291,7 +291,11 @@ export async function completeOwnerFirstVisit(
  */
 export async function acknowledgeRoleWelcome(orgId: string, actorIdentityId: string, actorLabel: string, membershipId: string) {
   return withDpdpContext({ orgId }, async (tx) => {
-    await tx.update(dpdpMembership).set({ firstVisitSeenAt: new Date() }).where(eq(dpdpMembership.id, membershipId))
+    // The id comes from the browser, so it must be the caller's own membership in this organisation.
+    const own = await tx.update(dpdpMembership).set({ firstVisitSeenAt: new Date() })
+      .where(and(eq(dpdpMembership.id, membershipId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.identityId, actorIdentityId)))
+      .returning({ id: dpdpMembership.id })
+    if (!own.length) throw new ServiceError("That is not your membership", 403)
     await logDpdpEvent({ orgId, actorIdentityId, actorLabel, kind: "membership_first_visit_acknowledged", summary: `${actorLabel} saw their DPDP jobs for the first time` }, tx)
   })
 }
@@ -311,7 +315,10 @@ export async function acknowledgeRoleWelcome(orgId: string, actorIdentityId: str
 export async function flagNotMe(orgId: string, actorIdentityId: string, actorLabel: string, membershipId: string) {
   return withDpdpContext({ orgId }, async (tx) => {
     const now = new Date()
-    await tx.update(dpdpMembership).set({ firstVisitSeenAt: now, saidNotMeAt: now }).where(eq(dpdpMembership.id, membershipId))
+    const own = await tx.update(dpdpMembership).set({ firstVisitSeenAt: now, saidNotMeAt: now })
+      .where(and(eq(dpdpMembership.id, membershipId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.identityId, actorIdentityId)))
+      .returning({ id: dpdpMembership.id })
+    if (!own.length) throw new ServiceError("That is not your membership", 403)
     await logDpdpEvent({ orgId, actorIdentityId, actorLabel, kind: "membership_said_not_me", summary: `${actorLabel} said this isn't them -- needs reassigning` }, tx)
   })
 }
