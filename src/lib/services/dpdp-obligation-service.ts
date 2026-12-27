@@ -94,6 +94,14 @@ async function loadObligationOrThrow(tx: TenantDb, orgId: string, obligationId: 
   return obligation
 }
 
+/** Loads a job for someone who wants to act on it: only the person it was given to, or the owner, may. */
+async function loadOwnObligationOrThrow(tx: TenantDb, orgId: string, actorIdentityId: string, obligationId: string) {
+  const obligation = await loadObligationOrThrow(tx, orgId, obligationId)
+  const member = await tx.query.dpdpMembership.findFirst({ where: and(eq(dpdpMembership.identityId, actorIdentityId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.state, "active")) })
+  if (!member || (obligation.assignedPersonId !== actorIdentityId && member.level !== "owner")) throw new ServiceError("Not your job", 403)
+  return obligation
+}
+
 export async function assignObligation(orgId: string, actorIdentityId: string, obligationId: string, assignedPersonId: string) {
   return withDpdpContext({ orgId }, async (tx) => {
     await loadObligationOrThrow(tx, orgId, obligationId)
@@ -106,7 +114,7 @@ export async function assignObligation(orgId: string, actorIdentityId: string, o
 /** "Done — send it" -- the person doing the work says it's done; nothing closes until someone else checks it. */
 export async function submitObligation(orgId: string, actorIdentityId: string, actorLabel: string, obligationId: string, note: string) {
   return withDpdpContext({ orgId }, async (tx) => {
-    const obligation = await loadObligationOrThrow(tx, orgId, obligationId)
+    const obligation = await loadOwnObligationOrThrow(tx, orgId, actorIdentityId, obligationId)
     if (obligation.state === "closed") throw new ServiceError("Already closed", 409)
     const [updated] = await tx.update(dpdpObligation).set({ state: "submitted", progressDone: obligation.progressTotal }).where(eq(dpdpObligation.id, obligationId)).returning()
     await logDpdpEvent({ orgId, actorIdentityId, actorLabel, kind: "obligation_submitted", summary: "Said it is done", detail: note }, tx)
@@ -126,7 +134,7 @@ export async function markObligationStuck(orgId: string, actorIdentityId: string
 /** "Not my job" -- sends it back to open/unassigned so the owner can give it to someone else. */
 export async function markObligationNotMyJob(orgId: string, actorIdentityId: string, actorLabel: string, obligationId: string, reason: string) {
   return withDpdpContext({ orgId }, async (tx) => {
-    await loadObligationOrThrow(tx, orgId, obligationId)
+    await loadOwnObligationOrThrow(tx, orgId, actorIdentityId, obligationId)
     const [updated] = await tx.update(dpdpObligation).set({ state: "open", assignedPersonId: null }).where(eq(dpdpObligation.id, obligationId)).returning()
     await logDpdpEvent({ orgId, actorIdentityId, actorLabel, kind: "obligation_not_my_job", summary: "Sent back — not their job", detail: reason }, tx)
     return updated
@@ -169,10 +177,8 @@ export async function listSubmittedForReview(orgId: string): Promise<ObligationW
 // view-model), never by a separate reviewer-accept step).
 export async function markObligationDone(orgId: string, actorIdentityId: string, actorLabel: string, obligationId: string) {
   return withDpdpContext({ orgId }, async (tx) => {
-    const obligation = await loadObligationOrThrow(tx, orgId, obligationId)
-    // Only the person the job was given to, or the owner, may say it is done (same rule as the dpdp_mark_done database function).
-    const member = await tx.query.dpdpMembership.findFirst({ where: and(eq(dpdpMembership.identityId, actorIdentityId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.state, "active")) })
-    if (!member || (obligation.assignedPersonId !== actorIdentityId && member.level !== "owner")) throw new ServiceError("Not your job", 403)
+    // Same rule as the dpdp_mark_done database function.
+    const obligation = await loadOwnObligationOrThrow(tx, orgId, actorIdentityId, obligationId)
     if (obligation.dependsOnObligationId) {
       const dep = await tx.query.dpdpObligation.findFirst({ where: eq(dpdpObligation.id, obligation.dependsOnObligationId) })
       if (dep && dep.state !== "closed") throw new ServiceError("Waiting — the step before this one isn't done yet", 409)
