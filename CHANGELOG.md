@@ -13,6 +13,12 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## Unreleased - one interim bill per approved claim (27 Dec 2026)
+
+- **What:** `generateInterimBill()` now takes a per-project transaction lock, and when a progress claim is being invoiced it re-checks and locks the claim row and marks it invoiced in the same transaction as the bill and invoice.
+- **Why:** repeated or simultaneous requests must produce one bill (AUD-CTK-02).
+- **Database:** no migration.
+
 ## R46 P9 seq36 -- documentation standards + this CHANGELOG (this PR, 2026-08-25)
 `docs/DOCUMENTATION_STANDARDS.md` (new) + this file (new). Docs-only.
 
