@@ -93,7 +93,7 @@ export async function checkPublicTicketRateLimit(ipAddress: string): Promise<Pub
 
 async function recordAttempt(ipAddress: string, orgId: string | null, wasSuccessful: boolean): Promise<void> {
   // Fire-and-forget, matches org-join-code-service.ts's recordAttempt() convention exactly.
-  db.insert(publicTicketSubmissionAttempts).values({ ipAddress, orgId, wasSuccessful }).then(() => {})
+  db.insert(publicTicketSubmissionAttempts).values({ ipAddress, orgId, wasSuccessful }).then(() => {}).catch((err) => console.error("[public-portal] attempt log failed:", err))
 }
 
 export async function submitPublicTicket(
@@ -116,6 +116,8 @@ export async function submitPublicTicket(
   if (!guestName) throw new ServiceError("guestName is required", 400)
   if (subject.length > MAX_SUBJECT_LENGTH) throw new ServiceError("subject is too long", 400)
   if (body.length > MAX_BODY_LENGTH) throw new ServiceError("body is too long", 400)
+  const email = input.guestEmail?.trim()
+  if (email && (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))) throw new ServiceError("guestEmail is not a valid e-mail address", 400)
 
   let org: Awaited<ReturnType<typeof getPublicOrgBySlug>>
   try {

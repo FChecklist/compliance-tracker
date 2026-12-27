@@ -18,6 +18,21 @@ function signBody(secret: string, body: string): string {
  * (migration 0313) for how a manual replay is distinguished from an
  * automatic one.
  */
+const DELIVERY_TIMEOUT_MS = 10_000
+const MAX_STORED_RESPONSE = 2_000
+
+/** False for addresses written as this machine or a private network. Names that only resolve to one are not detected here. */
+export function isPublicWebhookUrl(raw: string): boolean {
+  let host: string
+  try { host = new URL(raw).hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "") } catch { return false }
+  if (host === "localhost" || /\.(localhost|local|internal)$/.test(host)) return false
+  if (host.includes(":")) return !(host === "::" || host === "::1" || host.startsWith("::ffff:") || /^(f[cd]|fe[89ab])/.test(host))
+  const m = /^(\d+)\.(\d+)\.\d+\.\d+$/.exec(host)
+  if (!m) return true
+  const a = Number(m[1]), b = Number(m[2])
+  return !(a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))
+}
+
 // Exported for unit testing (see webhook-deliver.test.ts) -- not part of the
 // public API surface other modules should call directly; use deliverWebhook
 // or redeliverWebhookDelivery instead.
@@ -30,8 +45,14 @@ export async function sendWebhookAttempt(
   const body = JSON.stringify({ event: eventType, timestamp, data: payload });
   const signature = signBody(webhook.secret, body);
 
+  if (!isPublicWebhookUrl(webhook.url)) {
+    return { statusCode: null, response: "Not sent: the address is not a public one", success: false }
+  }
+
   try {
     const response = await fetch(webhook.url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -44,7 +65,7 @@ export async function sendWebhookAttempt(
 
     return {
       statusCode: response.status,
-      response: await response.text().catch(() => null),
+      response: await response.text().then((t) => t.slice(0, MAX_STORED_RESPONSE)).catch(() => null),
       success: response.status >= 200 && response.status < 300,
     };
   } catch (error) {
