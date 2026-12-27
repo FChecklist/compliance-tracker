@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server";
 import { db, loopDefinitions } from "@/lib/db";
 import { eq, inArray } from "drizzle-orm";
@@ -132,8 +131,10 @@ async function runActiveLoops() {
   return results;
 }
 
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
 export async function GET(request: NextRequest) {

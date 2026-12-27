@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { generateRecommendationsReport } from "@/lib/services/report-cadence-service"
 
@@ -13,8 +12,10 @@ import { generateRecommendationsReport } from "@/lib/services/report-cadence-ser
  * AI-performance report this mirrors: this computes and returns the report,
  * there is no dashboard/inbox surface to read it from later.
  */
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 export async function GET(request: NextRequest) {

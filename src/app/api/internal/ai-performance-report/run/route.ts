@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { generateAiPerformanceReport } from "@/lib/services/ai-performance-report-service"
 
@@ -16,8 +15,10 @@ import { generateAiPerformanceReport } from "@/lib/services/ai-performance-repor
  * historical record, that's a small additive migration (a report-snapshots
  * table) layered on top of this function, not a rewrite of it.
  */
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 export async function GET(request: NextRequest) {

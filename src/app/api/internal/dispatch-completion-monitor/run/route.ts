@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { db, organisations, monitorExecutionLog } from "@/lib/db"
 import { runDispatchCompletionSweep, DISPATCH_COMPLETION_MONITOR_NAME } from "@/lib/monitors/dispatch-completion-monitor"
@@ -47,8 +46,10 @@ const STALE_AFTER_MS = 24 * 60 * 60 * 1000 // matches the pull-based route's DEF
 // dispatch the same day it crosses that threshold -- 6-hourly checks were
 // never buying earlier detection in practice, only extra invocations.
 
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 async function runSweepAcrossAllOrgs(request: NextRequest) {

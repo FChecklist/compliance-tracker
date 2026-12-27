@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { runPipelineStuckDealDigest } from "@/lib/services/pipeline-stuck-deal-digest-service"
 
@@ -8,8 +7,10 @@ import { runPipelineStuckDealDigest } from "@/lib/services/pipeline-stuck-deal-d
  * call. Same shared-secret pattern as every other /api/internal/*\/run
  * route (see task-nudge-digest/run/route.ts, the pattern this mirrors).
  */
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 export async function GET(request: NextRequest) {

@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { scanForL2Violations, scanForL4PendingEscalations } from "@/lib/audit-cadence-scan"
 
@@ -14,8 +13,10 @@ import { scanForL2Violations, scanForL4PendingEscalations } from "@/lib/audit-ca
  * requirement (this is a background sweep, not a real-time alert path), so
  * daily is both plan-compliant and functionally sufficient.
  */
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 export async function GET(request: NextRequest) {

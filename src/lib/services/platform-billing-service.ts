@@ -13,6 +13,7 @@ import { eq, and, desc, sql } from "drizzle-orm"
 import { getLicenseStatus } from "@/lib/org-license-service"
 import { getOrgUsageForPeriod } from "@/lib/services/token-usage-service"
 import { chargeInvoice, type PaymentGatewayResult } from "@/lib/services/payment-gateway-client"
+import { ServiceError } from "@/lib/services/service-error"
 
 export type BillingPlan = typeof platformBillingPlans.$inferSelect
 export type BillingInvoice = typeof platformBillingInvoices.$inferSelect
@@ -98,7 +99,7 @@ export async function generateInvoiceForPeriod(
   periodEnd: Date
 ): Promise<{ invoice: BillingInvoice; payment: PaymentGatewayResult }> {
   const plan = await getBillingPlanForOrg(orgId)
-  if (!plan) throw new Error(`No billing plan resolved for org ${orgId} (not even the 'free' fallback -- has the platform_billing_plans seed run?)`)
+  if (!plan) throw new ServiceError(`No billing plan resolved for org ${orgId} (not even the 'free' fallback -- has the platform_billing_plans seed run?)`, 500)
 
   const [license, usage] = await Promise.all([
     getLicenseStatus(orgId),

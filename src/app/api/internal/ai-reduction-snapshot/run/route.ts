@@ -1,4 +1,3 @@
-import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { takeAiReductionSnapshot } from "@/lib/services/ai-reduction-service"
 
@@ -10,8 +9,10 @@ import { takeAiReductionSnapshot } from "@/lib/services/ai-reduction-service"
  * pattern as every other /api/internal/*\/run route (no user session for a
  * scheduled job). Scheduled for the 1st of each month, vercel.json.
  */
-function isAuthorized(request: NextRequest) {
-  return isCronAuthorized(request)
+function isAuthorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET
+  if (!secret) return false
+  return request.headers.get("authorization") === `Bearer ${secret}`
 }
 
 export async function GET(request: NextRequest) {
