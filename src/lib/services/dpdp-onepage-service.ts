@@ -200,6 +200,10 @@ export async function completeOwnerFirstVisit(
   orgId: string, actorIdentityId: string, actorLabel: string, membershipId: string, assignments: AreaAssignment[]
 ) {
   return withDpdpContext({ orgId }, async (tx) => {
+    // Checked here as well as by the caller: this writes jobs, roles and memberships, so the person doing it must be an owner.
+    const actor = await tx.query.dpdpMembership.findFirst({ where: and(eq(dpdpMembership.identityId, actorIdentityId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.state, "active")) })
+    if (actor?.level !== "owner") throw new ServiceError("Only the boss can name people", 403)
+
     const obligations = await tx.query.dpdpObligation.findMany({ where: eq(dpdpObligation.orgId, orgId) })
     const templateIds = [...new Set(obligations.map((o) => o.templateId))]
     const templates = templateIds.length ? await tx.query.dpdpObligationTemplate.findMany({ where: inArray(dpdpObligationTemplate.id, templateIds) }) : []
@@ -274,7 +278,7 @@ export async function completeOwnerFirstVisit(
       await logDpdpEvent({ orgId, actorIdentityId, actorLabel, kind: "membership_named_in_role", summary: `Named ${email} as ${a.area}` }, tx)
     }
 
-    await tx.update(dpdpMembership).set({ firstVisitSeenAt: new Date() }).where(eq(dpdpMembership.id, membershipId))
+    await tx.update(dpdpMembership).set({ firstVisitSeenAt: new Date() }).where(and(eq(dpdpMembership.id, membershipId), eq(dpdpMembership.orgId, orgId)))
   })
 }
 
