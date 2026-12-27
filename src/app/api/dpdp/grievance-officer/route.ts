@@ -20,7 +20,12 @@ export async function POST(request: NextRequest) {
   if (result.ctx.level !== "owner") return NextResponse.json({ error: "Only the boss can appoint the officer" }, { status: 403 })
   try {
     const body = await request.json()
-    const officer = await appointGrievanceOfficer({ orgId: result.ctx.orgId, actorIdentityId: result.ctx.identityId, ...body })
+    const officer = await appointGrievanceOfficer({
+      // Named fields only, saved for the signed-in organisation.
+      personName: body?.personName ?? "", email: body?.email ?? "", phone: body?.phone, address: body?.address,
+      appointmentMode: body?.appointmentMode, resolutionRef: body?.resolutionRef, resolutionText: body?.resolutionText, signatories: body?.signatories,
+      orgId: result.ctx.orgId, actorIdentityId: result.ctx.identityId,
+    })
     return NextResponse.json(officer, { status: 201 })
   } catch (error) {
     return dpdpErrorResponse(error, "Could not appoint the officer")
