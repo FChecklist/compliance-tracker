@@ -23,7 +23,7 @@ import { db, applicationErrors } from "@/lib/db"
 export async function GET() {
   const { response, dbUser } = await requireAuth()
   if (response) return response
-  if (!dbUser || dbUser.role !== "admin") {
+  if (!dbUser || (dbUser.role !== "admin" && dbUser.role !== "veridian_admin")) {
     return NextResponse.json({ error: "Only admins can view system health" }, { status: 403 })
   }
 
