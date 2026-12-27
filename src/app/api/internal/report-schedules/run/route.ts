@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { runDueReportSchedules } from "@/lib/services/report-schedule-service"
 
@@ -15,10 +16,8 @@ import { runDueReportSchedules } from "@/lib/services/report-schedule-service"
  * schedules only firing on their configured day -- the cron itself doesn't
  * need per-cadence entries.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

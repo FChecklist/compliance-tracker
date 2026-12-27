@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { db, applicationErrors } from "@/lib/db"
 
@@ -37,10 +38,8 @@ const REQUIRED_ENV_VARS = [
   "SUPABASE_DB_PASSWORD",
 ]
 
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

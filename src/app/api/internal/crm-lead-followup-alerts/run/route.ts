@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { notifyOverdueLeadFollowUpsForAllOrgs } from "@/lib/services/crm-service"
 
@@ -8,10 +9,8 @@ import { notifyOverdueLeadFollowUpsForAllOrgs } from "@/lib/services/crm-service
  * lead's owner across every org with Sales enabled. Same shared-secret
  * pattern as every other /api/internal/*\/run route.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

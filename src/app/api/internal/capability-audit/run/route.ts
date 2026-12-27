@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { findCapabilitiesDueForAudit, runCapabilityAudit } from "@/lib/services/capability-audit-service"
 
@@ -58,10 +59,8 @@ async function runCapabilityAuditSweep() {
   return { checked: due.length, audited, needsImprovementYes, dispatched, errors }
 }
 
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

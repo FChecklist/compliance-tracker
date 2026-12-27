@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { generateRoutingAccuracyReport } from "@/lib/services/routing-accuracy-report-service"
 
@@ -9,10 +10,8 @@ import { generateRoutingAccuracyReport } from "@/lib/services/routing-accuracy-r
  * measures and how. Same shared-secret pattern as every other
  * /api/internal/*\/run route (no user session for a scheduled job).
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

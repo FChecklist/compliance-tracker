@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { detectCostAnomalies } from "@/lib/services/cost-anomaly-service"
 
@@ -13,10 +14,8 @@ import { detectCostAnomalies } from "@/lib/services/cost-anomaly-service"
  * siblings: this computes and returns the report, there is no
  * dashboard/inbox surface to read it from later.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

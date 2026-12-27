@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { autoScoreNewOrStaleLeadsForAllOrgs } from "@/lib/services/crm-service"
 
@@ -9,10 +10,8 @@ import { autoScoreNewOrStaleLeadsForAllOrgs } from "@/lib/services/crm-service"
  * elsewhere (e.g. /api/internal/exchange-rate-refresh/run) -- same
  * shared-secret auth, since there is no user session for a scheduled job.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

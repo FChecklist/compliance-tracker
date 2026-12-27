@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { evaluateAllMetricAlertRules } from "@/lib/services/metric-alert-service"
 import { checkTicketSlaBreaches, checkTicketEscalations } from "@/lib/services/ticket-service"
@@ -37,10 +38,8 @@ import { checkCostCeilingBreaches } from "@/lib/cost-guard"
  * state), this one is idempotent per (ticket, escalation rule) via
  * ticket_escalation_events -- see ticket-service.ts for why.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

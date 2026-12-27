@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { asc } from "drizzle-orm"
-import { db, organisations, deploymentEvents } from "@/lib/db"
+import { db, deploymentEvents } from "@/lib/db"
 import { withTenantContext } from "@/lib/db/tenant-scoped"
 import { recordAuditTrigger } from "@/lib/audit-event-triggers"
 import { verifyVercelSignature } from "@/lib/webhooks/vercel-signature"
@@ -33,13 +32,9 @@ import { verifyVercelSignature } from "@/lib/webhooks/vercel-signature"
 // construction (every other wired trigger has a real acting org because
 // it fires inside a real org's own request). There is no equivalent real
 // org here. Rather than fabricate one, this resolves a real, existing
-// organisations row -- PLATFORM_AUDIT_ORG_ID env var if explicitly
-// configured (the honest way to make this deterministic), otherwise the
-// platform's earliest-created organisations row as a best-effort default
-// -- and skips the audit_trigger write entirely (logging why) if no
-// organisation exists at all. The deploymentEvents row below is written
-// unconditionally either way, since it needs no org to be a real record of
-// the deployment fact.
+// organisations row -- the one named by PLATFORM_AUDIT_ORG_ID. When it is not
+// set, the audit_trigger write is skipped (logging why). The deploymentEvents row
+// below is written either way.
 const SUCCEEDED_EVENT = "deployment.succeeded"
 
 // Event types this receiver acts on. Vercel's account-webhook config for
@@ -52,12 +47,8 @@ const SUCCEEDED_EVENT = "deployment.succeeded"
 const RECOGNIZED_EVENTS = new Set(["deployment.created", SUCCEEDED_EVENT, "deployment.error"])
 
 async function resolvePlatformAuditOrgId(): Promise<string | null> {
-  if (process.env.PLATFORM_AUDIT_ORG_ID) return process.env.PLATFORM_AUDIT_ORG_ID
-  const first = await db.query.organisations.findFirst({
-    orderBy: asc(organisations.createdAt),
-    columns: { id: true },
-  })
-  return first?.id ?? null
+  // Never guess: platform entries must not land in a customer's organisation.
+  return process.env.PLATFORM_AUDIT_ORG_ID || null
 }
 
 type VercelDeploymentWebhookPayload = {
@@ -140,7 +131,7 @@ export async function POST(request: NextRequest) {
       ).catch((err) => console.error(`[audit-trigger] failed to record deployment for deployment event ${inserted.id}:`, err))
     } else {
       console.warn(
-        `[vercel-deployment-webhook] No organisation exists to attribute the deployment audit trigger to -- deploymentEvents row ${inserted.id} recorded, audit_trigger.deployment skipped.`
+        `[vercel-deployment-webhook] PLATFORM_AUDIT_ORG_ID is not set to attribute the deployment audit trigger to -- deploymentEvents row ${inserted.id} recorded, audit_trigger.deployment skipped.`
       )
     }
   }

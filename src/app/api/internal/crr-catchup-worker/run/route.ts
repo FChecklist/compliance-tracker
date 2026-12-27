@@ -36,6 +36,7 @@
 // header, no user session involved (a cron invocation has none).
 // CRR-092: scheduled via vercel.json's own crons array -- see that file's
 // entry for this path and the chosen interval.
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { and, asc, eq, inArray, isNull } from "drizzle-orm"
@@ -65,10 +66,8 @@ const MAX_LIMIT = 100
 
 const STUCK_STATUSES = ["PENDING", "EXTRACTED", "CHUNKED"] as const
 
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 // Same service-role, requireAuth()-independent storage access pattern as

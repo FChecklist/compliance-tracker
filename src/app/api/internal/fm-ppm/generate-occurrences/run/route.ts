@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { generateDueOccurrences } from "@/lib/services/fm-ppm-service"
 
@@ -10,10 +11,8 @@ import { generateDueOccurrences } from "@/lib/services/fm-ppm-service"
  * and /api/internal/metric-alerts/run -- there is no user session for a
  * scheduled job.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

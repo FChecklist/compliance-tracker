@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { runL2Batch } from "@/lib/ai/batch/analyse"
 
@@ -8,10 +9,8 @@ import { runL2Batch } from "@/lib/ai/batch/analyse"
  * scheduled job. NIGHTLY ONLY -- this is the one scheduler v5 P-1 explicitly
  * authorises; nothing else in this pipeline may add a queue/worker/trigger.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

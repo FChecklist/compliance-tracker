@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { runInstructionMismatchAudit } from "@/lib/loops/instruction-mismatch-audit"
 
@@ -8,10 +9,8 @@ import { runInstructionMismatchAudit } from "@/lib/loops/instruction-mismatch-au
  * folded into loops/run, since this isn't part of the Wave 5 loop taxonomy
  * (see instruction-mismatch-audit.ts for why).
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

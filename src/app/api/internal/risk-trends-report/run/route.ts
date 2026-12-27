@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { generateRiskTrendsReport } from "@/lib/services/report-cadence-service"
 
@@ -13,10 +14,8 @@ import { generateRiskTrendsReport } from "@/lib/services/report-cadence-service"
  * isn't. No persistence layer, same honestly-disclosed scope limit as the
  * daily AI-performance report this mirrors.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {

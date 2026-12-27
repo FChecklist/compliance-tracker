@@ -114,6 +114,9 @@ export async function generateInvoiceForPeriod(
     ),
   })
 
+  // A paid invoice is a finished document: it is returned as it is, never re-opened or charged again.
+  if (existing?.status === "paid") return { invoice: existing, payment: { status: "charged", gatewayRef: existing.paymentGatewayRef ?? "" } as PaymentGatewayResult }
+
   const values = {
     planId: plan.id,
     periodStart,

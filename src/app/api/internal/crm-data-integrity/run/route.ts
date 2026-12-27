@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/security/cron-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { checkOrphanedLeadReferencesForAllOrgs } from "@/lib/services/crm-service"
 
@@ -13,10 +14,8 @@ import { checkOrphanedLeadReferencesForAllOrgs } from "@/lib/services/crm-servic
  * (console.warn, picked up by the platform's existing log pipeline) --
  * this never mutates data, only reports.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) return false
-  return request.headers.get("authorization") === `Bearer ${secret}`
+function isAuthorized(request: NextRequest) {
+  return isCronAuthorized(request)
 }
 
 export async function GET(request: NextRequest) {
