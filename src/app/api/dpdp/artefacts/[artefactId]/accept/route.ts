@@ -6,6 +6,8 @@ import { dpdpErrorResponse } from "@/lib/services/dpdp-route-helpers"
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ artefactId: string }> }) {
   const result = await requireDpdpSession()
   if ("response" in result) return result.response
+  // Only the organisation's owner may record this; being signed in is not enough.
+  if (result.ctx.level !== "owner") return NextResponse.json({ error: "Only the boss can do this" }, { status: 403 })
   try {
     const { artefactId } = await params
     const updated = await acceptArtefact(result.ctx.orgId, result.ctx.identityId, artefactId)

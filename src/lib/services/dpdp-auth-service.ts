@@ -21,7 +21,7 @@
 //     number, 30 days is chosen as a materially shorter, still-usable
 //     value for an owner/can-sign member and is easy to revisit.
 import { randomBytes, createHash } from "node:crypto"
-import { eq, and, isNull, gt } from "drizzle-orm"
+import { eq, and, isNull, gt, gte } from "drizzle-orm"
 import { db, dpdpIdentity, dpdpIdentityEmail, dpdpLoginToken, dpdpSession, dpdpMembership } from "@/lib/db"
 import { sendEmail, emailTemplate } from "@/lib/email"
 import { logDpdpEvent } from "./dpdp-event-service"
@@ -40,6 +40,10 @@ function hashToken(raw: string): string {
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://veridian-compliance-ai.vercel.app"
 
+const LINK_WINDOW_MS = 15 * 60 * 1000
+const MAX_LINKS_PER_ADDRESS = 5
+const MAX_LINKS_PER_IP = 30
+
 /**
  * Finds or creates the dpdp.identity for `email` (case-insensitive via the
  * unique index on identity_email.email), issues a login_token, and emails
@@ -51,6 +55,27 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://veridian-compliance-
 export async function requestDpdpMagicLink(rawEmail: string, opts: { requestedOrgId?: string; requestIp?: string } = {}): Promise<void> {
   const email = rawEmail.trim().toLowerCase()
   if (!email || !email.includes("@")) throw new ServiceError("A valid email is required", 400)
+
+  // Sign-in links are limited so this public form cannot be used to flood a mailbox or fill the database.
+  const since = new Date(Date.now() - LINK_WINDOW_MS)
+  if (opts.requestIp) {
+    const fromIp = await db.query.dpdpLoginToken.findMany({
+      where: and(eq(dpdpLoginToken.requestIp, opts.requestIp), gte(dpdpLoginToken.createdAt, since)),
+      columns: { id: true },
+      limit: MAX_LINKS_PER_IP,
+    })
+    if (fromIp.length >= MAX_LINKS_PER_IP) throw new ServiceError("Too many requests. Please try again in a few minutes.", 429)
+  }
+  const known = await db.query.dpdpIdentityEmail.findFirst({ where: eq(dpdpIdentityEmail.email, email) })
+  if (known) {
+    const forAddress = await db.query.dpdpLoginToken.findMany({
+      where: and(eq(dpdpLoginToken.identityId, known.identityId), gte(dpdpLoginToken.createdAt, since)),
+      columns: { id: true },
+      limit: MAX_LINKS_PER_ADDRESS,
+    })
+    // Quietly send nothing: the links already sent are still in the mailbox.
+    if (forAddress.length >= MAX_LINKS_PER_ADDRESS) return
+  }
 
   const identityId = await db.transaction(async (tx) => {
     const existingEmail = await tx.query.dpdpIdentityEmail.findFirst({ where: eq(dpdpIdentityEmail.email, email) })

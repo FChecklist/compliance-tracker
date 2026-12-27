@@ -170,6 +170,9 @@ export async function listSubmittedForReview(orgId: string): Promise<ObligationW
 export async function markObligationDone(orgId: string, actorIdentityId: string, actorLabel: string, obligationId: string) {
   return withDpdpContext({ orgId }, async (tx) => {
     const obligation = await loadObligationOrThrow(tx, orgId, obligationId)
+    // Only the person the job was given to, or the owner, may say it is done (same rule as the dpdp_mark_done database function).
+    const member = await tx.query.dpdpMembership.findFirst({ where: and(eq(dpdpMembership.identityId, actorIdentityId), eq(dpdpMembership.orgId, orgId), eq(dpdpMembership.state, "active")) })
+    if (!member || (obligation.assignedPersonId !== actorIdentityId && member.level !== "owner")) throw new ServiceError("Not your job", 403)
     if (obligation.dependsOnObligationId) {
       const dep = await tx.query.dpdpObligation.findFirst({ where: eq(dpdpObligation.id, obligation.dependsOnObligationId) })
       if (dep && dep.state !== "closed") throw new ServiceError("Waiting — the step before this one isn't done yet", 409)

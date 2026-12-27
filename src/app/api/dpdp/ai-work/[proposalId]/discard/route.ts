@@ -9,6 +9,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ pr
   if (!dpdpInternalAiEnabled()) return dpdpInternalAiOffResponse()
   const result = await requireDpdpSession()
   if ("response" in result) return result.response
+  // An AI proposal can give jobs to people; only the owner confirms or throws one away.
+  if (result.ctx.level !== "owner") return NextResponse.json({ error: "Only the boss can do this" }, { status: 403 })
   try {
     const { proposalId } = await params
     const label = await resolveIdentityLabel(result.ctx.identityId)

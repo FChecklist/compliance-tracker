@@ -1,3 +1,4 @@
+import { canGrantRole } from "@/lib/supabase/role-rank";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth-guard";
 import { canAssignSeat } from "@/lib/org-license-service";
@@ -56,6 +57,10 @@ export async function POST(request: NextRequest) {
     const role = typeof body.role === "string" ? body.role : "member";
     if (!isInviteRole(role)) {
       return NextResponse.json({ error: `Role must be one of: ${INVITE_ROLES.join(", ")}` }, { status: 400 });
+    }
+    // Nobody may hand out a role higher than their own (same ceiling the join-code route already applies).
+    if (!canGrantRole(dbUser.role, role)) {
+      return NextResponse.json({ error: "You cannot give a role higher than your own" }, { status: 403 });
     }
     const label = typeof body.label === "string" ? body.label : undefined;
     const expiresInDays = typeof body.expiresInDays === "number" ? body.expiresInDays : undefined;
