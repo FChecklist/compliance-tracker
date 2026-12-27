@@ -47,7 +47,7 @@ await mock.module("./compliance-service", () => ({
 await mock.module("./dpdp-event-service", () => ({ logDpdpEvent: async () => { events++ } }))
 await mock.module("./dpdp-obligation-library", () => ({ getCurrentLibraryVersion: async () => null, listObligationTemplates: async () => [] }))
 
-const { markObligationDone } = await import("./dpdp-obligation-service")
+const { markObligationDone, submitObligation, markObligationNotMyJob } = await import("./dpdp-obligation-service")
 const { acknowledgeRoleWelcome, flagNotMe } = await import("./dpdp-onepage-service")
 
 beforeEach(() => { writes = 0; events = 0; ownRow = true; member = { level: "staff" }; assignedPersonId = "me" })
@@ -71,6 +71,31 @@ describe("saying a job is done", () => {
   test("the owner may close anyone's job", async () => {
     assignedPersonId = "someone-else"; member = { level: "owner" }
     await done()
+    expect(writes).toBe(1)
+  })
+})
+
+describe.each([
+  ["submit", (actor: string) => submitObligation("org", actor, "Staff", "o1", "note")],
+  ["not my job", (actor: string) => markObligationNotMyJob("org", actor, "Staff", "o1", "reason")],
+] as const)("%s", (_name, act) => {
+  test("the job's person may", async () => {
+    await act("me")
+    expect(writes).toBe(1)
+  })
+  test("another staff member may not, and nothing changes", async () => {
+    assignedPersonId = "someone-else"
+    await expect(act("me")).rejects.toThrow(/Not your job/)
+    expect(writes).toBe(0)
+    expect(events).toBe(0)
+  })
+  test("a person who is no longer an active member may not", async () => {
+    member = undefined
+    await expect(act("me")).rejects.toThrow(/Not your job/)
+  })
+  test("the owner may", async () => {
+    assignedPersonId = "someone-else"; member = { level: "owner" }
+    await act("me")
     expect(writes).toBe(1)
   })
 })
