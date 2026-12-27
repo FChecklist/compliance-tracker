@@ -6,6 +6,8 @@ import { dpdpErrorResponse } from "@/lib/services/dpdp-route-helpers"
 export async function POST(request: NextRequest, { params }: { params: Promise<{ grievanceId: string }> }) {
   const result = await requireDpdpSession()
   if ("response" in result) return result.response
+  // Only the organisation's owner may record this; being signed in is not enough.
+  if (result.ctx.level !== "owner") return NextResponse.json({ error: "Only the boss can do this" }, { status: 403 })
   try {
     const { grievanceId } = await params
     const body = await request.json()

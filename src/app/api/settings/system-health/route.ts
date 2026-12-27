@@ -45,7 +45,8 @@ export async function GET() {
       sentryConfigured: Boolean(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN),
       count24h,
       count7d,
-      recent,
+      // The error text is platform-wide (not split by organisation), so only platform staff see it.
+      recent: dbUser.role === "veridian_admin" ? recent : [],
     })
   } catch (error) {
     console.error("System health fetch error:", error)

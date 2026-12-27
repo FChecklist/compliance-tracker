@@ -2,6 +2,7 @@ import { db, users } from "@/lib/db";
 import { withTenantContext } from "@/lib/db/tenant-scoped";
 import { NextRequest, NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
+import { canGrantRole } from "@/lib/supabase/role-rank";
 import { requireAuth, requireRole } from "@/lib/supabase/auth-guard";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import bcrypt from "bcryptjs";
@@ -71,6 +72,10 @@ export async function POST(request: NextRequest) {
     if (!name || !email) return NextResponse.json({ error: "Name and email are required" }, { status: 400 })
     const VALID_ROLES = ['admin', 'manager', 'member', 'viewer'] as const
     const userRole = (VALID_ROLES as readonly string[]).includes(role) ? role : 'member'
+    // Nobody may hand out a role higher than their own (same ceiling the join-code route already applies).
+    if (!canGrantRole(dbUser!.role, userRole)) {
+      return NextResponse.json({ error: "You cannot give a role higher than your own" }, { status: 403 })
+    }
 
     // Email is globally unique (mirrors the auth.users constraint) -- this
     // check is intentionally NOT tenant-scoped, unlike everything else here.
