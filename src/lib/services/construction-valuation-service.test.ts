@@ -5,7 +5,7 @@
 // withTenantContext/a live DB, matching this repo's established
 // .test.ts convention.
 /// <reference types="bun-types" />
-import { describe, expect, test } from "bun:test"
+import { describe, expect, mock, test } from "bun:test"
 import { computeInterimBillLines, computeMeasuredLineCumulatives, applyRetention, buildInterimBillInvoiceItems, type BillableLineItem, type InterimBillLine } from "./construction-valuation-service"
 
 describe("applyRetention", () => {
@@ -156,5 +156,31 @@ describe("R-95 line-level progress is billable (same rule as earned value)", () 
   test("without line-level progress the activity path is unchanged", () => {
     const withAct: BillableLineItem = { id: "li-1", amount: 1000, activityId: "a", description: "x" }
     expect(computeInterimBillLines([withAct], new Map([["a", 50]]), new Map(), new Map())[0].currentBillAmount).toBe(500)
+  })
+})
+
+// AUD-CTK-02: a second "invoice this claim" request must not raise a second bill.
+describe("generateInterimBill: claim re-check inside the billing transaction", () => {
+  test("takes the project lock first, then refuses a claim that is no longer client_approved, writing nothing", async () => {
+    const realTenantScoped = { ...(await import("@/lib/db/tenant-scoped")) }
+    const calls: string[] = []
+    const fakeDb = {
+      execute: async () => { calls.push("lock"); return [] },
+      select: () => ({ from: () => ({ where: () => ({ for: async (mode: string) => { calls.push(`claim:${mode}`); return [{ status: "invoiced" }] } }) }) }),
+      insert: () => { throw new Error("must not write") },
+      update: () => { throw new Error("must not write") },
+    }
+    await mock.module("@/lib/db/tenant-scoped", () => ({ ...realTenantScoped, withTenantContext: async (_ctx: unknown, fn: (db: unknown) => Promise<unknown>) => fn(fakeDb) }))
+    try {
+      const { generateInterimBill } = await import("./construction-valuation-service")
+      await expect(generateInterimBill(
+        { orgId: "org1", userId: "u1", dbUser: null },
+        { projectId: "p1", boqId: "b1", customerId: "c1", billDate: "2026-08-01", retentionPercent: 5, taxTemplateId: "t1" },
+        "claim1"
+      )).rejects.toThrow("Only a 'client_approved' claim can be invoiced")
+      expect(calls).toEqual(["lock", "claim:update"])
+    } finally {
+      await mock.module("@/lib/db/tenant-scoped", () => realTenantScoped)
+    }
   })
 })

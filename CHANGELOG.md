@@ -13,6 +13,12 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## Unreleased - one interim bill per approved claim (27 Dec 2026)
+
+- **What:** `generateInterimBill()` now takes a per-project transaction lock, and when a progress claim is being invoiced it re-checks and locks the claim row and marks it invoiced in the same transaction as the bill and invoice.
+- **Why:** repeated or simultaneous requests must produce one bill (AUD-CTK-02).
+- **Database:** no migration.
+
 ## December 2026 merges, recorded 2026-12-24
 
 Pull requests merged into `main` from 1 to 24 December 2026, taken from GitHub. Merged does not mean deployed: deployment is unverified for every item here.
