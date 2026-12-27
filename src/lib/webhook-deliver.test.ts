@@ -142,3 +142,11 @@ describe("redeliverWebhookDelivery (manual dead-letter recovery)", () => {
     expect(parsed.data).toEqual({ itemId: "xyz" })
   })
 })
+
+describe("isPublicWebhookUrl", () => {
+  test("refuses local and private addresses, allows ordinary ones", async () => {
+    const { isPublicWebhookUrl } = await import("./webhook-deliver")
+    for (const bad of ["https://localhost/x", "https://127.0.0.1/x", "https://10.1.2.3/", "https://169.254.169.254/", "https://192.168.0.1/", "https://[::1]/", "https://db.internal/", "not a url"]) expect(isPublicWebhookUrl(bad)).toBe(false)
+    for (const ok of ["https://example.com/hook", "https://8.8.8.8/"]) expect(isPublicWebhookUrl(ok)).toBe(true)
+  })
+})

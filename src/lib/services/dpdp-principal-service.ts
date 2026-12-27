@@ -89,6 +89,8 @@ export async function recordConsent(rawToken: string, purposes: Array<{ purposeK
   const ctx = await resolveConsentToken(rawToken)
   if (!ctx) throw new ServiceError("This link is not valid or has expired", 400)
 
+  if (!Array.isArray(purposes) || purposes.length === 0 || purposes.length > 50) throw new ServiceError("Give between 1 and 50 answers", 400)
+
   return withDpdpContext({ orgId: ctx.orgId }, async (tx) => {
     const rows = await Promise.all(purposes.map((p) =>
       tx.insert(dpdpConsentRecord).values({
