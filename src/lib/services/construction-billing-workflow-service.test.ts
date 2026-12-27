@@ -144,8 +144,9 @@ describe("invoiceApprovedClaim: client_approved -> invoiced, delegates to genera
     expect(generateInterimBillMock).toHaveBeenCalledTimes(1)
     const [, calledInput] = generateInterimBillMock.mock.calls[0] as [unknown, { retentionPercent: number }]
     expect(calledInput.retentionPercent).toBe(5) // carried through from the claim, not recomputed
-    expect(result.claim.status).toBe("invoiced")
-    expect(result.claim.interimBillId).toBe("bill1")
+    // The claim is marked invoiced inside generateInterimBill's transaction,
+    // so what matters here is that the claim id is handed to it.
+    expect((generateInterimBillMock.mock.calls[0] as unknown[])[2]).toBe("c1")
     expect(result.invoice.id).toBe("inv1")
   })
 })

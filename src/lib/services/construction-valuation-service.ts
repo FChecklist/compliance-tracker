@@ -13,7 +13,7 @@
 // CA-firm-billing-specific table).
 import {
   constructionBoqs, constructionBoqLineItems,
-  constructionInterimBills, constructionInterimBillLineItems, erpTaxTemplates, users,
+  constructionInterimBills, constructionInterimBillLineItems, constructionProgressClaims, erpTaxTemplates, users,
 } from "@/lib/db"
 import { withTenantContext, type TenantDb } from "@/lib/db/tenant-scoped"
 import { and, eq, inArray, sql } from "drizzle-orm"
@@ -221,7 +221,10 @@ export type GenerateInterimBillInput = {
 // already does at its own route layer.
 export async function generateInterimBill(
   ctx: ValuationContext & { dbUser: typeof users.$inferSelect | null; apiKey?: { id: string; name: string }; actingViaApiKey?: true },
-  input: GenerateInterimBillInput
+  input: GenerateInterimBillInput,
+  // Set only by invoiceApprovedClaim(). A separate argument, not part of input,
+  // because the interim-bills route passes the request body straight in as input.
+  claimId?: string
 ) {
   if (!input.boqId) throw new ServiceError("boqId is required", 400)
   if (!input.customerId) throw new ServiceError("customerId is required", 400)
@@ -230,6 +233,21 @@ export async function generateInterimBill(
   if (!input.taxTemplateId) throw new ServiceError("taxTemplateId is required", 400)
 
   return withTenantContext({ orgId: ctx.orgId, userId: ctx.userId }, async (db) => {
+    // One bill at a time per project, until this transaction ends. A second
+    // request (double click, retry) waits here, then sees what the first one
+    // billed and cannot bill the same work or reuse the same bill number.
+    await db.execute(sql`select pg_advisory_xact_lock(hashtext(${"interim_bill:" + input.projectId}))`)
+
+    if (claimId) {
+      // Re-check the claim under a row lock: the caller's earlier read may be stale.
+      const [claim] = await db.select({ status: constructionProgressClaims.status })
+        .from(constructionProgressClaims)
+        .where(and(eq(constructionProgressClaims.id, claimId), eq(constructionProgressClaims.orgId, ctx.orgId)))
+        .for("update")
+      if (!claim) throw new ServiceError("Progress claim not found", 404)
+      if (claim.status !== "client_approved") throw new ServiceError(`Only a 'client_approved' claim can be invoiced (this one is '${claim.status}')`, 409)
+    }
+
     const taxTemplate = await db.query.erpTaxTemplates.findFirst({ where: and(eq(erpTaxTemplates.id, input.taxTemplateId), eq(erpTaxTemplates.orgId, ctx.orgId)) })
     if (!taxTemplate) throw new ServiceError("Tax template not found", 404)
 
@@ -319,6 +337,13 @@ export async function generateInterimBill(
       .set({ salesInvoiceId: invoice.id })
       .where(eq(constructionInterimBills.id, bill.id))
       .returning()
+
+    // The claim turns 'invoiced' in the same transaction as its bill and invoice.
+    if (claimId) {
+      await db.update(constructionProgressClaims)
+        .set({ status: "invoiced", invoicedAt: new Date(), updatedAt: new Date(), interimBillId: bill.id })
+        .where(and(eq(constructionProgressClaims.id, claimId), eq(constructionProgressClaims.orgId, ctx.orgId)))
+    }
 
     return { bill: updatedBill, lineItems: lines, invoice }
   })

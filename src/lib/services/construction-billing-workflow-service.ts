@@ -108,18 +108,10 @@ export type InvoiceApprovedClaimInput = { billDate: string; taxTemplateId: strin
 
 /**
  * client_approved -> invoiced. Delegates the actual bill computation to
- * generateInterimBill() -- this function's only job is the state
- * transition + linking the resulting interim bill back onto the claim.
- * Deliberately 3 separate withTenantContext calls (read-check, delegate,
- * write-back) rather than one wrapping transaction: withTenantContext opens
- * its own top-level db.transaction() per call, and generateInterimBill()
- * already opens its own -- nesting those would mean two transactions on the
- * same pooled connection, which this codebase's tenant-scoped.ts does not
- * support. Honest tradeoff: a crash between steps 2 and 3 would leave a
- * real interim bill/invoice with no claim pointing at it yet (recoverable --
- * re-run step 3 by interim bill id -- not a lost or duplicated bill, since
- * generateInterimBill's own idempotency comes from billing only the
- * increment over previously-billed amounts).
+ * generateInterimBill(). The read below only gives an early, clear error; the
+ * check that counts runs inside generateInterimBill()'s transaction, which
+ * locks the claim row, raises the bill and invoice, and marks the claim
+ * invoiced as one unit.
  */
 // dbUser is nullable for the same reason generateInterimBill's own is --
 // PROJEXA's real calling convention is a server-to-server API key, never a
@@ -145,15 +137,13 @@ export async function invoiceApprovedClaim(
     {
       projectId: existing.projectId, boqId: existing.boqId, customerId: existing.customerId,
       billDate: input.billDate, retentionPercent: Number(existing.retentionPercent), taxTemplateId: input.taxTemplateId,
-    }
+    },
+    claimId
   )
 
-  const updated = await withTenantContext({ orgId: ctx.orgId, userId: ctx.userId }, async (db) => {
-    const [row] = await db.update(constructionProgressClaims)
-      .set({ status: "invoiced", invoicedAt: new Date(), updatedAt: new Date(), interimBillId: bill.id })
-      .where(eq(constructionProgressClaims.id, claimId)).returning()
-    return row
-  })
+  const updated = await withTenantContext({ orgId: ctx.orgId, userId: ctx.userId }, (db) =>
+    db.query.constructionProgressClaims.findFirst({ where: and(eq(constructionProgressClaims.id, claimId), eq(constructionProgressClaims.orgId, ctx.orgId)) })
+  )
   return { claim: updated, bill, invoice }
 }
 
