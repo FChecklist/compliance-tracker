@@ -13,6 +13,11 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## 2026-12-28: completion percentage role rule on the app routes
+
+- Changing a task completion percentage needs project manager (`manager`) or above on every route and pipeline function that sets it.
+- For an API key the rule is applied to the role of the person the key acts for.
+
 ## 2026-12-28: projexa-api route table brought level with PROJEXA main
 
 - Changing a task completion percentage, or creating a task above 0%, needs project manager or above.

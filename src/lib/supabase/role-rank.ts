@@ -67,3 +67,14 @@ export function hasRole(dbUser: { role: string } | null, minimumRole: UserRole):
 export function canGrantRole(actorRole: string, grantedRole: string): boolean {
   return (ROLE_RANK[grantedRole as UserRole] ?? Infinity) <= (ROLE_RANK[actorRole as UserRole] ?? 0)
 }
+
+/**
+ * Owner rule, 2026-12-11: changing a task's completion percentage needs project manager or above (PROJEXA's pm is this
+ * table's "manager"). Every route and pipeline function that can type that percentage asks here. A member still edits the rest
+ * of a task, and progress derived from site entries is not a typed percentage.
+ */
+export function maySetTaskCompletion(role: string | null | undefined): boolean {
+  return !!role && hasRole({ role }, "manager")
+}
+
+export const TASK_COMPLETION_FORBIDDEN_MESSAGE = "Changing a task's completion percentage requires manager role or higher"

@@ -15,6 +15,7 @@
 // than needing a new endpoint.
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuthOrApiKey, requireRoleOrScope, requireOrg, requireActingPerson } from "@/lib/supabase/auth-guard"
+import { maySetTaskCompletion, TASK_COMPLETION_FORBIDDEN_MESSAGE } from "@/lib/supabase/role-rank"
 import { getIssue, updateIssue, ServiceError, type IssuePatch } from "@/lib/services/pms-issue-service"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -45,6 +46,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const { acting, error: actingError } = await requireActingPerson(request, ctx)
     if (actingError) return actingError
     const body = await request.json()
+    // A member or a write key may edit a task, but only a manager or above may type its completion percentage. For a key,
+    // the role is that of the person it acts for.
+    if (body.completionPercentage !== undefined && !maySetTaskCompletion(acting.person.role)) {
+      return NextResponse.json({ error: TASK_COMPLETION_FORBIDDEN_MESSAGE }, { status: 403 })
+    }
     const patch: IssuePatch = {
       title: body.title,
       description: body.description,

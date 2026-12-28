@@ -14,10 +14,12 @@
 //   - update_task changes only the keys it lists (title, description, status, priority, dates, completion, assignees,
 //     milestone). It never takes position, archive, assignedById or labels. A status must be a status of the organisation
 //     (the service checks), a milestone one of this project's, and an assignee a person the project names;
+//   - a typed completion needs the manager rank (owner rule 2026-12-11, role-rank.ts maySetTaskCompletion);
 //   - a task linked to a BOQ line takes its completion from the site's progress entries, so a typed completion is
 //     refused there (the Timeline does not let a person edit those bars either);
 //   - free text (title, description, baseline name) is cleaned and held to 2,000 characters here as well as at the link.
 import { eq } from "drizzle-orm";
+import { maySetTaskCompletion } from "@/lib/supabase/role-rank";
 import { withTenantContext } from "@/lib/db/tenant-scoped";
 import { pmsIssueBoqLinks, pmsIssuePriorityEnum } from "@/lib/db/schema";
 import { captureBaseline, compareBaseline, getGanttData } from "@/lib/services/schedule-service";
@@ -200,6 +202,10 @@ export async function executeUpdateTask(task: ExecutableTask): Promise<Execution
   const issueId = str(task.params.issueId)!;
   const built = buildPatch(task);
   if ("refused" in built) return built.refused;
+  // A typed completion needs the manager rank; the other keys stay at the member rank.
+  if (built.patch.completionPercentage !== undefined && !maySetTaskCompletion(task.role)) {
+    return refuse(pipelineFailure("NOT_PERMITTED", [], { reason: "manager_rank_required" }));
+  }
   // Nothing is written before every record the patch names has been checked.
   const refused = await checkNamedRecords(task, scope.projectId, issueId, built.patch);
   if (refused) return refused;
