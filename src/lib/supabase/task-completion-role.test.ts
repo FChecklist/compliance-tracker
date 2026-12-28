@@ -69,7 +69,6 @@ describe("the routes that set a completion percentage", () => {
     { path: TASK, key: true },
     { path: COMPLETION, key: false },
     { path: COMPLETION, key: true },
-    { path: PMS, key: false },
   ]
 
   for (const { path, key } of cases) {
@@ -91,4 +90,21 @@ describe("the routes that set a completion percentage", () => {
       expect(updateIssue).toHaveBeenCalledTimes(1)
     })
   }
+})
+
+describe("PATCH /api/pms/issues/[id] passes on only the fields the screens send", () => {
+  const passed = () => (updateIssue.mock.calls as unknown as unknown[][])[0][2]
+  const sent = { title: "T", description: "D", statusId: "s", priority: "high", typeId: "ty", assigneeIds: ["u"] }
+
+  test("each field the board and the issue panel send reaches the update", async () => {
+    expect((await call(PMS, sent)).status).toBe(200)
+    expect(passed()).toEqual(sent)
+  })
+
+  test("any other field is left out, for a manager too", async () => {
+    role = "manager"
+    const other = { completionPercentage: 40, isArchived: true, projectId: "p", orgId: "o", number: 9, createdById: "u" }
+    expect((await call(PMS, { title: "T", ...other })).status).toBe(200)
+    expect(passed()).toEqual({ title: "T" })
+  })
 })
