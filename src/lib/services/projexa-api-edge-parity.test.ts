@@ -267,6 +267,40 @@ describe("AUDIT-100 A2 batch 7: what the edge adds on its own (not comparable wi
   })
 })
 
+describe("task completion percentage and milestone description", () => {
+  const allowed = ["owner", "admin", "pm"]
+  const send = (who: keyof typeof golden.identities, method: string, path: string, body: unknown) =>
+    runEdge({ name: path, method, path, body, who, upstream: { status: 200, body: {} } } as Parameters<typeof runEdge>[0])
+  const task = { projectId: "p-1", title: "T", startDate: "2026-10-06" }
+  const roles = Object.keys(golden.identities).filter((w) => ["owner", "admin", "pm", "site_engineer"].includes(w)) as (keyof typeof golden.identities)[]
+
+  test("changing a task's percentage needs PM or above; other fields do not", async () => {
+    for (const who of roles) {
+      for (const pct of [0, 40]) {
+        const res = await send(who, "PATCH", "/api/schedule/tasks/x-1", { completionPercentage: pct })
+        expect([who, pct, res.status]).toEqual([who, pct, allowed.includes(who) ? 200 : 403])
+        expect(res.upstream_calls.length).toBe(allowed.includes(who) ? 1 : 0)
+      }
+      expect((await send(who, "PATCH", "/api/schedule/tasks/x-1", { title: "New" })).status).toBe(200)
+    }
+  })
+
+  test("creating a task above 0% needs PM or above; 0% and no percentage do not", async () => {
+    for (const who of roles) {
+      const above = await send(who, "POST", "/api/schedule/tasks", { ...task, completionPercentage: 10 })
+      expect([who, above.status]).toEqual([who, allowed.includes(who) ? 201 : 403])
+      expect((await send(who, "POST", "/api/schedule/tasks", { ...task, completionPercentage: 0 })).status).toBe(201)
+      expect((await send(who, "POST", "/api/schedule/tasks", task)).status).toBe(201)
+    }
+  })
+
+  test("a milestone's description can be updated", async () => {
+    const res = await send("pm", "PATCH", "/api/milestones/x-1", { description: "d" })
+    expect(res.status).toBe(200)
+    expect(res.upstream_calls[0]?.body).toMatchObject({ description: "d" })
+  })
+})
+
 describe("deny by default, and what the edge never does", () => {
   const owner = golden.cases.find((c) => c.case.who === "owner")!.case
   test("a path that is not one of the function's routes is 404 before anything else (even a real Vercel route, even signed in)", async () => {
