@@ -496,6 +496,13 @@ describe("AW-306: update_task takes only the keys it lists, and checks each", ()
     expect(totalCalls()).toBe(0);
   });
 
+  test("a typed completion needs the manager rank; a member still edits the rest of the task", async () => {
+    const refused = await failure("update_task", { issueId: "issue_a", completionPercentage: 50 }, { role: "member", actorUserId: MEMBER });
+    expect(refused.code).toBe("NOT_PERMITTED");
+    expect(totalCalls()).toBe(0);
+    expect((await run("update_task", { issueId: "issue_a", title: "Renamed" }, { role: "member", actorUserId: MEMBER })).success).toBe(true);
+  });
+
   test("a typed completion on a task linked to a BOQ line is refused (its progress comes from the site's entries); other keys on it are allowed", async () => {
     const refused = await failure("update_task", { issueId: "issue_linked", completionPercentage: 50 });
     expect(refused).toMatchObject({ code: "REQUEST_REJECTED", context: { reason: "progress_is_derived" } });

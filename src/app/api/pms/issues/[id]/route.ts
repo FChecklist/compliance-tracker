@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth, requireRole } from "@/lib/supabase/auth-guard"
 import { requirePmsEnabled, ServiceError } from "@/lib/services/pms-enablement-service"
 import { getIssue, updateIssue } from "@/lib/services/pms-issue-service"
+import { maySetTaskCompletion, TASK_COMPLETION_FORBIDDEN_MESSAGE } from "@/lib/supabase/role-rank"
 
 type RouteContext = { params: Promise<{ id: string }> }
 
@@ -34,6 +35,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     await requirePmsEnabled(orgId)
     const { id } = await params
     const body = await request.json()
+    // Only a manager or above may type a task's completion percentage (role-rank.ts).
+    if (body?.completionPercentage !== undefined && !maySetTaskCompletion(dbUser.role)) {
+      return NextResponse.json({ error: TASK_COMPLETION_FORBIDDEN_MESSAGE }, { status: 403 })
+    }
     const result = await updateIssue({ orgId, userId: dbUser.id, dbUser }, id, body)
     return NextResponse.json(result)
   } catch (error) {

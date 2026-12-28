@@ -9,6 +9,7 @@
 // enforceable server-side instead of a rule the UI is trusted to remember.
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuthOrApiKey, requireRoleOrScope, requireOrg, requireActingPerson } from "@/lib/supabase/auth-guard"
+import { maySetTaskCompletion, TASK_COMPLETION_FORBIDDEN_MESSAGE } from "@/lib/supabase/role-rank"
 import {
   getActivityCompletionProvenance, setActivityCompletionManually, ServiceError,
 } from "@/lib/services/construction-progress-service"
@@ -40,6 +41,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const body = await request.json()
     const { acting, error: actingError } = await requireActingPerson(request, ctx)
     if (actingError) return actingError
+    // This route does nothing but set the percentage, so the whole write needs a manager or above. For a key, the role is
+    // that of the person it acts for.
+    if (!maySetTaskCompletion(acting.person.role)) {
+      return NextResponse.json({ error: TASK_COMPLETION_FORBIDDEN_MESSAGE }, { status: 403 })
+    }
     const updated = await setActivityCompletionManually(
       { orgId: ctx.orgId, userId: acting.person.id },
       id,
