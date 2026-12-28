@@ -26,6 +26,7 @@
 //      bare "?"; `forward_query_normalized`: `searchParams.toString()`; `required_query_any`: one of several is needed), `roles_also`
 //      (roles allowed on top of the own role set) and the answer it reshapes (`response_pick`: `{ k: data.k ?? default }`;
 //      `response_wrap`: `{ ...with, id, into: data }`).
+//      `body_fields_roles` (a role set required only when a listed body field is sent; `zero_ok` exempts the value 0).
 //   5d. (AUDIT-100 A2 batch 7) `cache_ttl`: a person-free read (the Next route caches it per organisation with unstable_cache, the call runs with
 //      NO acting person) is kept in a per-instance cache for the same TTL, keyed organisation + upstream URL, a failure never kept; `body:
 //      "multipart"` relays an upload form as it is (documents / drawings / permits); `search_param_defaults` / `include_allow` build the two
@@ -482,6 +483,13 @@ export async function handleApi(req: Request, deps: ApiDeps): Promise<Response> 
     }
     try {
       for (const check of spec.body_required ?? []) if (check.fields.some((f) => !fieldOf(body, f))) return json(req, deps, 400, { error: check.error })
+      // body_fields_roles: a role needed only when one of these fields is sent (the completion % needs PM or above); zero_ok lets the
+      // value 0 through (a task may be created at 0%). Same order as the Next routes: after the required-field checks.
+      const gated = spec.body_fields_roles
+      if (gated && body && typeof body === "object") {
+        const sent = gated.fields.some((f) => f in (body as Json) && !(gated.zero_ok === true && (body as Json)[f] === 0))
+        if (sent && (!role || !(ROLE_GROUPS[gated.roles] ?? []).includes(role))) return json(req, deps, 403, { error: "Forbidden: your role does not permit this action" })
+      }
       if (spec.body_pick) {
         const picked: Json = {}
         for (const f of spec.body_pick) picked[f] = fieldOf(body, f) // an undefined field is dropped by JSON.stringify, as on the Next side

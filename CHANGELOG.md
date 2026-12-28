@@ -13,6 +13,12 @@ standards doc's own scope note). Newest entry first, grouped by queue seq.
 > root, or `git log` directly — there is no single index for that earlier
 > period.
 
+## 2026-12-28: projexa-api route table brought level with PROJEXA main
+
+- Changing a task completion percentage, or creating a task above 0%, needs project manager or above.
+- The milestone update accepts a description.
+- The function is not deployed by this change.
+
 ## Unreleased - one interim bill per approved claim (27 Dec 2026)
 
 - **What:** `generateInterimBill()` now takes a per-project transaction lock, and when a progress claim is being invoiced it re-checks and locks the claim row and marks it invoiced in the same transaction as the bill and invoice.
