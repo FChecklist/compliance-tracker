@@ -1,5 +1,5 @@
 /// <reference types="bun-types" />
-// Release 0.2.3 (3 Dec 2026): owner ruling of 2 Dec 2026 on the decorative mark, the rupee sign in e-mails and the gentle words for removing data.
+// Release 0.2.4 (3 Dec 2026): owner ruling of 2 Dec 2026 on the decorative mark, the rupee sign in e-mails and the gentle words for removing data.
 //   (a) every served HTML page, and every e-mail template, carries the Devanagari number 139 exactly once, in an aria-hidden element, with no Latin "139" beside it
 //   (b) no mail says "Rs" / "Rs." / "INR " for money
 //   (c) no signed-in screen or guide text says "erase"
@@ -80,7 +80,7 @@ const SERVED_HTML = [
 const ALL_HTML = walk("").filter((f) => f.endsWith(".html") && !/^(drafts|brand|docs|spec|e2e)\//.test(f))
 const DIST = existsSync(join(root, "dist")) ? walk("dist").filter((f) => f.endsWith(".html")) : []
 
-describe("0.2.3 (a): the Devanagari mark on every page", () => {
+describe("0.2.4 (a): the Devanagari mark on every page", () => {
   test("the constant is the Devanagari number, aria-hidden, lang hi, class mark139, with no Latin digits", () => {
     expect(MARK_139_TEXT).toBe(DEVANAGARI_139)
     expect(MARK_139).toContain('class="mark139" lang="hi" aria-hidden="true"')
@@ -121,7 +121,7 @@ const MAIL_FILES = existsSync(join(root, "..", "supabase", "functions"))
   ? walk("../supabase/functions").filter((f) => /\.(ts|tsx|mjs)$/.test(f) && !/\.test\./.test(f) && /mail|email|pay|invoice|remind|notify/i.test(f))
   : []
 
-describe("0.2.3 (a, b): e-mails", () => {
+describe("0.2.4 (a, b): e-mails", () => {
   test("no mail says Rs, Rs. or INR (the check rejects them)", () => {
     expect(RS_IN_MAIL.test("Amount: Rs 999")).toBe(true)
     expect(RS_IN_MAIL.test("Amount: Rs. 999")).toBe(true)
@@ -139,7 +139,7 @@ describe("0.2.3 (a, b): e-mails", () => {
   test("every way out of the platform adds the mark: resendPayload, the inbound replies and both auth-mail routes", () => {
     if (!MAIL_FILES.length) return // this folder on its own has no mail code (see the header)
     for (const [f, re] of SENDERS) expect(read(f), f).toMatch(re)
-    expect(read("../supabase/functions/dpdp-auth-send-email/handler.ts").match(/html: withMark139Html\(m\.html\)/g)?.length).toBe(2)
+    expect(read("../supabase/functions/dpdp-auth-send-email/handler.ts").match(/html: withMark139HtmlAtTop\(m\.html\)/g)?.length).toBe(2)
     // every other direct Resend / Cloudflare send in the mail code goes through resendPayload
     for (const f of MAIL_FILES) {
       const s = read(f)
@@ -152,7 +152,7 @@ describe("0.2.3 (a, b): e-mails", () => {
 
 const APP_USER_TEXT = walk("src").filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\.d\.ts$|icp-prove-mock\.ts$/.test(f))
 
-describe("0.2.3 (c): gentle words for removing data", () => {
+describe("0.2.4 (c): gentle words for removing data", () => {
   test("no user-facing string in src says erase / erased / erasure", () => {
     expect(APP_USER_TEXT.length).toBeGreaterThan(50)
     for (const f of APP_USER_TEXT) expect(eraseInUserText(read(f)), f).toEqual([])
